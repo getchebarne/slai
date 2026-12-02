@@ -34,7 +34,7 @@ pub fn process_effect_max_health_delta(
                     amount: Amount::Absolute(amount),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
         }
         DeltaSign::Loss => {

@@ -2,6 +2,7 @@ use crate::consts::MAX_SIZE_CARD_PILE_HAND;
 use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::Target;
@@ -106,23 +107,23 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                     move_override: Some(awakened_one::IDX_MOVE_REBIRTH),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             };
             state.effect_buf.push(Effect {
                 kind: EffectKind::CardPlayQueueClear,
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
             state.effect_buf.push(Effect {
                 kind: EffectKind::DebuffsClear,
                 id_source: None,
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
             for kind in [ModifierKind::Curiosity, ModifierKind::Unawakened] {
                 state.effect_buf.push(Effect {
                     kind: EffectKind::ModifierRemove { kind },
                     id_source: None,
-                    target: Target::Direct(Some(id_target)),
+                    target: Some(Target::Direct(id_target)),
                 });
             }
             state.effect_buf.push(effect_move_update_rebirth);
@@ -138,7 +139,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                     move_override: Some(darkling::IDX_MOVE_COUNT),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             };
             state.effect_queue.push_front(effect_move_update_count);
             state.effect_queue.push_back(effect_move_update_count);
@@ -204,7 +205,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                 escaped_character: false,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         return;
     }
@@ -227,7 +228,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                 state.effect_queue.push_front(Effect {
                     kind: EffectKind::Death { with_leader: true },
                     id_source: None,
-                    target: Target::Direct(Some(id)),
+                    target: Some(Target::Direct(id)),
                 });
             }
         }
@@ -239,7 +240,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::Death { with_leader: false },
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         }
     }
@@ -256,7 +257,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                 hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
             },
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
     }
 
@@ -270,7 +271,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                 state.effect_buf.push(Effect {
                     kind: EffectKind::MonsterEscape,
                     id_source: None,
-                    target: Target::Direct(Some(id)),
+                    target: Some(Target::Direct(id)),
                 });
             }
         }
@@ -285,7 +286,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                 state.effect_buf.push(Effect {
                     kind: EffectKind::MonsterEscape,
                     id_source: None,
-                    target: Target::Direct(Some(id)),
+                    target: Some(Target::Direct(id)),
                 });
             }
         }
@@ -293,7 +294,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardPlayQueueClear,
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 
@@ -307,14 +308,14 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                 kind: ModifierKind::BackAttack,
             },
             id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
         });
         state.effect_buf.push(Effect {
             kind: EffectKind::ModifierRemove {
                 kind: ModifierKind::Surrounded,
             },
             id_source: None,
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
 
@@ -334,7 +335,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                 stacks: modifier_stacks(modifiers, ModifierKind::SporeCloud),
             },
             id_source: None,
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
 }
@@ -354,7 +355,7 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
                 lifesteal: false,
             },
             id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
         });
     }
 
@@ -371,12 +372,12 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
                         amount: 1,
                     },
                     id_source: None,
-                    target: Target::Direct(None),
+                    target: None,
                 });
                 state.effect_buf.push(Effect {
                     kind: EffectKind::CardDraw { count: 1 },
                     id_source: None,
-                    target: Target::Direct(None),
+                    target: None,
                 });
             }
 
@@ -388,11 +389,11 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
                         stacks: modifier_stacks(&target.modifiers, ModifierKind::Poison),
                     },
                     id_source: Some(state.id_character),
-                    target: Target::Resolve {
+                    target: Some(Target::Resolve(Resolve {
                         candidate_pool: CandidatePool::Monsters,
                         filters: &[],
                         selection_kind: SelectionKind::Random { count: 1 },
-                    },
+                    })),
                 });
             }
             _ => {}

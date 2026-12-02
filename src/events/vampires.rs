@@ -1,13 +1,13 @@
 use crate::effect::Amount;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
+use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -21,30 +21,28 @@ use crate::types::RelicName;
 use crate::utils::has_relic;
 
 // Every Strike leaves the deck, five Bites enter it
-const EFFECT_PURGE_STRIKES: Effect = Effect {
+const EFFECT_PURGE_STRIKES: EffectTemplate = EffectTemplate {
     kind: EffectKind::CardPurge,
-    id_source: None,
-    target: Target::Resolve {
+    target: Some(Resolve {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::Starter, CandidateFilter::CardKindAttack],
         selection_kind: SelectionKind::All,
-    },
+    }),
 };
 
-const EFFECT_GAIN_BITES: Effect = Effect {
+const EFFECT_GAIN_BITES: EffectTemplate = EffectTemplate {
     kind: EffectKind::CardAdd {
         card_name: CardName::Bite,
         card_pile: CardPile::Deck,
         count: 5,
         upgraded: false,
     },
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
 // Accept: 30% max HP for five Bites
-const OPTION_ACCEPT: &[Effect] = &[
-    Effect {
+const OPTION_ACCEPT: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Relative {
@@ -54,8 +52,7 @@ const OPTION_ACCEPT: &[Effect] = &[
                 read_at: ReadAt::EventOpen,
             },
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     },
     EFFECT_PURGE_STRIKES,
     EFFECT_GAIN_BITES,
@@ -63,15 +60,14 @@ const OPTION_ACCEPT: &[Effect] = &[
 ];
 
 // Accept with Blood Vial: it is consumed instead
-const OPTION_VIAL: [Effect; 4] = [
-    Effect {
+const OPTION_VIAL: [EffectTemplate; 4] = [
+    EffectTemplate {
         kind: EffectKind::RelicLose,
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::RelicEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
-        },
+        }),
     },
     EFFECT_PURGE_STRIKES,
     EFFECT_GAIN_BITES,

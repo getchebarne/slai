@@ -46,8 +46,10 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RelicExclusion;
+use crate::effect::Resolve;
 use crate::effect::RewardRollTrigger;
 use crate::effect::Rounding;
 use crate::effect::Target;
@@ -106,7 +108,7 @@ pub fn queue_effect_untargeted(state: &mut GameState, kind: EffectKind) {
     state.effect_queue.push_back(Effect {
         kind,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }
 
@@ -118,7 +120,7 @@ pub fn increase_max_hp(state: &mut GameState, id_character: usize, amount: u16) 
             amount: Amount::Absolute(amount),
         },
         id_source: None,
-        target: Target::Direct(Some(id_character)),
+        target: Some(Target::Direct(id_character)),
     });
 }
 
@@ -290,14 +292,14 @@ pub fn is_play_restriction_satisfied(
 }
 
 // A play needs a selected Monster iff any effect resolves against the selection
-pub fn effects_require_target(effects: &[Effect]) -> bool {
+pub fn effects_require_target(effects: &[EffectTemplate]) -> bool {
     effects.iter().any(|effect| {
         matches!(
             effect.target,
-            Target::Resolve {
+            Some(Resolve {
                 candidate_pool: CandidatePool::MonsterSelected,
                 ..
-            }
+            })
         )
     })
 }

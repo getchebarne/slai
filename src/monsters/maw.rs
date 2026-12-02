@@ -1,6 +1,6 @@
 use crate::consts::MAX_MONSTER_MOVES;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::IntentKind;
 use crate::entity::Move;
@@ -18,21 +18,19 @@ const fn move_roar(stacks: i16) -> Move {
     make_move(
         "Roar",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Weak,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Frail,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::DebuffPowerful,

@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
@@ -20,12 +20,11 @@ pub static STONE_CALENDAR: RelicTemplate = RelicTemplate {
     effects_combat_end: &[],
     effects_pickup: &[],
     effects_rest: &[],
-    effects_counter: &[Effect {
+    effects_counter: &[EffectTemplate {
         kind: EffectKind::DamageDeal {
             amount: 52,
             lifesteal: false,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
 };

@@ -54,7 +54,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
                     amount: Amount::Absolute(12),
                 },
                 id_source: None,
-                target: Target::Direct(Some(state.id_character)),
+                target: Some(Target::Direct(state.id_character)),
             });
         }
 
@@ -68,7 +68,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
                     amount: Amount::Absolute(50),
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
         state.effect_buf.push(Effect {
@@ -77,7 +77,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
                 landing: true,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         flush_effects_from_buf_to_queue_front(state);
         return;
@@ -88,7 +88,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
         state.effect_queue.push_front(Effect {
             kind: EffectKind::ActTransition,
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         return;
     };
@@ -135,7 +135,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
                         amount: Amount::Absolute(heal as u16),
                     },
                     id_source: None,
-                    target: Target::Direct(Some(state.id_character)),
+                    target: Some(Target::Direct(state.id_character)),
                 });
             }
 
@@ -185,13 +185,13 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
                         amount: Amount::Absolute(15),
                     },
                     id_source: None,
-                    target: Target::Direct(Some(state.id_character)),
+                    target: Some(Target::Direct(state.id_character)),
                 });
             }
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::ShopBuild,
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
         RoomKind::Unknown => {

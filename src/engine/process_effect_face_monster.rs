@@ -2,6 +2,7 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::game::GameState;
@@ -25,7 +26,7 @@ pub fn process_effect_face_monster(id_target: Option<usize>, state: &mut GameSta
             kind: ModifierKind::BackAttack,
         },
         id_source: None,
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
     state.effect_buf.push(Effect {
         kind: EffectKind::ModifierDelta {
@@ -33,11 +34,11 @@ pub fn process_effect_face_monster(id_target: Option<usize>, state: &mut GameSta
             stacks: 1,
         },
         id_source: Some(id_target),
-        target: Target::Resolve {
+        target: Some(Target::Resolve(Resolve {
             candidate_pool: CandidatePool::Monsters,
             filters: &[CandidateFilter::NotSource],
             selection_kind: SelectionKind::All,
-        },
+        })),
     });
     flush_effects_from_buf_to_queue_front(state);
 }

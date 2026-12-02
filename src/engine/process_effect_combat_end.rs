@@ -14,6 +14,7 @@ use crate::effect::RelicExclusion;
 use crate::effect::RelicRoll;
 use crate::effect::RewardRollTrigger;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::events::fight_loot;
 use crate::game::GameState;
 use crate::map::get_active_room_burning;
@@ -217,7 +218,7 @@ pub fn process_effect_combat_end(state: &mut GameState, escaped_character: bool)
             state.phase_queue.push_back(Effect {
                 kind: EffectKind::GameOver,
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         } else {
             // A boss fight still to come, or the open door, waits behind an empty Reward, whose RoomExit leads on
@@ -268,7 +269,7 @@ fn queue_combat_end_relics(state: &mut GameState) {
                     amount: Amount::Absolute(12),
                 },
                 id_source: None,
-                target: Target::Direct(Some(state.id_character)),
+                target: Some(Target::Direct(state.id_character)),
             });
         }
     }
@@ -278,8 +279,10 @@ fn queue_combat_end_relics(state: &mut GameState) {
     id_relics.sort_unstable_by_key(|&id| state.entities[id].relic_seq);
 
     for id_relic in id_relics {
-        for &effect in state.entities[id_relic].relic_effects_combat_end {
-            state.effect_queue.push_back(effect);
+        for &template in state.entities[id_relic].relic_effects_combat_end {
+            state
+                .effect_queue
+                .push_back(effect_from_template(template, None));
         }
     }
 }

@@ -1,7 +1,6 @@
 use crate::consts::ACT_LAST_BOSS_CHEST;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::map::map_row_last;
 use crate::types::Focus;
@@ -35,7 +34,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
                     landing: false,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
             return;
         }
@@ -43,7 +42,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::ActTransition,
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
             return;
         }
@@ -57,7 +56,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
                     landing: false,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
             return;
         }
@@ -70,7 +69,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
                     landing: false,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
             return;
         }
@@ -85,7 +84,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
                 landing: false,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

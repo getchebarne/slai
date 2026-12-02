@@ -3,7 +3,6 @@ use rand::Rng;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::RelicExclusion;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::utils::flush_effects_from_buf_to_queue_front;
 
@@ -19,18 +18,18 @@ pub fn process_effect_scrap_ooze_reach(state: &mut GameState, chance: u8, advanc
                 exclusion: RelicExclusion::Screenless,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         state.effect_buf.push(Effect {
             kind: EffectKind::EventConsume,
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     } else if advance_on_miss {
         state.effect_buf.push(Effect {
             kind: EffectKind::EventAdvanceStage { delta: 1 },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
     flush_effects_from_buf_to_queue_front(state);

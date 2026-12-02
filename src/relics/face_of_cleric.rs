@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::relics::RelicTemplate;
 use crate::types::DeltaSign;
@@ -17,13 +17,12 @@ pub static FACE_OF_CLERIC: RelicTemplate = RelicTemplate {
     effects_combat_start: &[],
     effects_turn_start: &[],
     effects_turn_end: &[],
-    effects_combat_end: &[Effect {
+    effects_combat_end: &[EffectTemplate {
         kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(1),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
     effects_pickup: &[],
     effects_rest: &[],

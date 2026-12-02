@@ -13,20 +13,20 @@ pub fn process_effect_defensive_mode(id_target: Option<usize>, state: &mut GameS
             move_override: Some(the_guardian::IDX_MOVE_DEFENSIVE_MODE),
         },
         id_source: None,
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
     state.effect_queue.push_back(Effect {
         kind: EffectKind::ModifierRemove {
             kind: ModifierKind::ModeShift,
         },
         id_source: None,
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
     state.effect_queue.push_back(Effect {
         kind: EffectKind::BlockGain {
             amount: the_guardian::DEFENSIVE_MODE_BLOCK,
         },
         id_source: Some(id_target),
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
 }

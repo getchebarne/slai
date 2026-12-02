@@ -36,7 +36,7 @@ pub fn process_effect_card_nightmare_spawn(id_target: Option<usize>, state: &mut
                 pile: CardPile::Hand,
             },
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
     }
     flush_effects_from_buf_to_queue_front(state);

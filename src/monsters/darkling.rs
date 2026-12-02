@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_SOURCE;
@@ -23,18 +23,16 @@ const MOVE_HARDEN: Move = move_block("Harden", 12);
 const MOVE_HARDEN_STRENGTH: Move = make_move(
     "Harden",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::BlockGain { amount: 12 },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::BlockBuff,
@@ -47,12 +45,11 @@ const MOVE_COUNT: Move = make_move("Count", &[], IntentKind::Unknown);
 const MOVE_REINCARNATE: Move = make_move(
     "Reincarnate",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HalfDeadRebirth,
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
@@ -62,21 +59,18 @@ const MOVE_REINCARNATE: Move = make_move(
                     read_at: ReadAt::Now,
                 },
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Regrow,
                 stacks: 1,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::PhilosopherStoneProc,
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Buff,

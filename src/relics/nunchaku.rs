@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::relics::RelicTemplate;
 use crate::types::DeltaSign;
 use crate::types::RelicName;
@@ -20,12 +19,11 @@ pub static NUNCHAKU: RelicTemplate = RelicTemplate {
     effects_combat_end: &[],
     effects_pickup: &[],
     effects_rest: &[],
-    effects_counter: &[Effect {
+    effects_counter: &[EffectTemplate {
         kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 1,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
 };

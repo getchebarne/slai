@@ -1,10 +1,10 @@
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -18,10 +18,9 @@ use rand::Rng;
 
 static MOVE_STASIS: Move = make_move(
     "Stasis",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::CardStasisSteal,
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     IntentKind::DebuffPowerful,
 );
@@ -29,14 +28,13 @@ static MOVE_STASIS: Move = make_move(
 // Support Beam: block onto the Automaton (the one non-Minion on the field)
 static MOVE_SUPPORT_BEAM: Move = make_move(
     "Support Beam",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::BlockGain { amount: 12 },
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::Monsters,
             filters: &[CandidateFilter::NotMinion],
             selection_kind: SelectionKind::All,
-        },
+        }),
     }],
     IntentKind::Block,
 );

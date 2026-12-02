@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_DECK_UPGRADE_SELECT_1;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
@@ -14,26 +13,24 @@ use crate::types::CardPile;
 use crate::types::RelicName;
 
 // Forge; consume first, so the selection lands over the spent event
-const OPTION_FORGE: &[Effect] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_UPGRADE_SELECT_1];
+const OPTION_FORGE: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_UPGRADE_SELECT_1];
 
 // Rummage
-const OPTION_RUMMAGE: &[Effect] = &[
-    Effect {
+const OPTION_RUMMAGE: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::RelicGrantSpecific {
             name: RelicName::WarpedTongs,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
-    Effect {
+    EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Pain,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

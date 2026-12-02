@@ -1,9 +1,8 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTERS_ALL;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -20,7 +19,7 @@ const fn move_beam(damage: u16) -> Move {
     make_move(
         "Beam",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 2,
@@ -29,18 +28,16 @@ const fn move_beam(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::CardAdd {
                     card_name: CardName::Dazed,
                     card_pile: CardPile::Discard,
                     count: 2,
                     upgraded: false,
                 },
-                id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
         ],
         IntentKind::AttackDebuff,
@@ -53,10 +50,9 @@ static MOVE_BEAM_12: Move = move_beam(12);
 // Square of Protection: 16 block to every living Monster, Deca included
 static MOVE_SQUARE_OF_PROTECTION: Move = make_move(
     "Square of Protection",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::BlockGain { amount: 16 },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Block,
 );
@@ -65,18 +61,16 @@ static MOVE_SQUARE_OF_PROTECTION: Move = make_move(
 static MOVE_SQUARE_OF_PROTECTION_PLATED_ARMOR: Move = make_move(
     "Square of Protection",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::BlockGain { amount: 16 },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(TARGET_MONSTERS_ALL),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::PlatedArmor,
                 stacks: 3,
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(TARGET_MONSTERS_ALL),
         },
     ],
     IntentKind::BlockBuff,

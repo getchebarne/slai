@@ -3,6 +3,7 @@ use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::game::GameState;
@@ -32,7 +33,7 @@ pub fn process_effect_storm_of_steel_proc(state: &mut GameState, upgraded: bool)
             upgraded,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 
     // The whole hand leaves from the right, so the leftmost Card ends on top of the discard pile
@@ -41,12 +42,12 @@ pub fn process_effect_storm_of_steel_proc(state: &mut GameState, upgraded: bool)
             source: DiscardSource::Explicit, // Triggers on-discard synergies
         },
         id_source: None,
-        target: Target::Resolve {
+        target: Some(Target::Resolve(Resolve {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input {
                 count: MAX_SIZE_CARD_PILE_HAND as u16,
             },
-        },
+        })),
     });
 }

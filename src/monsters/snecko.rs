@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::IntentKind;
@@ -18,7 +18,7 @@ use rand::Rng;
 static MOVE_TAIL_WHIP_10_A17: Move = make_move(
     "Tail Whip",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: 10,
                 instances: 1,
@@ -27,24 +27,21 @@ static MOVE_TAIL_WHIP_10_A17: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Vulnerable,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::AttackDebuff,

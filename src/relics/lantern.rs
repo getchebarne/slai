@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::relics::RelicTemplate;
 use crate::types::DeltaSign;
 use crate::types::RelicName;
@@ -13,13 +12,12 @@ pub static LANTERN: RelicTemplate = RelicTemplate {
     tier: RelicTier::Common,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[Effect {
+    effects_combat_start: &[EffectTemplate {
         kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 1,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     effects_turn_start: &[],
     effects_turn_end: &[],

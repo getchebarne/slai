@@ -1,10 +1,10 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::modifier::ModifierKind;
@@ -13,17 +13,16 @@ use crate::types::CardKind;
 use crate::types::CardName;
 use crate::types::CardRarity;
 
-const BOUNCE: Effect = Effect {
+const BOUNCE: EffectTemplate = EffectTemplate {
     kind: EffectKind::ModifierDelta {
         kind: ModifierKind::Poison,
         stacks: 3,
     },
-    id_source: None,
-    target: Target::Resolve {
+    target: Some(Resolve {
         candidate_pool: CandidatePool::Monsters,
         filters: &[],
         selection_kind: SelectionKind::Random { count: 1 },
-    },
+    }),
 };
 
 pub static BOUNCING_FLASK: CardTemplate = make_card_template(

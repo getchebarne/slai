@@ -30,7 +30,7 @@ pub fn process_effect_strength_lose_temp(
                 stacks,
             },
             id_source,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
     state.effect_queue.push_front(Effect {
@@ -39,6 +39,6 @@ pub fn process_effect_strength_lose_temp(
             stacks: -stacks,
         },
         id_source,
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
 }

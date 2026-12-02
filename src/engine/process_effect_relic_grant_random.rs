@@ -32,6 +32,6 @@ pub fn process_effect_relic_grant_random(
     state.effect_queue.push_front(Effect {
         kind: EffectKind::RelicAdopt,
         id_source: None,
-        target: Target::Direct(Some(id)),
+        target: Some(Target::Direct(id)),
     });
 }

@@ -6,9 +6,11 @@ use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::CostOverride;
 use crate::entity::Entity;
@@ -93,7 +95,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::BlockSet { amount: new_block },
         id_source: None,
-        target: Target::Direct(Some(state.id_character)),
+        target: Some(Target::Direct(state.id_character)),
     });
 
     // Phantasmal: gains double damage
@@ -104,7 +106,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 stacks: 1,
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 
@@ -175,8 +177,8 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         for &id_relic in &id_relics {
             let relic = &state.entities[id_relic];
             if RELICS_COMBAT_START_FIRST.contains(&relic.relic_name) {
-                for &effect in relic.relic_effects_combat_start {
-                    state.effect_buf.push(effect);
+                for &template in relic.relic_effects_combat_start {
+                    state.effect_buf.push(effect_from_template(template, None));
                 }
             }
         }
@@ -195,7 +197,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                     count: num_top - draw_count,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
 
@@ -203,8 +205,8 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         for &id_relic in id_relics.iter().rev() {
             let relic = &state.entities[id_relic];
             if RELICS_COMBAT_START_TOP.contains(&relic.relic_name) {
-                for &effect in relic.relic_effects_combat_start {
-                    state.effect_buf.push(effect);
+                for &template in relic.relic_effects_combat_start {
+                    state.effect_buf.push(effect_from_template(template, None));
                 }
             }
         }
@@ -213,7 +215,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         state.effect_buf.push(Effect {
             kind: EffectKind::ModifierTick,
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
 
         // DuplicateNextCardPlay ticks down one stack at the round end; a last stack is removed, never left at 0
@@ -231,14 +233,14 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
             state.effect_buf.push(Effect {
                 kind,
                 id_source: None,
-                target: Target::Direct(Some(state.id_character)),
+                target: Some(Target::Direct(state.id_character)),
             });
         }
         for id_monster in id_monsters.iter().flatten().copied() {
             state.effect_buf.push(Effect {
                 kind: EffectKind::ModifierTick,
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         }
 
@@ -260,7 +262,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 amount: stacks.max(0) as u16,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         modifier_remove(
             &mut state.entities[state.id_character].modifiers,
@@ -278,7 +280,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
             Effect {
                 kind: EffectKind::CardNightmareSpawn,
                 id_source: None,
-                target: Target::Direct(Some(id_snapshot)),
+                target: Some(Target::Direct(id_snapshot)),
             },
         ));
     }
@@ -296,7 +298,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                     upgraded: false,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
         ));
     }
@@ -317,7 +319,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                     rarity: None,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
         ));
     }
@@ -331,7 +333,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 Effect {
                     kind: EffectKind::MayhemProc,
                     id_source: None,
-                    target: Target::Direct(None),
+                    target: None,
                 },
             ));
         }
@@ -355,8 +357,8 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         for &id_relic in &id_relics {
             let relic = &state.entities[id_relic];
             if RELICS_COMBAT_START_PRE_DRAW.contains(&relic.relic_name) {
-                for &effect in relic.relic_effects_combat_start {
-                    state.effect_buf.push(effect);
+                for &template in relic.relic_effects_combat_start {
+                    state.effect_buf.push(effect_from_template(template, None));
                 }
             }
         }
@@ -366,7 +368,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::CardDraw { count: draw_count },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 
     if first_turn {
@@ -379,8 +381,8 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 && !RELICS_COMBAT_START_PRE_DRAW.contains(&name)
                 && !RELICS_TURN_START_POST_DRAW.contains(&name)
             {
-                for &effect in relic.relic_effects_combat_start {
-                    state.effect_buf.push(effect);
+                for &template in relic.relic_effects_combat_start {
+                    state.effect_buf.push(effect_from_template(template, None));
                 }
             }
         }
@@ -395,7 +397,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                     stacks: 1,
                 },
                 id_source: None,
-                target: Target::Direct(Some(state.id_character)),
+                target: Some(Target::Direct(state.id_character)),
             });
         }
 
@@ -417,16 +419,16 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
             state.effect_buf.push(Effect {
                 kind: EffectKind::CardDraw { count: 3 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
         if RELICS_TURN_START_POST_DRAW.contains(&relic.relic_name) {
-            for &effect in relic.relic_effects_turn_start {
-                state.effect_buf.push(effect);
+            for &template in relic.relic_effects_turn_start {
+                state.effect_buf.push(effect_from_template(template, None));
             }
             if first_turn {
-                for &effect in relic.relic_effects_combat_start {
-                    state.effect_buf.push(effect);
+                for &template in relic.relic_effects_combat_start {
+                    state.effect_buf.push(effect_from_template(template, None));
                 }
             }
         }
@@ -443,7 +445,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 stacks,
             },
             id_source: Some(state.id_character),
-            target: TARGET_MONSTERS_ALL,
+            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
         });
     }
 
@@ -455,14 +457,14 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 count: stacks.max(0) as u16,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         state.effect_buf.push(Effect {
             kind: EffectKind::ModifierRemove {
                 kind: ModifierKind::DrawCardNextTurn,
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 
@@ -474,20 +476,20 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 count: stacks.max(0) as u16,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         state.effect_buf.push(Effect {
             kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
             id_source: None,
-            target: Target::Resolve {
+            target: Some(Target::Resolve(Resolve {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Input {
                     count: stacks.max(0) as u16,
                 },
-            },
+            })),
         });
     }
 
@@ -507,7 +509,9 @@ fn push_relics_turn_start(
             // Persistent turn counters, spanning combats
             RelicName::HappyFlower | RelicName::IncenseBurner => {
                 if trigger_relic_counter(relic) {
-                    effect_buf.extend_from_slice(relic.relic_effects_counter);
+                    for &template in relic.relic_effects_counter {
+                        effect_buf.push(effect_from_template(template, None));
+                    }
                 }
             }
 
@@ -519,7 +523,9 @@ fn push_relics_turn_start(
                 if relic.relic_counter < relic.relic_counter_reset {
                     relic.relic_counter += 1;
                     if relic.relic_counter == relic.relic_counter_reset {
-                        effect_buf.extend_from_slice(relic.relic_effects_counter);
+                        for &template in relic.relic_effects_counter {
+                            effect_buf.push(effect_from_template(template, None));
+                        }
                     }
                 }
             }
@@ -531,14 +537,16 @@ fn push_relics_turn_start(
                     amount: 1,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             }),
             _ => {}
         }
 
         // Turn-start Relic effects (Mercury Hourglass)
         if !RELICS_TURN_START_POST_DRAW.contains(&relic.relic_name) {
-            effect_buf.extend_from_slice(relic.relic_effects_turn_start);
+            for &template in relic.relic_effects_turn_start {
+                effect_buf.push(effect_from_template(template, None));
+            }
         }
     }
 }

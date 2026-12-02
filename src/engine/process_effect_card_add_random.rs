@@ -62,7 +62,7 @@ pub fn process_effect_card_add_random(
         state.effect_buf.push(Effect {
             kind,
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
 
         if let Some(scope) = cost_zero {
@@ -74,7 +74,7 @@ pub fn process_effect_card_add_random(
                     scope,
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
         }
     }

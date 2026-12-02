@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::modifier::ModifierKind;
 use crate::potions::PotionTemplate;
@@ -12,21 +12,19 @@ pub static STEROID: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effects: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
                 stacks: 5,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::LoseStrength,
                 stacks: 5,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
 };
@@ -34,21 +32,19 @@ pub static STEROID: PotionTemplate = PotionTemplate {
 pub static STEROID_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effects: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
                 stacks: 10,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::LoseStrength,
                 stacks: 10,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
     ..STEROID

@@ -19,7 +19,7 @@ pub fn process_effect_poison_tick(id_target: Option<usize>, state: &mut GameStat
             stacks: -1,
         },
         id_source: None,
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
     state.effect_queue.push_front(Effect {
         kind: EffectKind::HealthDelta {
@@ -27,6 +27,6 @@ pub fn process_effect_poison_tick(id_target: Option<usize>, state: &mut GameStat
             amount: Amount::Absolute(amount),
         },
         id_source: None,
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
 }

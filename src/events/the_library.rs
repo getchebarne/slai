@@ -1,12 +1,12 @@
 use crate::effect::Amount;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
+use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_CARD_PILE_EVENT_ROLL_CLEAR;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
@@ -16,29 +16,27 @@ use crate::game::GameState;
 use crate::types::DeltaSign;
 
 // Read: 20 unique rolled Cards wait in the event's roll; the selection keeps one, with no skip
-const OPTION_READ: &[Effect] = &[
+const OPTION_READ: &[EffectTemplate] = &[
     EFFECT_EVENT_CONSUME,
-    Effect {
+    EffectTemplate {
         kind: EffectKind::LibraryCardsRoll,
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
-    Effect {
+    EffectTemplate {
         kind: EffectKind::CardAdopt { landing: false },
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::CardPileEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        }),
     },
     EFFECT_CARD_PILE_EVENT_ROLL_CLEAR,
 ];
 
 // Sleep: heal a third (A15+: a fifth) of max HP
-const fn sleep(numerator: u8, denominator: u8) -> [Effect; 2] {
+const fn sleep(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
     [
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
@@ -48,18 +46,17 @@ const fn sleep(numerator: u8, denominator: u8) -> [Effect; 2] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Sleep: heal a third of max HP
-const OPTION_SLEEP_BASE: [Effect; 2] = sleep(33, 100);
+const OPTION_SLEEP_BASE: [EffectTemplate; 2] = sleep(33, 100);
 
 // Sleep at A15+: only a fifth
-const OPTION_SLEEP_A15: [Effect; 2] = sleep(20, 100);
+const OPTION_SLEEP_A15: [EffectTemplate; 2] = sleep(20, 100);
 
 static EOTS_BASE: &[EventOptionTemplate] = &[
     make_event_option_template(OPTION_READ),

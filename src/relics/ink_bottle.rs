@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
 use crate::types::RelicTier;
@@ -19,9 +18,8 @@ pub static INK_BOTTLE: RelicTemplate = RelicTemplate {
     effects_combat_end: &[],
     effects_pickup: &[],
     effects_rest: &[],
-    effects_counter: &[Effect {
+    effects_counter: &[EffectTemplate {
         kind: EffectKind::CardDraw { count: 1 },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
 };

@@ -1,7 +1,6 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RewardRollTrigger;
-use crate::effect::Target;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
 use crate::types::RelicTier;
@@ -20,13 +19,12 @@ pub static DREAM_CATCHER: RelicTemplate = RelicTemplate {
     effects_turn_end: &[],
     effects_combat_end: &[],
     effects_pickup: &[],
-    effects_rest: &[Effect {
+    effects_rest: &[EffectTemplate {
         kind: EffectKind::RewardRollCards {
             bundles: 1,
             trigger: RewardRollTrigger::DreamCatcher,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     effects_counter: &[],
 };

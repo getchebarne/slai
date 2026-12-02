@@ -103,7 +103,7 @@ pub fn process_effect_damage_deal(
                 stacks: 2,
             },
             id_source: Some(id_character),
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -117,7 +117,7 @@ pub fn process_effect_damage_deal(
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::LifestealHeal,
                 id_source: None,
-                target: Target::Direct(Some(id_source)),
+                target: Some(Target::Direct(id_source)),
             });
         }
 
@@ -131,7 +131,7 @@ pub fn process_effect_damage_deal(
                     stacks,
                 },
                 id_source: Some(id_character),
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
         }
 
@@ -142,7 +142,7 @@ pub fn process_effect_damage_deal(
                 amount: Amount::Absolute(damage_over_block),
             },
             id_source,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
 
         // Curl Up, Angry, Flight, Malleable and Reactive answer attack damage only
@@ -179,14 +179,14 @@ fn fire_on_damage_taken(
                 amount: stacks as u16,
             },
             id_source: Some(id_target),
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
         effect_queue.push_back(Effect {
             kind: EffectKind::ModifierRemove {
                 kind: ModifierKind::CurlUp,
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -199,7 +199,7 @@ fn fire_on_damage_taken(
                 stacks,
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -211,7 +211,7 @@ fn fire_on_damage_taken(
                 stacks: -1,
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -224,7 +224,7 @@ fn fire_on_damage_taken(
                 amount: stacks as u16,
             },
             id_source: Some(id_target),
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -235,7 +235,7 @@ fn fire_on_damage_taken(
                 move_override: None,
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 }

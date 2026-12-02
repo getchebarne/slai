@@ -6,10 +6,12 @@ use crate::effect::DiscardSource;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::PlaySource;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::effect::TurnEndCharacterStage;
 use crate::effect::TurnMonstersStage;
+use crate::effect::effect_from_template;
 use crate::entity::CostOverride;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
@@ -68,7 +70,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                         amount: ORICHALCUM_BLOCK,
                     },
                     id_source: None,
-                    target: Target::Direct(Some(state.id_character)),
+                    target: Some(Target::Direct(state.id_character)),
                 });
             }
 
@@ -83,12 +85,12 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 if relic.relic_name == RelicName::StoneCalendar
                     && relic.relic_counter == relic.relic_counter_reset
                 {
-                    for &effect in relic.relic_effects_counter {
-                        state.effect_buf.push(effect);
+                    for &template in relic.relic_effects_counter {
+                        state.effect_buf.push(effect_from_template(template, None));
                     }
                 }
-                for &effect in relic.relic_effects_turn_end {
-                    state.effect_buf.push(effect);
+                for &template in relic.relic_effects_turn_end {
+                    state.effect_buf.push(effect_from_template(template, None));
                 }
             }
 
@@ -102,7 +104,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                         amount: stacks as u16,
                     },
                     id_source: Some(state.id_character),
-                    target: Target::Direct(Some(state.id_character)),
+                    target: Some(Target::Direct(state.id_character)),
                 });
             }
 
@@ -139,7 +141,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     state.phase_queue.push_back(Effect {
                         kind: EffectKind::UnceasingTopDraw,
                         id_source: None,
-                        target: Target::Direct(None),
+                        target: None,
                     });
                 }
 
@@ -149,7 +151,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                         stage: TurnEndCharacterStage::Landing,
                     },
                     id_source: None,
-                    target: Target::Direct(None),
+                    target: None,
                 });
             }
 
@@ -194,7 +196,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                         amount: Amount::Absolute(stacks.max(0) as u16),
                     },
                     id_source: None,
-                    target: Target::Direct(Some(state.id_character)),
+                    target: Some(Target::Direct(state.id_character)),
                 });
                 state.effect_queue.push_back(Effect {
                     kind: EffectKind::ModifierDelta {
@@ -202,7 +204,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                         stacks: -1,
                     },
                     id_source: None,
-                    target: Target::Direct(Some(state.id_character)),
+                    target: Some(Target::Direct(state.id_character)),
                 });
             }
 
@@ -221,13 +223,13 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     Effect {
                         kind: EffectKind::CardRetain,
                         id_source: None,
-                        target: Target::Resolve {
+                        target: Some(Target::Resolve(Resolve {
                             candidate_pool: CandidatePool::CardPileHand,
                             filters: &[],
                             selection_kind: SelectionKind::InputUpTo {
                                 count: stacks.max(0) as u16,
                             },
-                        },
+                        })),
                     },
                 ));
             }
@@ -243,7 +245,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                             stacks,
                         },
                         id_source: None,
-                        target: Target::Direct(Some(state.id_character)),
+                        target: Some(Target::Direct(state.id_character)),
                     },
                 ));
             }
@@ -259,7 +261,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                             stacks: -stacks,
                         },
                         id_source: None,
-                        target: Target::Direct(Some(state.id_character)),
+                        target: Some(Target::Direct(state.id_character)),
                     },
                 ));
             }
@@ -279,7 +281,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                                 stacks: -stacks,
                             },
                             id_source: None,
-                            target: Target::Direct(Some(state.id_character)),
+                            target: Some(Target::Direct(state.id_character)),
                         },
                     ));
                     hooks.push((
@@ -289,7 +291,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                                 kind: mod_kind_lose,
                             },
                             id_source: None,
-                            target: Target::Direct(Some(state.id_character)),
+                            target: Some(Target::Direct(state.id_character)),
                         },
                     ));
                 }
@@ -307,7 +309,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                         Effect {
                             kind: EffectKind::ModifierRemove { kind: mod_kind },
                             id_source: None,
-                            target: Target::Direct(Some(state.id_character)),
+                            target: Some(Target::Direct(state.id_character)),
                         },
                     ));
                 }
@@ -320,7 +322,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     Effect {
                         kind: EffectKind::BombTick { seq },
                         id_source: None,
-                        target: Target::Direct(None),
+                        target: None,
                     },
                 ));
             }
@@ -336,7 +338,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                             lifesteal: false,
                         },
                         id_source: None,
-                        target: Target::Direct(Some(state.id_character)),
+                        target: Some(Target::Direct(state.id_character)),
                     },
                 ));
             }
@@ -353,7 +355,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     stage: TurnEndCharacterStage::Discard,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
 
             // The Monster turns start as an ordinary effect behind the exhausts and discards (Dead Branch's Card), not a phase: what is queued before it runs lands ahead of them, what is queued after lands behind
@@ -362,7 +364,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     stage: TurnMonstersStage::TurnStarts,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
 
@@ -384,12 +386,12 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 state.effect_buf.push(Effect {
                     kind: EffectKind::CardExhaust,
                     id_source: None,
-                    target: Target::Direct(Some(id_card)),
+                    target: Some(Target::Direct(id_card)),
                 });
                 state.effect_buf.push(Effect {
                     kind: EffectKind::CardFreePlaySpend,
                     id_source: None,
-                    target: Target::Direct(Some(id_card)),
+                    target: Some(Target::Direct(id_card)),
                 });
             }
 
@@ -404,7 +406,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                             source: DiscardSource::EndOfTurn,
                         },
                         id_source: None,
-                        target: Target::Direct(Some(id_card)),
+                        target: Some(Target::Direct(id_card)),
                     });
                 }
             }

@@ -48,7 +48,7 @@ pub fn process_effect_distraction_add(state: &mut GameState) {
             pile: CardPile::Hand,
         },
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
 
     // Costs 0 this turn
@@ -60,7 +60,7 @@ pub fn process_effect_distraction_add(state: &mut GameState) {
             scope: CostScope::Turn,
         },
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
     flush_effects_from_buf_to_queue_front(state);
 }

@@ -1,7 +1,6 @@
 use crate::consts::MAX_MONSTERS;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -18,29 +17,27 @@ static MOVE_BEAM_9: Move = move_attack("Beam", 9, 1);
 static MOVE_BEAM_10: Move = move_attack("Beam", 10, 1);
 static MOVE_BOLT_2: Move = make_move(
     "Bolt",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Dazed,
             card_pile: CardPile::Discard,
             count: 2,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     IntentKind::Debuff,
 );
 static MOVE_BOLT_3: Move = make_move(
     "Bolt",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Dazed,
             card_pile: CardPile::Discard,
             count: 3,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     IntentKind::Debuff,
 );

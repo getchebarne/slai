@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::CardCostKind;
@@ -22,7 +22,7 @@ pub static GRAND_FINALE: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::DamagePhysical {
             amount: 50,
             instances: 1,
@@ -31,8 +31,7 @@ pub static GRAND_FINALE: CardTemplate = make_card_template(
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
     &[],
     &[],

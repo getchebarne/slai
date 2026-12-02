@@ -11,6 +11,7 @@ use crate::effect::EffectKind;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::monsters::GREMLIN_POOL;
@@ -394,7 +395,7 @@ fn push_monster_spawn(effects: &mut Vec<Effect>, name: MonsterName, slot: usize)
             slot,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }
 
@@ -504,7 +505,7 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
                 effects.push(Effect {
                     kind,
                     id_source: None,
-                    target: TARGET_MONSTERS_ALL,
+                    target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
                 });
             }
         }
@@ -554,7 +555,7 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
         MonsterEncounter::GremlinLeader => {
             // Two weighted gremlins take the first two posts as Minions, then the leader
             for _ in 0..2 {
-                effects.push(EFFECT_GREMLIN_SUMMON);
+                effects.push(effect_from_template(EFFECT_GREMLIN_SUMMON, None));
             }
             push_monster_spawn(effects, MonsterName::GremlinLeader, 3);
         }
@@ -638,7 +639,7 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
                     stacks: 1,
                 },
                 id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(Target::Resolve(TARGET_CHARACTER)),
             });
         }
         MonsterEncounter::CorruptHeart => push_monster_spawn(effects, MonsterName::CorruptHeart, 0),
@@ -647,7 +648,7 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
     effects.push(Effect {
         kind: EffectKind::CombatStart { elite },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     flush_effects_from_buf_to_queue_front(state);
 }

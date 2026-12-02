@@ -23,6 +23,6 @@ pub fn process_effect_match_flip_unseen(state: &mut GameState) {
     state.effect_queue.push_front(Effect {
         kind: EffectKind::MatchFlipSeen,
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
 }

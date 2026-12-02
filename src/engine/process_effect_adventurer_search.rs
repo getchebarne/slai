@@ -4,7 +4,6 @@ use crate::effect::Amount;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::RelicExclusion;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::monsters::encounters::spawn_encounter_monsters;
 use crate::types::DeltaSign;
@@ -48,7 +47,7 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
                     amount: Amount::Absolute(30),
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
         idx -= 1;
@@ -67,7 +66,7 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
                 exclusion: RelicExclusion::Screenless,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 
@@ -79,7 +78,7 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
         state.effect_queue.push_back(Effect {
             kind: EffectKind::EventConsume,
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

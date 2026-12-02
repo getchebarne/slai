@@ -1,10 +1,9 @@
 use crate::consts::HEXAGHOST_DIVIDER_HITS;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -23,7 +22,7 @@ const fn move_inferno(damage: u16) -> Move {
     make_move(
         "Inferno",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: INFERNO_HITS as u16,
@@ -32,13 +31,11 @@ const fn move_inferno(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::HexaghostBurnIncrease { count: 3 },
-                id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
         ],
         IntentKind::AttackDebuff,
@@ -62,18 +59,16 @@ static MOVE_TACKLE_6: Move = move_attack("Tackle", 6, 2);
 static MOVE_INFLAME_2: Move = make_move(
     "Inflame",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::BlockGain { amount: 12 },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::BlockBuff,
@@ -81,18 +76,16 @@ static MOVE_INFLAME_2: Move = make_move(
 static MOVE_INFLAME_3: Move = make_move(
     "Inflame",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::BlockGain { amount: 12 },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
                 stacks: 3,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::BlockBuff,

@@ -8,6 +8,7 @@ use crate::consts::MAX_MONSTERS;
 use crate::effect::CardPlay;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::PlaySource;
 use crate::effect::RelicRoll;
 use crate::effect::ScaledAt;
@@ -251,15 +252,22 @@ pub(crate) fn snapshot_effect_pending(
     py: Python<'_>,
     effect: &Effect,
 ) -> PyResult<PyEffectPendingObject> {
+    let Some(Target::Resolve(resolve)) = effect.target else {
+        unreachable!("effect_pending carries a Resolve target")
+    };
+    let template = EffectTemplate {
+        kind: effect.kind,
+        target: Some(resolve),
+    };
     Ok(PyEffectPendingObject(
-        snapshot_effect(effect).into_pyobject(py)?.unbind(),
+        snapshot_effect(&template).into_pyobject(py)?.unbind(),
     ))
 }
 
 // A running game's Effects, Snecko Skull folded in; `card_combat` scales a Combat Card's play
 pub(crate) fn snapshot_effects(
     state: &GameState,
-    effects: &[Effect],
+    effects: &[EffectTemplate],
     card_combat: Option<(&Entity, u16, u16)>, // (Card, card_cost, draw_pile_size)
 ) -> Vec<PyEffect> {
     effects
@@ -408,24 +416,20 @@ fn adjusted_block(state: &GameState, base: u16) -> u16 {
     scale_block_gain(base, dex, has_modifier(mods_char, ModifierKind::Frail))
 }
 
-pub(crate) fn snapshot_effect(effect: &Effect) -> PyEffect {
-    let target = match effect.target {
-        Target::Resolve {
-            candidate_pool,
-            filters,
-            selection_kind,
-        } => Some(PyTarget {
-            candidate_pool: candidate_pool.into(),
-            filters: filters.iter().map(|&filter| filter.into()).collect(),
-            selection_kind: selection_kind.into(),
-        }),
-        Target::Direct(None) => None,
-        Target::Direct(Some(_)) => unreachable!("snapshotted effects never carry arena ids"),
-    };
+pub(crate) fn snapshot_effect(effect: &EffectTemplate) -> PyEffect {
+    let target = effect.target.map(|resolve| PyTarget {
+        candidate_pool: resolve.candidate_pool.into(),
+        filters: resolve
+            .filters
+            .iter()
+            .map(|&filter| filter.into())
+            .collect(),
+        selection_kind: resolve.selection_kind.into(),
+    });
     snapshot_effect_rows(effect, target)
 }
 
-fn snapshot_effect_rows(effect: &Effect, target: Option<PyTarget>) -> PyEffect {
+fn snapshot_effect_rows(effect: &EffectTemplate, target: Option<PyTarget>) -> PyEffect {
     match effect.kind {
         // A hit scaled as its play started is pushed at runtime only
         EffectKind::DamagePhysical {

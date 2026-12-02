@@ -1,9 +1,8 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTERS_ALL;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -22,7 +21,7 @@ const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
     make_move(
         "Burn Strike",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 2,
@@ -31,18 +30,16 @@ const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile,
                     count: 2,
                     upgraded: false,
                 },
-                id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
         ],
         IntentKind::AttackDebuff,
@@ -52,13 +49,12 @@ const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
 // Piercer: 2 Strength to every living Monster, the Spear included
 static MOVE_PIERCER: Move = make_move(
     "Piercer",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Strength,
             stacks: 2,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Buff,
 );

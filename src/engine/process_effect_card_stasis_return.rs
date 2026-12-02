@@ -27,7 +27,7 @@ pub fn process_effect_card_stasis_return(
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::CardCostMinusDiscards,
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
         }
         CardPile::Hand
@@ -35,6 +35,6 @@ pub fn process_effect_card_stasis_return(
     state.effect_queue.push_front(Effect {
         kind: EffectKind::CardPlace { pile },
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
 }

@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::modifier::ModifierKind;
 use crate::potions::PotionTemplate;
@@ -11,25 +11,23 @@ pub static DEXTERITY: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
+    effects: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Dexterity,
             stacks: 2,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static DEXTERITY_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
+    effects: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Dexterity,
             stacks: 4,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
     ..DEXTERITY
 };

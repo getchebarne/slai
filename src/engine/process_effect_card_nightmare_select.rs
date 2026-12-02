@@ -56,7 +56,7 @@ pub fn process_effect_card_nightmare_select(id_target: Option<usize>, state: &mu
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardCostMinusDiscards,
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 }

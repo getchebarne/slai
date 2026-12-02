@@ -24,7 +24,7 @@ pub fn process_effect_heel_hook_proc(
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardDraw { count: 1 },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         state.effect_queue.push_front(Effect {
             kind: EffectKind::EnergyDelta {
@@ -32,7 +32,7 @@ pub fn process_effect_heel_hook_proc(
                 amount: 1,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
     state.effect_queue.push_front(Effect {
@@ -45,6 +45,6 @@ pub fn process_effect_heel_hook_proc(
             scaled_at: ScaledAt::Now,
         },
         id_source,
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
 }

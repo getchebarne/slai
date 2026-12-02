@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::IntentKind;
@@ -19,7 +19,7 @@ const PLATED_ARMOR_START: i16 = 14;
 const fn move_suck(damage: u16) -> Move {
     make_move(
         "Suck",
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: damage,
                 instances: 1,
@@ -28,8 +28,7 @@ const fn move_suck(damage: u16) -> Move {
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         }],
         IntentKind::AttackBuff,
     )

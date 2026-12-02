@@ -1,12 +1,12 @@
 use crate::effect::Amount;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
+use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -18,9 +18,9 @@ use crate::types::RelicName;
 use crate::utils::has_relic;
 
 // Jump Inside: lose a fraction of the max HP the event opened with, then heal to the new max
-const fn jump_inside(numerator: u8, denominator: u8) -> [Effect; 3] {
+const fn jump_inside(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
     [
-        Effect {
+        EffectTemplate {
             kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
@@ -30,10 +30,9 @@ const fn jump_inside(numerator: u8, denominator: u8) -> [Effect; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
@@ -43,37 +42,34 @@ const fn jump_inside(numerator: u8, denominator: u8) -> [Effect; 3] {
                     read_at: ReadAt::Now,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Jump Inside: 12.5% max HP
-const OPTION_JUMP_INSIDE_BASE: [Effect; 3] = jump_inside(1, 8);
+const OPTION_JUMP_INSIDE_BASE: [EffectTemplate; 3] = jump_inside(1, 8);
 
 // Jump Inside at A15+: 18% max HP
-const OPTION_JUMP_INSIDE_A15: [Effect; 3] = jump_inside(18, 100);
+const OPTION_JUMP_INSIDE_A15: [EffectTemplate; 3] = jump_inside(18, 100);
 
 // Offer the Idol: lose it, then gain 333 gold
-const OPTION_IDOL: [Effect; 3] = [
-    Effect {
+const OPTION_IDOL: [EffectTemplate; 3] = [
+    EffectTemplate {
         kind: EffectKind::RelicLose,
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::RelicEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
-        },
+        }),
     },
-    Effect {
+    EffectTemplate {
         kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(333),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

@@ -2,7 +2,6 @@ use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::RelicExclusion;
 use crate::effect::RelicRoll;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::types::Focus;
 use crate::utils::context_focus;
@@ -27,6 +26,6 @@ pub fn process_effect_rest_dig(state: &mut GameState) {
             exclusion: RelicExclusion::Unfiltered,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }

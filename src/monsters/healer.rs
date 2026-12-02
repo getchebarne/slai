@@ -1,7 +1,7 @@
 use crate::consts::MAX_MONSTERS;
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::Entity;
 use crate::entity::IntentKind;
@@ -18,13 +18,12 @@ use rand::Rng;
 const fn move_heal(amount: u16) -> Move {
     make_move(
         "Heal",
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(amount),
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(TARGET_MONSTERS_ALL),
         }],
         IntentKind::Buff,
     )
@@ -33,13 +32,12 @@ const fn move_heal(amount: u16) -> Move {
 const fn move_buff_all(strength: i16) -> Move {
     make_move(
         "Buff",
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
                 stacks: strength,
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(TARGET_MONSTERS_ALL),
         }],
         IntentKind::Buff,
     )

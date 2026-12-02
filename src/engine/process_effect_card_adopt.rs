@@ -32,7 +32,7 @@ pub fn process_effect_card_adopt(id_target: Option<usize>, state: &mut GameState
         state.effect_queue.push_back(Effect {
             kind: EffectKind::CardAdopt { landing: true },
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
         return;
     }
@@ -50,7 +50,7 @@ pub fn process_effect_card_adopt(id_target: Option<usize>, state: &mut GameState
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardUpgrade,
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
     }
 
@@ -62,7 +62,7 @@ pub fn process_effect_card_adopt(id_target: Option<usize>, state: &mut GameState
                 amount: Amount::Absolute(9),
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 

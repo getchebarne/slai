@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::relics::RelicTemplate;
 use crate::types::DeltaSign;
@@ -20,13 +20,12 @@ pub static REGAL_PILLOW: RelicTemplate = RelicTemplate {
     effects_turn_end: &[],
     effects_combat_end: &[],
     effects_pickup: &[],
-    effects_rest: &[Effect {
+    effects_rest: &[EffectTemplate {
         kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(15),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
     effects_counter: &[],
 };

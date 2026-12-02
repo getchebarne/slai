@@ -9,10 +9,12 @@ use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::PlaySource;
 use crate::effect::ReadAt;
+use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::effect::TurnEndCharacterStage;
+use crate::effect::effect_from_template;
 use crate::engine::fill_buf_candidates;
 use crate::events::event_option_available;
 use crate::game::GameState;
@@ -230,11 +232,11 @@ pub fn recompute_legal_actions(state: &mut GameState) {
 
     // `state.effect_pending` takes precedence over the context focus
     if let Some(effect_pending) = state.effect_pending {
-        let Target::Resolve {
+        let Some(Target::Resolve(Resolve {
             candidate_pool,
             filters,
             selection_kind,
-        } = effect_pending.target
+        })) = effect_pending.target
         else {
             unreachable!("effect_pending carries a Resolve target")
         };
@@ -294,16 +296,11 @@ fn handle_selection(state: &mut GameState, id_selected: usize) {
         .expect("A selection requires a pending effect");
 
     // Validate the pending `Effect`'s target is `Target::Resolve`
-    let Target::Resolve {
-        candidate_pool,
-        filters,
-        selection_kind,
-    } = effect_pending.target
-    else {
+    let Some(Target::Resolve(resolve)) = effect_pending.target else {
         unreachable!("effect_pending carries a Resolve target")
     };
 
-    let remaining = match selection_kind {
+    let remaining = match resolve.selection_kind {
         SelectionKind::Input { count } | SelectionKind::InputUpTo { count } => {
             count.saturating_sub(1)
         }
@@ -314,19 +311,17 @@ fn handle_selection(state: &mut GameState, id_selected: usize) {
     state.id_selected.push(id_selected);
 
     // Queue it again with the remaining count: it halts again, staged selections out of the pool, or at none left hands them over
-    let selection_kind = match selection_kind {
+    let selection_kind = match resolve.selection_kind {
         _ if remaining == 0 => SelectionKind::Input { count: 0 },
         SelectionKind::Input { .. } => SelectionKind::Input { count: remaining },
         _ => SelectionKind::InputUpTo { count: remaining },
     };
     state.effect_buf.push(Effect {
-        kind: effect_pending.kind,
-        id_source: effect_pending.id_source,
-        target: Target::Resolve {
-            candidate_pool,
-            filters,
+        target: Some(Target::Resolve(Resolve {
             selection_kind,
-        },
+            ..resolve
+        })),
+        ..effect_pending
     });
 }
 
@@ -340,29 +335,22 @@ fn handle_selection_skip(state: &mut GameState) {
     // A skipped discover selection still runs, with no Card, so its rolled Cards are cleared
     if matches!(effect_pending.kind, EffectKind::CardDiscoverSelect { .. }) {
         state.effect_buf.push(Effect {
-            target: Target::Direct(None),
+            target: None,
             ..effect_pending
         });
         return;
     }
 
     // The countdown ends early: the effect takes whatever is staged, and with nothing staged it doesn't run
-    let Target::Resolve {
-        candidate_pool,
-        filters,
-        ..
-    } = effect_pending.target
-    else {
+    let Some(Target::Resolve(resolve)) = effect_pending.target else {
         unreachable!("effect_pending carries a Resolve target")
     };
     state.effect_buf.push(Effect {
-        kind: effect_pending.kind,
-        id_source: effect_pending.id_source,
-        target: Target::Resolve {
-            candidate_pool,
-            filters,
+        target: Some(Target::Resolve(Resolve {
             selection_kind: SelectionKind::Input { count: 0 },
-        },
+            ..resolve
+        })),
+        ..effect_pending
     });
 }
 
@@ -386,7 +374,7 @@ fn handle_card_play(state: &mut GameState, id_card: usize, id_monster: Option<us
 
 // A hand play or a Potion aimed at a Monster turns the Surrounded Character ahead of its effects
 fn push_face_monster_if_surrounded(state: &mut GameState, id_monster: Option<usize>) {
-    if id_monster.is_some()
+    if let Some(id_monster) = id_monster
         && has_modifier(
             &state.entities[state.id_character].modifiers,
             ModifierKind::Surrounded,
@@ -395,7 +383,7 @@ fn push_face_monster_if_surrounded(state: &mut GameState, id_monster: Option<usi
         state.effect_buf.push(Effect {
             kind: EffectKind::FaceMonster,
             id_source: None,
-            target: Target::Direct(id_monster),
+            target: Some(Target::Direct(id_monster)),
         });
     }
 }
@@ -404,7 +392,7 @@ fn handle_chest_open(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::ChestOpen,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }
 
@@ -415,11 +403,10 @@ fn handle_event_option_select(state: &mut GameState, id_option: usize) {
     );
     let effects = state.entities[id_option].event_option_effects;
     let effects_len = state.entities[id_option].event_option_effects_len as usize;
-    for effect in &effects[..effects_len] {
-        state.effect_buf.push(Effect {
-            id_source: Some(id_option),
-            ..*effect
-        });
+    for &template in &effects[..effects_len] {
+        state
+            .effect_buf
+            .push(effect_from_template(template, Some(id_option)));
     }
 }
 
@@ -427,7 +414,7 @@ fn handle_potion_discard(state: &mut GameState, id_potion: usize) {
     state.effect_buf.push(Effect {
         kind: EffectKind::PotionDiscard,
         id_source: Some(id_potion),
-        target: Target::Direct(Some(id_potion)),
+        target: Some(Target::Direct(id_potion)),
     });
 
     // At a selection, the selection halts again behind the Potion
@@ -446,7 +433,7 @@ fn handle_potion_use(state: &mut GameState, id_potion: usize, id_monster: Option
             at_selection: state.effect_pending.is_some(),
         },
         id_source: Some(id_potion),
-        target: Target::Direct(id_monster),
+        target: id_monster.map(Target::Direct),
     });
 
     // At a selection, the selection halts again behind the Potion
@@ -459,7 +446,7 @@ fn push_rest_site_consume(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::RestSiteConsume,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }
 
@@ -478,7 +465,7 @@ fn handle_rest(state: &mut GameState) {
             },
         },
         id_source: None,
-        target: Target::Direct(Some(id_character)),
+        target: Some(Target::Direct(id_character)),
     });
 
     push_rest_site_consume(state);
@@ -488,8 +475,8 @@ fn handle_rest(state: &mut GameState) {
 
     id_relics.sort_unstable_by_key(|&id| state.entities[id].relic_seq);
     for id_relic in id_relics {
-        for &effect in state.entities[id_relic].relic_effects_on_rest {
-            state.effect_buf.push(effect);
+        for &template in state.entities[id_relic].relic_effects_on_rest {
+            state.effect_buf.push(effect_from_template(template, None));
         }
     }
 }
@@ -499,7 +486,7 @@ fn handle_rest_lift(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::GiryaLift,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     push_rest_site_consume(state);
 }
@@ -509,7 +496,7 @@ fn handle_rest_recall(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::KeyObtain { key: Key::Ruby },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     push_rest_site_consume(state);
 }
@@ -519,11 +506,11 @@ fn handle_rest_toke(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::RestToke,
         id_source: None,
-        target: Target::Resolve {
+        target: Some(Target::Resolve(Resolve {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        })),
     });
 }
 
@@ -532,11 +519,11 @@ fn handle_rest_smith(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::RestSmith,
         id_source: None,
-        target: Target::Resolve {
+        target: Some(Target::Resolve(Resolve {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        })),
     });
 }
 
@@ -545,7 +532,7 @@ fn handle_rest_dig(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::RestDig,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }
 
@@ -554,7 +541,7 @@ fn handle_reward_singing_bowl(state: &mut GameState, id_card: usize) {
     state.effect_buf.push(Effect {
         kind: EffectKind::SingingBowlProc,
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
 }
 
@@ -564,7 +551,7 @@ fn handle_reward_take(state: &mut GameState, kind: RewardKind, id_taken: Option<
     state.effect_buf.push(Effect {
         kind: EffectKind::RewardTake { kind },
         id_source: None,
-        target: Target::Direct(id_taken),
+        target: id_taken.map(Target::Direct),
     });
 }
 
@@ -573,7 +560,7 @@ fn handle_room_exit(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::RoomExit,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }
 
@@ -581,7 +568,7 @@ fn handle_room_select(state: &mut GameState, id_room: usize) {
     state.effect_buf.push(Effect {
         kind: EffectKind::RoomSelect,
         id_source: None,
-        target: Target::Direct(Some(id_room)),
+        target: Some(Target::Direct(id_room)),
     });
 }
 
@@ -591,7 +578,7 @@ fn handle_turn_end(state: &mut GameState) {
             stage: TurnEndCharacterStage::FirstPass,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }
 
@@ -603,7 +590,7 @@ fn handle_shop_buy(state: &mut GameState, slot: ShopSlot, id_bought: usize) {
     state.effect_buf.push(Effect {
         kind: EffectKind::ShopBuy { slot },
         id_source: None,
-        target: Target::Direct(Some(id_bought)),
+        target: Some(Target::Direct(id_bought)),
     });
 }
 
@@ -611,7 +598,7 @@ fn handle_shop_purge(state: &mut GameState) {
     state.effect_buf.push(Effect {
         kind: EffectKind::ShopPurge,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }
 

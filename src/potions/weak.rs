@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::modifier::ModifierKind;
 use crate::potions::PotionTemplate;
@@ -11,25 +11,23 @@ pub static WEAK: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
+    effects: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Weak,
             stacks: 3,
         },
-        id_source: None,
-        target: TARGET_MONSTER_SELECTED,
+        target: Some(TARGET_MONSTER_SELECTED),
     }],
 };
 // Doubled
 pub static WEAK_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
+    effects: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Weak,
             stacks: 6,
         },
-        id_source: None,
-        target: TARGET_MONSTER_SELECTED,
+        target: Some(TARGET_MONSTER_SELECTED),
     }],
     ..WEAK
 };

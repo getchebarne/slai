@@ -14,6 +14,7 @@ use crate::effect::PlaySource;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::Entity;
 use crate::game::GameState;
@@ -89,12 +90,12 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         state.effect_buf.push(Effect {
             kind,
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
         state.effect_buf.push(Effect {
             kind: EffectKind::CardPlayRelocate,
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
         flush_effects_from_buf_to_queue_front(state);
         return;
@@ -175,7 +176,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             PlaySource::DrawTop => state.effect_queue.push_front(Effect {
                 kind: EffectKind::CardPlayRelocate,
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             }),
 
             // The replay fizzles: no counters, no hooks
@@ -244,7 +245,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 scope: CostScope::Turn,
             },
             id_source: None,
-            target: Target::Direct(Some(id_mummified)),
+            target: Some(Target::Direct(id_mummified)),
         });
     }
 
@@ -256,7 +257,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 amount: cost_effective,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 
@@ -269,7 +270,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                     amount: Amount::Absolute(1),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_character)),
+                target: Some(Target::Direct(id_character)),
             });
         }
     }
@@ -286,7 +287,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                         stacks,
                     },
                     id_source: Some(id_monster),
-                    target: Target::Direct(Some(id_monster)),
+                    target: Some(Target::Direct(id_monster)),
                 });
             }
         }
@@ -300,7 +301,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 amount: Amount::Absolute(2),
             },
             id_source: None,
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
 
@@ -359,7 +360,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 stacks: -1,
             },
             id_source: Some(id_character),
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
     if duplication {
@@ -369,7 +370,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 stacks: -1,
             },
             id_source: Some(id_character),
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
 
@@ -378,12 +379,12 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
 
     // X-cost repeats the effects inside the one play
     let mut effects_x_cost = Vec::new();
-    for effect in card.card_effects_play[..card.card_effects_play_len as usize].iter() {
-        if matches!(effect.kind, EffectKind::CardSetupSelect { .. }) && !hand_nonempty_at_start {
+    for &template in card.card_effects_play[..card.card_effects_play_len as usize].iter() {
+        if matches!(template.kind, EffectKind::CardSetupSelect { .. }) && !hand_nonempty_at_start {
             continue;
         }
         if matches!(
-            effect.kind,
+            template.kind,
             EffectKind::ShuffleCardPileDiscardIntoCardPileDraw
         ) {
             if !discard_nonempty_at_start {
@@ -394,19 +395,16 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             state.effect_buf.push(Effect {
                 kind: EffectKind::ShuffleRelicHooks,
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
-        let mut effect = Effect {
-            id_source: Some(id_card), // Stamp the Card's ID
-            ..*effect
-        };
+        let mut effect = effect_from_template(template, Some(id_card));
 
         // A Necronomicon copy's changes to itself land on its original: Glass Knife's decay and Ritual Dagger's growth
         if let PlaySource::ReplayCopy { id_card_original } = play_source {
             match effect.kind {
                 EffectKind::GlassKnifeDecay { .. } => {
-                    effect.target = Target::Direct(Some(id_card_original))
+                    effect.target = Some(Target::Direct(id_card_original))
                 }
                 EffectKind::RitualDaggerProc { .. } => effect.id_source = Some(id_card_original),
                 _ => {}
@@ -463,7 +461,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 amount: stacks as u16,
             },
             id_source: Some(id_character),
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
 
@@ -479,7 +477,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                     lifesteal: false,
                 },
                 id_source: None,
-                target: TARGET_MONSTERS_ALL,
+                target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
             });
         }
     }
@@ -491,7 +489,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 kind: ModifierKind::DuplicateNextCardPlay,
             },
             id_source: None,
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
 
@@ -502,7 +500,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 kind: ModifierKind::Vigor,
             },
             id_source: None,
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
 
@@ -513,7 +511,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 kind: ModifierKind::PenNib,
             },
             id_source: None,
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         });
     }
 
@@ -528,7 +526,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 upgraded: false,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 
@@ -548,9 +546,9 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             | (RelicName::LetterOpener, CardKind::Skill)
             | (RelicName::InkBottle, _) => {
                 if trigger_relic_counter(&mut state.entities[id_relic]) {
-                    state
-                        .effect_buf
-                        .extend_from_slice(state.entities[id_relic].relic_effects_counter);
+                    for &template in state.entities[id_relic].relic_effects_counter {
+                        state.effect_buf.push(effect_from_template(template, None));
+                    }
                 }
             }
 
@@ -569,7 +567,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                             stacks: 1,
                         },
                         id_source: None,
-                        target: Target::Direct(Some(id_character)),
+                        target: Some(Target::Direct(id_character)),
                     });
                 }
             }
@@ -581,7 +579,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                     amount: Amount::Absolute(1),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_character)),
+                target: Some(Target::Direct(id_character)),
             }),
 
             // Orange Pellets: Attack + Skill + Power in one turn sweeps all debuffs
@@ -609,7 +607,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                         lifesteal: false,
                     },
                     id_source: None,
-                    target: Target::Direct(Some(id_character)),
+                    target: Some(Target::Direct(id_character)),
                 });
             }
         }
@@ -627,7 +625,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                         stacks,
                     },
                     id_source: Some(id_monster),
-                    target: Target::Direct(Some(id_monster)),
+                    target: Some(Target::Direct(id_monster)),
                 });
             }
         }
@@ -644,7 +642,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                     amount: Amount::Absolute(stacks as u16),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         }
     }
@@ -658,7 +656,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             state.effect_buf.push(Effect {
                 kind: EffectKind::TimeWarpProc,
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         }
 
@@ -667,7 +665,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             state.effect_buf.push(Effect {
                 kind: EffectKind::SlowProc,
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         }
 
@@ -676,7 +674,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             state.effect_buf.push(Effect {
                 kind: EffectKind::BeatOfDeathProc,
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         }
     }
@@ -686,7 +684,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         state.effect_buf.push(Effect {
             kind: EffectKind::CardPlayRelocate,
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
     }
 
@@ -700,7 +698,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 lifesteal: false,
             },
             id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
         });
     }
 
@@ -798,6 +796,6 @@ fn orange_pellets_track_and_sweep(
     effect_buf.push(Effect {
         kind: EffectKind::DebuffsClear,
         id_source: None,
-        target: Target::Direct(Some(id_character)),
+        target: Some(Target::Direct(id_character)),
     });
 }

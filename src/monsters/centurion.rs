@@ -1,10 +1,10 @@
 use crate::consts::MAX_MONSTERS;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::monsters::MonsterTemplate;
@@ -18,14 +18,13 @@ use rand::Rng;
 const fn move_defend(block: u16) -> Move {
     make_move(
         "Defend",
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::BlockGain { amount: block },
-            id_source: None,
-            target: Target::Resolve {
+            target: Some(Resolve {
                 candidate_pool: CandidatePool::Monsters,
                 filters: &[CandidateFilter::NotSourceUnlessAlone],
                 selection_kind: SelectionKind::Random { count: 1 },
-            },
+            }),
         }],
         IntentKind::Block,
     )

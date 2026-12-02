@@ -27,7 +27,7 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
             },
         },
         id_source: None,
-        target: Target::Direct(Some(id_character)),
+        target: Some(Target::Direct(id_character)),
     };
 
     // Dispatch according to the Card's rarity
@@ -37,7 +37,7 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
                 name: RelicName::SpiritPoop,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         }),
         CardRarity::Basic => {}
         CardRarity::Common | CardRarity::Special => state.effect_queue.push_front(Effect {
@@ -46,7 +46,7 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
                 amount: Amount::Absolute(5),
             },
             id_source: None,
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         }),
         CardRarity::Uncommon => state.effect_queue.push_front(effect_heal_full),
         CardRarity::Rare => {
@@ -60,13 +60,13 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
                     amount: Amount::Absolute(10),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_character)),
+                target: Some(Target::Direct(id_character)),
             });
         }
     }
     state.effect_queue.push_front(Effect {
         kind: EffectKind::CardPurge,
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
 }

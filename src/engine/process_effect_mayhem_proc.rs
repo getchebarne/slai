@@ -15,6 +15,6 @@ pub fn process_effect_mayhem_proc(state: &mut GameState) {
     state.effect_queue.push_back(Effect {
         kind: EffectKind::CardPlayFromCardPileDrawTop,
         id_source: None,
-        target: Target::Direct(id_alive.first().copied()),
+        target: id_alive.first().copied().map(Target::Direct),
     });
 }

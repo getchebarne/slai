@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -23,18 +23,16 @@ pub static DODGE_AND_ROLL: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::BlockGain { amount: 4 },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::NextTurnBlock,
                 stacks: 4,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
     &[],

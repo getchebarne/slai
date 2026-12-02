@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
@@ -12,10 +12,9 @@ pub static ANCHOR: RelicTemplate = RelicTemplate {
     tier: RelicTier::Common,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[Effect {
+    effects_combat_start: &[EffectTemplate {
         kind: EffectKind::BlockGain { amount: 10 },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
     effects_turn_start: &[],
     effects_turn_end: &[],

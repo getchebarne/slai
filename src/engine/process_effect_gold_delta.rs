@@ -45,7 +45,7 @@ pub fn process_effect_gold_delta(state: &mut GameState, sign: DeltaSign, amount:
                 amount: Amount::Absolute(5),
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 

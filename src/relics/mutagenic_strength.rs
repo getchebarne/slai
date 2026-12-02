@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::modifier::ModifierKind;
 use crate::relics::RelicTemplate;
@@ -13,21 +13,19 @@ pub static MUTAGENIC_STRENGTH: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effects_combat_start: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
                 stacks: 3,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::LoseStrength,
                 stacks: 3,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
     effects_turn_start: &[],

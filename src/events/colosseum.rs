@@ -1,8 +1,7 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RelicRoll;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_ADVANCE_STAGE;
 use crate::events::EFFECT_EVENT_CLOSE;
 use crate::events::EventLoot;
@@ -13,43 +12,39 @@ use crate::game::GameState;
 use crate::types::MonsterName;
 use crate::types::RelicTier;
 
-const fn monster_spawn(name: MonsterName, slot: usize) -> Effect {
-    Effect {
+const fn monster_spawn(name: MonsterName, slot: usize) -> EffectTemplate {
+    EffectTemplate {
         kind: EffectKind::MonsterSpawn {
             name,
             minion: false,
             slot,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }
 }
 
 // First bout: the event stays live beneath the fight and resumes with no reward
-const OPTION_FIGHT: &[Effect] = &[
-    Effect {
+const OPTION_FIGHT: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::EventAdvanceStage { delta: 1 },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     monster_spawn(MonsterName::SlaverBlue, 0),
     monster_spawn(MonsterName::SlaverRed, 1),
-    Effect {
+    EffectTemplate {
         kind: EffectKind::CombatStart { elite: false },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
 ];
 
 // Second bout: an elite pair with a rare+uncommon Relic purse and 100 gold
-const OPTION_FIGHT_NOBS: &[Effect] = &[
+const OPTION_FIGHT_NOBS: &[EffectTemplate] = &[
     EFFECT_EVENT_ADVANCE_STAGE,
     monster_spawn(MonsterName::Taskmaster, 0),
     monster_spawn(MonsterName::GremlinNob, 1),
-    Effect {
+    EffectTemplate {
         kind: EffectKind::CombatStart { elite: true },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
 ];
 

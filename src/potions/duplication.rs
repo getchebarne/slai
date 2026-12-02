@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::modifier::ModifierKind;
 use crate::potions::PotionTemplate;
@@ -11,25 +11,23 @@ pub static DUPLICATION: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
+    effects: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::DuplicateNextCardPlay,
             stacks: 1,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static DUPLICATION_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
+    effects: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::DuplicateNextCardPlay,
             stacks: 2,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
     ..DUPLICATION
 };

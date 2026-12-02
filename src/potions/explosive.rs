@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::potions::PotionTemplate;
 use crate::types::PotionName;
@@ -10,25 +10,23 @@ pub static EXPLOSIVE: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
+    effects: &[EffectTemplate {
         kind: EffectKind::DamageDeal {
             amount: 10,
             lifesteal: false,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
 };
 // Doubled
 pub static EXPLOSIVE_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
+    effects: &[EffectTemplate {
         kind: EffectKind::DamageDeal {
             amount: 20,
             lifesteal: false,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
     ..EXPLOSIVE
 };

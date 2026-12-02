@@ -1,7 +1,6 @@
 use crate::consts::DISCOVER_ROLL_COUNT;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::effect::effect_discover_select;
 use crate::relics::RelicTemplate;
 use crate::types::CardColor;
@@ -20,15 +19,14 @@ pub static NILRYS_CODEX: RelicTemplate = RelicTemplate {
     effects_combat_start: &[],
     effects_turn_start: &[],
     effects_turn_end: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardDiscoverRoll {
                 kind: None,
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         effect_discover_select(None, CardPile::Draw, 1, true),
     ],

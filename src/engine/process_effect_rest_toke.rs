@@ -11,12 +11,12 @@ pub fn process_effect_rest_toke(id_target: Option<usize>, state: &mut GameState)
     state.effect_buf.push(Effect {
         kind: EffectKind::CardPurge,
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
     state.effect_buf.push(Effect {
         kind: EffectKind::RestSiteConsume,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     flush_effects_from_buf_to_queue_front(state);
 }

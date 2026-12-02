@@ -3,8 +3,10 @@ use crate::effect::DiscardSource;
 use crate::effect::EFFECT_ACCURACY_RESYNC_HAND;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::CostOverride;
 use crate::game::GameState;
@@ -116,11 +118,11 @@ fn fire_discard_hooks(state: &mut GameState) {
                 lifesteal: false,
             },
             id_source: None,
-            target: Target::Resolve {
+            target: Some(Target::Resolve(Resolve {
                 candidate_pool: CandidatePool::Monsters,
                 filters: &[],
                 selection_kind: SelectionKind::Random { count: 1 },
-            },
+            })),
         });
     }
 
@@ -130,7 +132,7 @@ fn fire_discard_hooks(state: &mut GameState) {
         state.effect_queue.push_back(Effect {
             kind: EffectKind::BlockGain { amount: 3 },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 
@@ -145,7 +147,7 @@ fn fire_discard_hooks(state: &mut GameState) {
                 amount: 1,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }
@@ -153,11 +155,8 @@ fn fire_discard_hooks(state: &mut GameState) {
 // On-discard effects: Tactician's energy lands right after its own discard
 fn queue_card_effects_discard(state: &mut GameState, id_card: usize) {
     let card = &state.entities[id_card];
-    for effect in card.card_effects_discard {
-        let effect = Effect {
-            id_source: Some(id_card),
-            ..*effect
-        };
+    for &template in card.card_effects_discard {
+        let effect = effect_from_template(template, Some(id_card));
         if card.card_name == CardName::Tactician {
             state.effect_queue.push_front(effect);
         } else {

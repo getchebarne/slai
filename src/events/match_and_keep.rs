@@ -11,10 +11,10 @@ use crate::consts::MATCH_AND_KEEP_ATTEMPTS;
 use crate::consts::MATCH_AND_KEEP_COPIES;
 use crate::consts::MATCH_AND_KEEP_NAME_COUNT;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
 use crate::events::make_event_option_template;
@@ -25,21 +25,19 @@ use crate::utils::push_entity;
 use crate::utils::shuffle;
 
 // Flip the next Card never flipped; the board is shuffled, so every unseen Card is alike
-const OPTION_FLIP_UNSEEN: &[Effect] = &[Effect {
+const OPTION_FLIP_UNSEEN: &[EffectTemplate] = &[EffectTemplate {
     kind: EffectKind::MatchFlipUnseen,
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 }];
 
 // Flip a face-down Card seen before, selected from the seen ones
-const OPTION_FLIP_SEEN: &[Effect] = &[Effect {
+const OPTION_FLIP_SEEN: &[EffectTemplate] = &[EffectTemplate {
     kind: EffectKind::MatchFlipSeen,
-    id_source: None,
-    target: Target::Resolve {
+    target: Some(Resolve {
         candidate_pool: CandidatePool::CardPileEventRoll,
         filters: &[],
         selection_kind: SelectionKind::Input { count: 1 },
-    },
+    }),
 }];
 
 static EOTS_BASE: &[EventOptionTemplate] = &[

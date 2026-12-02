@@ -1,8 +1,8 @@
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::potions::PotionTemplate;
 use crate::types::CostScope;
 use crate::types::PotionName;
@@ -14,24 +14,22 @@ pub static SNECKO_OIL: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effects: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardDraw { count: 5 },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::SetCostOverride {
                 amount: 3,
                 only_reduce: false,
                 random: true,
                 scope: CostScope::Combat,
             },
-            id_source: None,
-            target: Target::Resolve {
+            target: Some(Resolve {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,
-            },
+            }),
         },
     ],
 };
@@ -39,24 +37,22 @@ pub static SNECKO_OIL: PotionTemplate = PotionTemplate {
 pub static SNECKO_OIL_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effects: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardDraw { count: 10 },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::SetCostOverride {
                 amount: 3,
                 only_reduce: false,
                 random: true,
                 scope: CostScope::Combat,
             },
-            id_source: None,
-            target: Target::Resolve {
+            target: Some(Resolve {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,
-            },
+            }),
         },
     ],
     ..SNECKO_OIL

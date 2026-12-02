@@ -1,9 +1,8 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -19,7 +18,7 @@ use crate::types::MonsterName;
 static MOVE_SCOURING_WHIP_A18: Move = make_move(
     "Scouring Whip",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: 7,
                 instances: 1,
@@ -28,26 +27,23 @@ static MOVE_SCOURING_WHIP_A18: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardAdd {
                 card_name: CardName::Wound,
                 card_pile: CardPile::Discard,
                 count: 3,
                 upgraded: false,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
                 stacks: 1,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::AttackDebuff,

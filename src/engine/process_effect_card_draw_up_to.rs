@@ -1,6 +1,5 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::types::Combat;
 
@@ -19,7 +18,7 @@ pub fn process_effect_card_draw_up_to(state: &mut GameState, amount: u8) {
                 count: num_cards_to_draw,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

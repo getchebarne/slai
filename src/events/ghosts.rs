@@ -1,10 +1,9 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -16,9 +15,9 @@ use crate::types::CardPile;
 use crate::types::DeltaSign;
 
 // Accept: lose half your max HP (rounded up), gain Apparitions
-const fn accept(count: u16) -> [Effect; 3] {
+const fn accept(count: u16) -> [EffectTemplate; 3] {
     [
-        Effect {
+        EffectTemplate {
             kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
@@ -28,28 +27,26 @@ const fn accept(count: u16) -> [Effect; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardAdd {
                 card_name: CardName::Apparition,
                 card_pile: CardPile::Deck,
                 count,
                 upgraded: false,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Accept: half max HP for 5 Apparitions
-const OPTION_ACCEPT_BASE: [Effect; 3] = accept(5);
+const OPTION_ACCEPT_BASE: [EffectTemplate; 3] = accept(5);
 
 // Accept at A15+: only 3 Apparitions
-const OPTION_ACCEPT_A15: [Effect; 3] = accept(3);
+const OPTION_ACCEPT_A15: [EffectTemplate; 3] = accept(3);
 
 static EOTS_BASE: &[EventOptionTemplate] =
     &[make_event_option_template(&OPTION_ACCEPT_BASE), EOT_LEAVE];

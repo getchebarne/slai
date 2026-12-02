@@ -60,11 +60,11 @@ pub fn process_effect_card_transform(
             upgraded: upgraded && upgradable,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     state.effect_queue.push_front(Effect {
         kind: EffectKind::CardPurge,
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
 }

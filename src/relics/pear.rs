@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::relics::RelicTemplate;
 use crate::types::DeltaSign;
@@ -19,13 +19,12 @@ pub static PEAR: RelicTemplate = RelicTemplate {
     effects_turn_start: &[],
     effects_turn_end: &[],
     effects_combat_end: &[],
-    effects_pickup: &[Effect {
+    effects_pickup: &[EffectTemplate {
         kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(10),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
     effects_rest: &[],
     effects_counter: &[],

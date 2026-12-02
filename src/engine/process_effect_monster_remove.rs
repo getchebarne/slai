@@ -32,7 +32,7 @@ pub fn process_effect_monster_remove(id_target: Option<usize>, state: &mut GameS
                     hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
         }
     }
@@ -47,7 +47,7 @@ pub fn process_effect_monster_remove(id_target: Option<usize>, state: &mut GameS
                 escaped_character: false,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

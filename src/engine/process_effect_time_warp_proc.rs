@@ -31,12 +31,12 @@ pub fn process_effect_time_warp_proc(id_target: Option<usize>, state: &mut GameS
             state.effect_queue.push_back(Effect {
                 kind: EffectKind::CardPlayRelocate,
                 id_source: None,
-                target: Target::Direct(Some(card_play.id_card)),
+                target: Some(Target::Direct(card_play.id_card)),
             });
             state.effect_queue.push_back(Effect {
                 kind: EffectKind::CardFreePlaySpend,
                 id_source: None,
-                target: Target::Direct(Some(card_play.id_card)),
+                target: Some(Target::Direct(card_play.id_card)),
             });
         }
     }
@@ -48,7 +48,7 @@ pub fn process_effect_time_warp_proc(id_target: Option<usize>, state: &mut GameS
             stage: TurnEndCharacterStage::FirstPass,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 
     // Every living Monster gains Strength behind the relocations
@@ -59,7 +59,7 @@ pub fn process_effect_time_warp_proc(id_target: Option<usize>, state: &mut GameS
                 stacks: TIME_WARP_STRENGTH,
             },
             id_source: Some(id_monster),
-            target: Target::Direct(Some(id_monster)),
+            target: Some(Target::Direct(id_monster)),
         });
     }
 }

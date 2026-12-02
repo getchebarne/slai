@@ -1,6 +1,5 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::types::CardKind;
 use crate::types::Combat;
@@ -20,7 +19,7 @@ pub fn process_effect_card_draw_if_no_attacks(state: &mut GameState, count: u16)
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardDraw { count },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

@@ -1,8 +1,7 @@
 use crate::consts::CAULDRON_POTION_COUNT;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RewardRollTrigger;
-use crate::effect::Target;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
 use crate::types::RelicTier;
@@ -20,21 +19,19 @@ pub static CAULDRON: RelicTemplate = RelicTemplate {
     effects_turn_end: &[],
     effects_combat_end: &[],
     effects_pickup: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::RewardRollPotions {
                 count: CAULDRON_POTION_COUNT as u8,
                 trigger: RewardRollTrigger::Cauldron,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::RewardRollCards {
                 bundles: 1,
                 trigger: RewardRollTrigger::Cauldron,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
     ],
     effects_rest: &[],

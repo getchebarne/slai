@@ -1,7 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -13,45 +12,42 @@ use crate::types::CardPile;
 use crate::types::DeltaSign;
 
 // Pray: -50 gold gain at A15
-const fn pray(amount: u16) -> [Effect; 2] {
+const fn pray(amount: u16) -> [EffectTemplate; 2] {
     [
-        Effect {
+        EffectTemplate {
             kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(amount),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Pray: 100 gold
-const OPTION_PRAY_BASE: [Effect; 2] = pray(100);
+const OPTION_PRAY_BASE: [EffectTemplate; 2] = pray(100);
 
 // Pray at A15+: only 50 gold
-const OPTION_PRAY_A15: [Effect; 2] = pray(50);
+const OPTION_PRAY_A15: [EffectTemplate; 2] = pray(50);
 
 // Desecrate
-const OPTION_DESECRATE: &[Effect] = &[
-    Effect {
+const OPTION_DESECRATE: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(275),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
-    Effect {
+    EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Regret,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

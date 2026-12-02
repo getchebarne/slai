@@ -1,7 +1,6 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RewardRollTrigger;
-use crate::effect::Target;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
 use crate::types::RelicTier;
@@ -18,13 +17,12 @@ pub static CALLING_BELL: RelicTemplate = RelicTemplate {
     effects_turn_start: &[],
     effects_turn_end: &[],
     effects_combat_end: &[],
-    effects_pickup: &[Effect {
+    effects_pickup: &[EffectTemplate {
         kind: EffectKind::RewardRollCards {
             bundles: 1,
             trigger: RewardRollTrigger::CallingBell,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     effects_rest: &[],
     effects_counter: &[],

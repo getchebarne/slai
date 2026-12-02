@@ -37,7 +37,7 @@ use strum::EnumCount;
 
 use crate::consts::POTION_TH_COMMON;
 use crate::consts::POTION_TH_UNCOMMON;
-use crate::effect::Effect;
+use crate::effect::EffectTemplate;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -243,7 +243,7 @@ pub struct PotionTemplate {
     pub rarity: PotionRarity,
     pub combat_only: bool,
     pub doubled: bool, // Sacred Bark's variant
-    pub effects: &'static [Effect],
+    pub effects: &'static [EffectTemplate],
 }
 
 pub const fn instance_potion_from_template(template: &PotionTemplate) -> Entity {

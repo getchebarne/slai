@@ -140,7 +140,7 @@ pub fn process_effect_damage_physical(
                     lifesteal,
                 },
                 id_source: Some(id_source),
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
         }
 
@@ -152,7 +152,7 @@ pub fn process_effect_damage_physical(
                     lifesteal: false,
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_actor)),
+                target: Some(Target::Direct(id_actor)),
             });
         }
 
@@ -163,7 +163,7 @@ pub fn process_effect_damage_physical(
                     amount: final_damage,
                 },
                 id_source: Some(id_actor),
-                target: Target::Direct(Some(id_actor)),
+                target: Some(Target::Direct(id_actor)),
             });
         }
 
@@ -179,7 +179,7 @@ pub fn process_effect_damage_physical(
                     scaled_at,
                 },
                 id_source: Some(id_source),
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
         }
     }

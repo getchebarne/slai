@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
@@ -19,21 +19,19 @@ const fn move_siphon_soul(stacks: i16) -> Move {
     make_move(
         "Siphon Soul",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Dexterity,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Strength,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::DebuffPowerful,
@@ -47,20 +45,18 @@ static MOVE_SLEEP: Move = make_move("Sleep", &[], IntentKind::Sleep);
 static MOVE_WAKE_UP: Move = make_move(
     "Wake up",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierRemove {
                 kind: ModifierKind::Asleep,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Metallicize,
                 stacks: -METALLICIZE_SLEEP,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Sleep,

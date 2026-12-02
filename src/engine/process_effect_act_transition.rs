@@ -32,7 +32,7 @@ pub fn process_effect_act_transition(state: &mut GameState) {
             amount: Amount::Absolute(amount),
         },
         id_source: None,
-        target: Target::Direct(Some(state.id_character)),
+        target: Some(Target::Direct(state.id_character)),
     });
 
     // Fresh map, with a burning elite while the Emerald Key isn't held; stale Room entities stay in the arena, unreachable via `id_rooms`

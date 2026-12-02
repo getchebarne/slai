@@ -1,11 +1,10 @@
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::consts::MAX_MONSTERS;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::Entity;
 use crate::entity::IntentKind;
 use crate::entity::Move;
@@ -21,15 +20,14 @@ use rand::Rng;
 // The two Torch Head posts' slots, in fill order, both left of the Collector's slot 2
 const TORCH_HEAD_POSTS: [usize; 2] = [1, 0];
 
-const fn torch_head_spawn(slot: usize) -> Effect {
-    Effect {
+const fn torch_head_spawn(slot: usize) -> EffectTemplate {
+    EffectTemplate {
         kind: EffectKind::MonsterSpawn {
             name: MonsterName::TorchHead,
             minion: false,
             slot,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }
 }
 
@@ -53,18 +51,16 @@ const fn move_buff_side(block: u16, strength: i16) -> Move {
     make_move(
         "Buff",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::BlockGain { amount: block },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                id_source: None,
-                target: TARGET_MONSTERS_ALL,
+                target: Some(TARGET_MONSTERS_ALL),
             },
         ],
         IntentKind::BlockBuff,
@@ -76,29 +72,26 @@ const fn move_mega_debuff(stacks: i16) -> Move {
     make_move(
         "Mega Debuff",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Weak,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Vulnerable,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Frail,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::DebuffPowerful,

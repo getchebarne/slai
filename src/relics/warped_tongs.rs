@@ -1,9 +1,9 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
 use crate::types::RelicTier;
@@ -14,14 +14,13 @@ pub static WARPED_TONGS: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effects_combat_start: &[],
-    effects_turn_start: &[Effect {
+    effects_turn_start: &[EffectTemplate {
         kind: EffectKind::CardUpgrade,
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::Random { count: 1 },
-        },
+        }),
     }],
     effects_turn_end: &[],
     effects_combat_end: &[],

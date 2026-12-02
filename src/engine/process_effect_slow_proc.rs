@@ -13,6 +13,6 @@ pub fn process_effect_slow_proc(id_target: Option<usize>, state: &mut GameState)
             stacks: 1,
         },
         id_source: Some(id_target),
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
 }

@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -16,29 +15,27 @@ use crate::types::MonsterName;
 
 static MOVE_GOOP_SPRAY_3: Move = make_move(
     "Goop Spray",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Slimed,
             card_pile: CardPile::Discard,
             count: 3,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     IntentKind::DebuffPowerful,
 );
 static MOVE_GOOP_SPRAY_5: Move = make_move(
     "Goop Spray",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Slimed,
             card_pile: CardPile::Discard,
             count: 5,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     IntentKind::DebuffPowerful,
 );

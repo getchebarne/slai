@@ -70,12 +70,11 @@ use crate::consts::MAX_MONSTER_MOVES;
 use crate::consts::MAX_MONSTERS;
 use crate::consts::MAX_MOVE_HISTORY;
 use crate::effect::EFFECT_ZERO;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -746,11 +745,11 @@ pub fn monster_half_dies(
     }
 }
 
-// The repeated Monster move shapes; each spells out one Effect array longhand
+// The repeated Monster move shapes; each spells out one EffectTemplate array longhand
 pub const fn move_attack(name: &'static str, damage: u16, instances: u8) -> Move {
     make_move(
         name,
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: damage,
                 instances: instances as u16,
@@ -759,8 +758,7 @@ pub const fn move_attack(name: &'static str, damage: u16, instances: u8) -> Move
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         }],
         IntentKind::Attack,
     )
@@ -769,10 +767,9 @@ pub const fn move_attack(name: &'static str, damage: u16, instances: u8) -> Move
 pub const fn move_buff(name: &'static str, kind: ModifierKind, stacks: i16) -> Move {
     make_move(
         name,
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::ModifierDelta { kind, stacks },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         }],
         IntentKind::Buff,
     )
@@ -786,10 +783,9 @@ pub const fn move_debuff(
 ) -> Move {
     make_move(
         name,
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::ModifierDelta { kind, stacks },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         }],
         intent,
     )
@@ -804,7 +800,7 @@ pub const fn move_attack_debuff(
     make_move(
         name,
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 1,
@@ -813,13 +809,11 @@ pub const fn move_attack_debuff(
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta { kind, stacks },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::AttackDebuff,
@@ -836,7 +830,7 @@ pub const fn move_attack_card_add(
     make_move(
         name,
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 1,
@@ -845,18 +839,16 @@ pub const fn move_attack_card_add(
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::CardAdd {
                     card_name,
                     card_pile: CardPile::Discard,
                     count,
                     upgraded,
                 },
-                id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
         ],
         IntentKind::AttackDebuff,
@@ -866,10 +858,9 @@ pub const fn move_attack_card_add(
 pub const fn move_block(name: &'static str, block: u16) -> Move {
     make_move(
         name,
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::BlockGain { amount: block },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         }],
         IntentKind::Block,
     )
@@ -880,18 +871,16 @@ pub const fn move_block_buff(name: &'static str, block: u16, strength: i16) -> M
     make_move(
         name,
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::BlockGain { amount: block },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::BlockBuff,
@@ -909,33 +898,30 @@ pub const fn move_split(
     make_move(
         name,
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::MonsterSplit {
                     name: first,
                     slot_offset: first_slot_offset,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::MonsterSplit {
                     name: second,
                     slot_offset: second_slot_offset,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::MonsterRemove,
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::Unknown,
     )
 }
 
-pub const fn make_move(name: &'static str, effects: &[Effect], intent: IntentKind) -> Move {
+pub const fn make_move(name: &'static str, effects: &[EffectTemplate], intent: IntentKind) -> Move {
     let mut arr = [EFFECT_ZERO; MAX_EFFECTS_PER_MOVE];
     let mut idx = 0;
     while idx < effects.len() {

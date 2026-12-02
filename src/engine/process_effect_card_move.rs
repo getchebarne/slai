@@ -49,7 +49,7 @@ pub fn process_effect_card_move(
                 scope,
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 

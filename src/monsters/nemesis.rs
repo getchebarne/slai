@@ -1,11 +1,11 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::ScaledAt;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -18,24 +18,23 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Every move ends with Intangible 1 on Nemesis, unless it already holds Intangible
-const EFFECT_INTANGIBLE_GAIN: Effect = Effect {
+const EFFECT_INTANGIBLE_GAIN: EffectTemplate = EffectTemplate {
     kind: EffectKind::ModifierDelta {
         kind: ModifierKind::Intangible,
         stacks: 1,
     },
-    id_source: None,
-    target: Target::Resolve {
+    target: Some(Resolve {
         candidate_pool: CandidatePool::Source,
         filters: &[CandidateFilter::NotIntangible],
         selection_kind: SelectionKind::All,
-    },
+    }),
 };
 
 const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) -> Move {
     make_move(
         name,
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: instances as u16,
@@ -44,8 +43,7 @@ const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) 
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
             EFFECT_INTANGIBLE_GAIN,
         ],
@@ -57,15 +55,14 @@ const fn move_tri_burn(count: u16) -> Move {
     make_move(
         "Tri Burn",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile: CardPile::Discard,
                     count,
                     upgraded: false,
                 },
-                id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
             EFFECT_INTANGIBLE_GAIN,
         ],

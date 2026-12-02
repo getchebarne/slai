@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTER_SELECTED;
@@ -25,7 +25,7 @@ pub static PREDATOR: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: 15,
                 instances: 1,
@@ -34,16 +34,14 @@ pub static PREDATOR: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::DrawCardNextTurn,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
     &[],

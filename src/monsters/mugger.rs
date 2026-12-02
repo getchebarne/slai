@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
 use crate::entity::Move;
@@ -20,10 +20,9 @@ static MOVE_SMOKE_BOMB_11: Move = move_block("Smoke Bomb", 11);
 static MOVE_SMOKE_BOMB_17: Move = move_block("Smoke Bomb", 17);
 static MOVE_ESCAPE: Move = make_move(
     "Escape",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::MonsterEscape,
-        id_source: None,
-        target: TARGET_SOURCE,
+        target: Some(TARGET_SOURCE),
     }],
     IntentKind::Escape,
 );

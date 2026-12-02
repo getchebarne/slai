@@ -1,12 +1,11 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -30,12 +29,11 @@ static MOVE_SOUL_STRIKE: Move = move_attack("Soul Strike", 6, 4);
 static MOVE_REBIRTH: Move = make_move(
     "Rebirth",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HalfDeadRebirth,
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
@@ -45,8 +43,7 @@ static MOVE_REBIRTH: Move = make_move(
                     read_at: ReadAt::Now,
                 },
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Unknown,
@@ -57,7 +54,7 @@ static MOVE_DARK_ECHO: Move = move_attack("Dark Echo", 40, 1);
 static MOVE_SLUDGE: Move = make_move(
     "Sludge",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: 18,
                 instances: 1,
@@ -66,18 +63,16 @@ static MOVE_SLUDGE: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardAdd {
                 card_name: CardName::Void,
                 card_pile: CardPile::Draw,
                 count: 1,
                 upgraded: false,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
     ],
     IntentKind::AttackDebuff,

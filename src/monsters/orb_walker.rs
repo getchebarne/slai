@@ -1,8 +1,7 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -21,7 +20,7 @@ const fn move_laser(damage: u16) -> Move {
     make_move(
         "Laser",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 1,
@@ -30,28 +29,25 @@ const fn move_laser(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile: CardPile::Draw,
                     count: 1,
                     upgraded: false,
                 },
-                id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile: CardPile::Discard,
                     count: 1,
                     upgraded: false,
                 },
-                id_source: None,
-                target: Target::Direct(None),
+                target: None,
             },
         ],
         IntentKind::AttackDebuff,

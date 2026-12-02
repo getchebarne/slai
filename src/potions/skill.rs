@@ -1,7 +1,6 @@
 use crate::consts::DISCOVER_ROLL_COUNT;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::effect::effect_discover_select;
 use crate::potions::PotionTemplate;
 use crate::types::CardColor;
@@ -17,15 +16,14 @@ pub static SKILL: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effects: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardDiscoverRoll {
                 kind: Some(CardKind::Skill),
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 1, true),
     ],
@@ -34,15 +32,14 @@ pub static SKILL: PotionTemplate = PotionTemplate {
 pub static SKILL_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effects: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardDiscoverRoll {
                 kind: Some(CardKind::Skill),
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 2, true),
     ],

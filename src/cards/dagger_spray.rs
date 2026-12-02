@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::CardCostKind;
@@ -11,7 +11,7 @@ use crate::types::CardKind;
 use crate::types::CardName;
 use crate::types::CardRarity;
 
-const HIT: Effect = Effect {
+const HIT: EffectTemplate = EffectTemplate {
     kind: EffectKind::DamagePhysical {
         amount: 4,
         instances: 1,
@@ -20,10 +20,9 @@ const HIT: Effect = Effect {
         block_from_hit: false,
         scaled_at: ScaledAt::Now,
     },
-    id_source: None,
-    target: TARGET_MONSTERS_ALL,
+    target: Some(TARGET_MONSTERS_ALL),
 };
-const HIT_PLUS: Effect = Effect {
+const HIT_PLUS: EffectTemplate = EffectTemplate {
     kind: EffectKind::DamagePhysical {
         amount: 6,
         instances: 1,
@@ -32,8 +31,7 @@ const HIT_PLUS: Effect = Effect {
         block_from_hit: false,
         scaled_at: ScaledAt::Now,
     }, // +2 damage
-    id_source: None,
-    target: TARGET_MONSTERS_ALL,
+    target: Some(TARGET_MONSTERS_ALL),
 };
 
 pub static DAGGER_SPRAY: CardTemplate = make_card_template(

@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::IntentKind;
 use crate::entity::Move;
@@ -14,13 +14,12 @@ use crate::types::MonsterName;
 // Circle of Power: 3 Strength to every living Monster, Donu included
 static MOVE_CIRCLE_OF_POWER: Move = make_move(
     "Circle of Power",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Strength,
             stacks: 3,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Buff,
 );

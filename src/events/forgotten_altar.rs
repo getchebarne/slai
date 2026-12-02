@@ -1,12 +1,12 @@
 use crate::effect::Amount;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
+use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -19,38 +19,35 @@ use crate::types::RelicName;
 use crate::utils::has_relic;
 
 // Offer the Idol: trade it for Bloody Idol, granted first so it takes Golden Idol's place
-const OPTION_IDOL: [Effect; 3] = [
-    Effect {
+const OPTION_IDOL: [EffectTemplate; 3] = [
+    EffectTemplate {
         kind: EffectKind::RelicGrantSpecific {
             name: RelicName::BloodyIdol,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
-    Effect {
+    EffectTemplate {
         kind: EffectKind::RelicLose,
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::RelicEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
-        },
+        }),
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Sacrifice: gain 5 max HP, then lose the fraction of the max HP the event opened with
-const fn sacrifice(numerator: u8) -> [Effect; 3] {
+const fn sacrifice(numerator: u8) -> [EffectTemplate; 3] {
     [
-        Effect {
+        EffectTemplate {
             kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(5),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
@@ -60,33 +57,31 @@ const fn sacrifice(numerator: u8) -> [Effect; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Refuse: gain Decay
-const OPTION_DECAY: [Effect; 2] = [
-    Effect {
+const OPTION_DECAY: [EffectTemplate; 2] = [
+    EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Decay,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Sacrifice: 25% max HP
-const OPTION_SACRIFICE_BASE: [Effect; 3] = sacrifice(25);
+const OPTION_SACRIFICE_BASE: [EffectTemplate; 3] = sacrifice(25);
 
 // Sacrifice at A15+: 35% max HP
-const OPTION_SACRIFICE_A15: [Effect; 3] = sacrifice(35);
+const OPTION_SACRIFICE_A15: [EffectTemplate; 3] = sacrifice(35);
 
 static EOTS_BASE: &[EventOptionTemplate] = &[
     make_event_option_template(&OPTION_IDOL),

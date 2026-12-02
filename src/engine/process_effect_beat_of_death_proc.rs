@@ -20,6 +20,6 @@ pub fn process_effect_beat_of_death_proc(id_target: Option<usize>, state: &mut G
             lifesteal: false,
         },
         id_source: None,
-        target: Target::Direct(Some(state.id_character)),
+        target: Some(Target::Direct(state.id_character)),
     });
 }

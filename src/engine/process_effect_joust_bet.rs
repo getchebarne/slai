@@ -1,7 +1,6 @@
 use crate::effect::Amount;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::events::JOUST_OWNER_WIN_CHANCE;
 use crate::events::JOUST_PAYOUT_MURDERER;
 use crate::events::JOUST_PAYOUT_OWNER;
@@ -28,7 +27,7 @@ pub fn process_effect_joust_bet(state: &mut GameState, on_owner: bool) {
                 amount: Amount::Absolute(payout),
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
     state.effect_queue.push_front(Effect {
@@ -37,6 +36,6 @@ pub fn process_effect_joust_bet(state: &mut GameState, on_owner: bool) {
             amount: Amount::Absolute(JOUST_STAKE),
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }

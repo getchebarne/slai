@@ -4,6 +4,7 @@ use crate::effect::Amount;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::potions::remove_potion;
 use crate::types::DeltaSign;
@@ -45,11 +46,8 @@ pub fn process_effect_potion_use(
 
     // In combat a drink waits behind the work in progress, such as a selection's chain; out of combat, and Fruit Juice anywhere, it lands at once
     let at_once = !state.combat.active || potion.potion_name == PotionName::FruitJuice;
-    for effect in potion.potion_effects.iter() {
-        let mut effect = Effect {
-            id_source: Some(id_potion), // Stamp the Potion's ID
-            ..*effect
-        };
+    for &template in potion.potion_effects.iter() {
+        let mut effect = effect_from_template(template, Some(id_potion));
 
         // Distilled Chaos rolls its targets in play order, all before any Card resolves, among the living Monsters; with none, the play goes ahead targetless
         if matches!(effect.kind, EffectKind::CardPlayFromCardPileDrawTop) {
@@ -57,7 +55,7 @@ pub fn process_effect_potion_use(
                 monsters_alive(&state.entities, &state.combat.id_monsters).collect();
             let id_monster =
                 (!id_alive.is_empty()).then(|| id_alive[state.rng.random_range(0..id_alive.len())]);
-            effect.target = Target::Direct(id_monster);
+            effect.target = id_monster.map(Target::Direct);
         }
 
         // Gambler's Brew reads the hand as it is drunk; Cards selected at the open selection have left it
@@ -91,7 +89,7 @@ pub fn process_effect_potion_use(
                 amount: Amount::Absolute(5),
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         };
         if state.combat.active {
             state.effect_queue.push_back(heal);

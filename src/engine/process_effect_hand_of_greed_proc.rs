@@ -1,7 +1,6 @@
 use crate::effect::Amount;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::modifier::has_modifier;
@@ -23,7 +22,7 @@ pub fn process_effect_hand_of_greed_proc(
                 amount: Amount::Absolute(gold),
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

@@ -5,8 +5,10 @@ use crate::effect::EFFECT_DU_VU_DOLL_RECOUNT;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::RelicExclusion;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::potions::get_potion;
 use crate::relics::egg_upgrades_kind;
@@ -46,12 +48,14 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
     let name = state.entities[id_relic].relic_name;
 
     // Pickup effects execute in slice order (push_front reverses)
-    for &effect in state.entities[id_relic]
+    for &template in state.entities[id_relic]
         .relic_effects_on_pickup
         .iter()
         .rev()
     {
-        state.effect_queue.push_front(effect);
+        state
+            .effect_queue
+            .push_front(effect_from_template(template, None));
     }
 
     match name {
@@ -75,7 +79,7 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
                     state.effect_queue.push_front(Effect {
                         kind: EffectKind::CardUpgrade,
                         id_source: None,
-                        target: Target::Direct(Some(id_card)),
+                        target: Some(Target::Direct(id_card)),
                     });
                 }
             }
@@ -97,11 +101,11 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::CardTransform { upgraded: false },
                 id_source: None,
-                target: Target::Resolve {
+                target: Some(Target::Resolve(Resolve {
                     candidate_pool: CandidatePool::CardPileDeck,
                     filters: &[CandidateFilter::Starter],
                     selection_kind: SelectionKind::All,
-                },
+                })),
             });
         }
 
@@ -138,7 +142,7 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
                     upgraded: false,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
 

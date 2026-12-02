@@ -29,7 +29,7 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
                 kind: ModifierKind::Shackled,
             },
             id_source: None,
-            target: Target::Direct(Some(id_monster)),
+            target: Some(Target::Direct(id_monster)),
         });
         state.effect_queue.push_front(Effect {
             kind: EffectKind::ModifierDelta {
@@ -37,7 +37,7 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
                 stacks,
             },
             id_source: None,
-            target: Target::Direct(Some(id_monster)),
+            target: Some(Target::Direct(id_monster)),
         });
     }
 
@@ -49,7 +49,7 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
                     amount: stacks as u16,
                 },
                 id_source: Some(id_monster),
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         }
     }
@@ -63,7 +63,7 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
                 stacks: snake_plant::MALLEABLE_BASE - stacks,
             },
             id_source: None,
-            target: Target::Direct(Some(id_monster)),
+            target: Some(Target::Direct(id_monster)),
         });
     }
 
@@ -78,7 +78,7 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
                 amount: Amount::Absolute(stacks as u16),
             },
             id_source: None,
-            target: Target::Direct(Some(id_monster)),
+            target: Some(Target::Direct(id_monster)),
         });
     }
 }

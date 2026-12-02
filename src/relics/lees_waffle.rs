@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
@@ -22,15 +22,14 @@ pub static LEES_WAFFLE: RelicTemplate = RelicTemplate {
     effects_turn_end: &[],
     effects_combat_end: &[],
     effects_pickup: &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(7),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
@@ -40,8 +39,7 @@ pub static LEES_WAFFLE: RelicTemplate = RelicTemplate {
                     read_at: ReadAt::Now,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
     effects_rest: &[],

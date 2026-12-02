@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::modifier::ModifierKind;
 use crate::relics::RelicTemplate;
@@ -13,13 +13,12 @@ pub static RED_MASK: RelicTemplate = RelicTemplate {
     tier: RelicTier::Special,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[Effect {
+    effects_combat_start: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Weak,
             stacks: 1,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
     effects_turn_start: &[],
     effects_turn_end: &[],

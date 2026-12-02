@@ -19,7 +19,7 @@ pub fn process_effect_card_duplicate(
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardPlace { pile },
             id_source: None,
-            target: Target::Direct(Some(id_card_copy)),
+            target: Some(Target::Direct(id_card_copy)),
         });
         return;
     }
@@ -34,6 +34,6 @@ pub fn process_effect_card_duplicate(
     state.effect_queue.push_front(Effect {
         kind: EffectKind::CardAdopt { landing: false },
         id_source: None,
-        target: Target::Direct(Some(id_card_copy)),
+        target: Some(Target::Direct(id_card_copy)),
     });
 }

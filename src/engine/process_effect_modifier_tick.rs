@@ -23,7 +23,7 @@ pub fn process_effect_modifier_tick(id_target: Option<usize>, state: &mut GameSt
                     stacks: modifier_stacks(modifiers, ModifierKind::Ritual),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
         }
 
@@ -35,7 +35,7 @@ pub fn process_effect_modifier_tick(id_target: Option<usize>, state: &mut GameSt
                     stacks: modifier_stacks(modifiers, ModifierKind::StrengthUp),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
         }
 

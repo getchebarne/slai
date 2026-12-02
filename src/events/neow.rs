@@ -10,13 +10,13 @@ use crate::consts::STARTING_GOLD;
 use crate::effect::Amount;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RelicExclusion;
+use crate::effect::Resolve;
 use crate::effect::RewardRollTrigger;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_CARD_PILE_EVENT_ROLL_CLEAR;
 use crate::events::EFFECT_DECK_UPGRADE_SELECT_1;
 use crate::events::EFFECT_EVENT_CLOSE;
@@ -88,62 +88,57 @@ const DRAWBACKS: [NeowDrawback; 4] = [
 ];
 
 // The Potions' reward screen rolls a Card reward and discards it
-const EFFECT_POTIONS_CARD_ROLL: Effect = Effect {
+const EFFECT_POTIONS_CARD_ROLL: EffectTemplate = EffectTemplate {
     kind: EffectKind::RewardRollCards {
         bundles: 1,
         trigger: RewardRollTrigger::NeowPotions,
     },
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
 // A card offer's Cards wait in the event's roll; the selection takes one of them or none
-const EFFECT_CARD_ADOPT_EVENT_ROLL: Effect = Effect {
+const EFFECT_CARD_ADOPT_EVENT_ROLL: EffectTemplate = EffectTemplate {
     kind: EffectKind::CardAdopt { landing: false },
-    id_source: None,
-    target: Target::Resolve {
+    target: Some(Resolve {
         candidate_pool: CandidatePool::CardPileEventRoll,
         filters: &[],
         selection_kind: SelectionKind::InputUpTo { count: 1 },
-    },
+    }),
 };
 
-const fn effect_relic_grant_random(tier: RelicTier) -> Effect {
-    Effect {
+const fn effect_relic_grant_random(tier: RelicTier) -> EffectTemplate {
+    EffectTemplate {
         kind: EffectKind::RelicGrantRandom {
             tier: Some(tier),
             exclusion: RelicExclusion::Unfiltered,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }
 }
 
-const fn effect_gold_delta(sign: DeltaSign, amount: u16) -> Effect {
-    Effect {
+const fn effect_gold_delta(sign: DeltaSign, amount: u16) -> EffectTemplate {
+    EffectTemplate {
         kind: EffectKind::GoldDelta {
             sign,
             amount: Amount::Absolute(amount),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }
 }
 
-const fn effect_bonus(bonus: NeowBonus, health_bonus: u16) -> Effect {
+const fn effect_bonus(bonus: NeowBonus, health_bonus: u16) -> EffectTemplate {
     match bonus {
         NeowBonus::Cards {
             colorless,
             rare_only,
-        } => Effect {
+        } => EffectTemplate {
             kind: EffectKind::NeowCardsRoll {
                 colorless,
                 rare_only,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
-        NeowBonus::OneRandomRareCard => Effect {
+        NeowBonus::OneRandomRareCard => EffectTemplate {
             kind: EffectKind::CardAddRandom {
                 color: CardColor::Green,
                 kind: None,
@@ -153,68 +148,61 @@ const fn effect_bonus(bonus: NeowBonus, health_bonus: u16) -> Effect {
                 upgraded: false,
                 rarity: Some(CardRarity::Rare),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
-        NeowBonus::Remove { count } => Effect {
+        NeowBonus::Remove { count } => EffectTemplate {
             kind: EffectKind::CardPurge,
-            id_source: None,
-            target: Target::Resolve {
+            target: Some(Resolve {
                 candidate_pool: CandidatePool::CardPileDeck,
                 filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
                 selection_kind: SelectionKind::Input { count },
-            },
+            }),
         },
         NeowBonus::UpgradeCard => EFFECT_DECK_UPGRADE_SELECT_1,
-        NeowBonus::Transform { count } => Effect {
+        NeowBonus::Transform { count } => EffectTemplate {
             kind: EffectKind::CardTransform { upgraded: false },
-            id_source: None,
-            target: Target::Resolve {
+            target: Some(Resolve {
                 candidate_pool: CandidatePool::CardPileDeck,
                 filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
                 selection_kind: SelectionKind::Input { count },
-            },
+            }),
         },
-        NeowBonus::ThreeSmallPotions => Effect {
+        NeowBonus::ThreeSmallPotions => EffectTemplate {
             kind: EffectKind::RewardRollPotions {
                 count: NEOW_POTION_COUNT,
                 trigger: RewardRollTrigger::NeowPotions,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         NeowBonus::Relic { tier } => effect_relic_grant_random(tier),
-        NeowBonus::HealthBonus { mult } => Effect {
+        NeowBonus::HealthBonus { mult } => EffectTemplate {
             kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(health_bonus * mult),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        NeowBonus::ThreeEnemyKill => Effect {
+        NeowBonus::ThreeEnemyKill => EffectTemplate {
             kind: EffectKind::RelicGrantSpecific {
                 name: RelicName::NeowsLament,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         NeowBonus::GoldGain { amount } => effect_gold_delta(DeltaSign::Gain, amount),
     }
 }
 
-const fn effect_drawback(drawback: NeowDrawback, health_bonus: u16, damage: u16) -> Effect {
+const fn effect_drawback(drawback: NeowDrawback, health_bonus: u16, damage: u16) -> EffectTemplate {
     match drawback {
-        NeowDrawback::TenPercentHpLoss => Effect {
+        NeowDrawback::TenPercentHpLoss => EffectTemplate {
             kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(health_bonus),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
         NeowDrawback::GoldLoss => effect_gold_delta(DeltaSign::Loss, STARTING_GOLD),
-        NeowDrawback::Curse => Effect {
+        NeowDrawback::Curse => EffectTemplate {
             kind: EffectKind::CardAddRandom {
                 color: CardColor::Curse,
                 kind: None,
@@ -224,16 +212,14 @@ const fn effect_drawback(drawback: NeowDrawback, health_bonus: u16, damage: u16)
                 upgraded: false,
                 rarity: Some(CardRarity::Curse),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
-        NeowDrawback::PercentDamage => Effect {
+        NeowDrawback::PercentDamage => EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(damage),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     }
 }
@@ -356,14 +342,13 @@ const fn eots_for_asc(ascension: u8) -> [EventOptionTemplate; CATALOG_LEN] {
     // Initialize catalog
     let mut eots = [make_event_option_template(&[
         // The staked Ring must leave before EventConsume clears the roll
-        Effect {
+        EffectTemplate {
             kind: EffectKind::RelicLose,
-            id_source: None,
-            target: Target::Resolve {
+            target: Some(Resolve {
                 candidate_pool: CandidatePool::RelicEventRoll,
                 filters: &[],
                 selection_kind: SelectionKind::Single,
-            },
+            }),
         },
         EFFECT_EVENT_CONSUME,
         effect_relic_grant_random(RelicTier::Boss),

@@ -1,10 +1,10 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -23,14 +23,13 @@ pub static NIGHTMARE: CardTemplate = make_card_template(
     true,
     false,
     false,
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::CardNightmareSelect,
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        }),
     }],
     &[],
     &[],

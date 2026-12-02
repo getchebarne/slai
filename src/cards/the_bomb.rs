@@ -1,9 +1,8 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::consts::BOMB_FUSE_TURNS;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -22,13 +21,12 @@ pub static THE_BOMB: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::BombArm {
             turns: BOMB_FUSE_TURNS,
             damage: 40,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     &[],
     &[],

@@ -1,8 +1,7 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RelicRoll;
-use crate::effect::Target;
 use crate::events::EOT_LEAVE;
 use crate::events::EventLoot;
 use crate::events::EventOptionTemplate;
@@ -12,26 +11,24 @@ use crate::game::GameState;
 use crate::types::MonsterName;
 use crate::types::RelicTier;
 
-const fn spawn_orb_walker(slot: usize) -> Effect {
-    Effect {
+const fn spawn_orb_walker(slot: usize) -> EffectTemplate {
+    EffectTemplate {
         kind: EffectKind::MonsterSpawn {
             name: MonsterName::OrbWalker,
             minion: false,
             slot,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }
 }
 
 // Open Sphere starts the fight at once: two Orb Walkers, with gold and a Rare Relic on the line
-const OPTION_OPEN_SPHERE: &[Effect] = &[
+const OPTION_OPEN_SPHERE: &[EffectTemplate] = &[
     spawn_orb_walker(0),
     spawn_orb_walker(1),
-    Effect {
+    EffectTemplate {
         kind: EffectKind::CombatStart { elite: false },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
 ];
 

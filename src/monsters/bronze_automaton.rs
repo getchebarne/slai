@@ -1,7 +1,6 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -16,23 +15,21 @@ use crate::types::MonsterName;
 static MOVE_SPAWN_ORBS: Move = make_move(
     "Spawn Orbs",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::MonsterSpawn {
                 name: MonsterName::BronzeOrb,
                 minion: false,
                 slot: 0,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::MonsterSpawn {
                 name: MonsterName::BronzeOrb,
                 minion: false,
                 slot: 2,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
     ],
     IntentKind::Unknown,
@@ -48,18 +45,16 @@ const fn move_boost(block: u16, strength: i16) -> Move {
     make_move(
         "Boost",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::BlockGain { amount: block },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::BlockBuff,

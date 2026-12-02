@@ -20,7 +20,6 @@ use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::RelicExclusion;
 use crate::effect::RelicRoll;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::types::CardColor;
 use crate::types::CardPile;
@@ -96,7 +95,7 @@ pub fn process_effect_chest_open(state: &mut GameState) {
                 rarity: Some(CardRarity::Curse),
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 

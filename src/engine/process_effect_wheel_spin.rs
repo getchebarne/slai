@@ -11,6 +11,7 @@ use crate::effect::EffectKind;
 use crate::effect::ReadAt;
 use crate::effect::RelicExclusion;
 use crate::effect::RelicRoll;
+use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
@@ -30,7 +31,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
                 amount: Amount::Absolute(WHEEL_GOLD_PER_ACT * state.act as u16),
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         // The Relic is staged as a reward the player may leave
         1 => Effect {
@@ -42,7 +43,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
                 exclusion: RelicExclusion::Screenless,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         2 => Effect {
             kind: EffectKind::HealthDelta {
@@ -55,7 +56,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
                 },
             },
             id_source: None,
-            target: Target::Direct(Some(id_character)),
+            target: Some(Target::Direct(id_character)),
         },
         3 => Effect {
             kind: EffectKind::CardAdd {
@@ -65,16 +66,16 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
                 upgraded: false,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
         4 => Effect {
             kind: EffectKind::CardPurge,
             id_source: None,
-            target: Target::Resolve {
+            target: Some(Target::Resolve(Resolve {
                 candidate_pool: CandidatePool::CardPileDeck,
                 filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
                 selection_kind: SelectionKind::Input { count: 1 },
-            },
+            })),
         },
         _ => {
             let (numerator, denominator) = if state.ascension < 15 {
@@ -93,7 +94,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
                     },
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_character)),
+                target: Some(Target::Direct(id_character)),
             }
         }
     };

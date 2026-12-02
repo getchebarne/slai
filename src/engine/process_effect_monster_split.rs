@@ -54,7 +54,7 @@ pub fn process_effect_monster_split(
     state.effect_queue.push_front(Effect {
         kind: EffectKind::PhilosopherStoneProc,
         id_source: None,
-        target: Target::Direct(Some(id_monster)),
+        target: Some(Target::Direct(id_monster)),
     });
 
     // Queue an effect to update its move
@@ -63,6 +63,6 @@ pub fn process_effect_monster_split(
             move_override: None,
         },
         id_source: None,
-        target: Target::Direct(Some(id_monster)),
+        target: Some(Target::Direct(id_monster)),
     });
 }

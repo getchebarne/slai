@@ -3,6 +3,7 @@ use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::game::GameState;
@@ -29,7 +30,7 @@ pub fn process_effect_gamble(state: &mut GameState, choose_discards: bool) {
             discards_before: *this_turn_discards,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     if choose_discards {
         state.effect_queue.push_front(Effect {
@@ -37,13 +38,13 @@ pub fn process_effect_gamble(state: &mut GameState, choose_discards: bool) {
                 source: DiscardSource::ExplicitRelicsFirst, // Triggers on-discard synergies
             },
             id_source: None,
-            target: Target::Resolve {
+            target: Some(Target::Resolve(Resolve {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::InputUpTo {
                     count: MAX_SIZE_CARD_PILE_HAND as u16,
                 },
-            },
+            })),
         });
         return;
     }
@@ -54,12 +55,12 @@ pub fn process_effect_gamble(state: &mut GameState, choose_discards: bool) {
             source: DiscardSource::Explicit, // Triggers on-discard synergies
         },
         id_source: None,
-        target: Target::Resolve {
+        target: Some(Target::Resolve(Resolve {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input {
                 count: MAX_SIZE_CARD_PILE_HAND as u16,
             },
-        },
+        })),
     });
 }

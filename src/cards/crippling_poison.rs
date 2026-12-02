@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -23,21 +23,19 @@ pub static CRIPPLING_POISON: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Poison,
                 stacks: 4,
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(TARGET_MONSTERS_ALL),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(TARGET_MONSTERS_ALL),
         },
     ],
     &[],

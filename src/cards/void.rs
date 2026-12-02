@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -25,13 +24,12 @@ pub static VOID: CardTemplate = make_card_template(
     &[],
     &[],
     // Drawing it loses 1 energy, behind everything queued
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Loss,
             amount: 1,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     PlayRestriction::Never,
 );

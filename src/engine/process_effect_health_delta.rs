@@ -131,7 +131,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
                 upgraded: false,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 
@@ -147,7 +147,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::CardDraw { count: 3 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
     }
@@ -178,7 +178,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
                 stacks: -1,
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -194,7 +194,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
         state.effect_queue.push_front(Effect {
             kind: EffectKind::Death { with_leader: false },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
         return;
     }
@@ -219,7 +219,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
                     move_override: Some(idx_split),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
         }
     }
@@ -241,21 +241,21 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
                 move_override: Some(idx_stunned),
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
         state.effect_queue.push_front(Effect {
             kind: EffectKind::ModifierRemove {
                 kind: ModifierKind::Asleep,
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
 
         // It comes out of its shell behind everything queued; its Metallicize stays until the wake's -8 lands
         state.effect_queue.push_back(Effect {
             kind: EffectKind::LagavulinWake,
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -268,7 +268,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
                 state.effect_queue.push_back(Effect {
                     kind: EffectKind::DefensiveMode,
                     id_source: None,
-                    target: Target::Direct(Some(id_target)),
+                    target: Some(Target::Direct(id_target)),
                 });
             }
         }
@@ -281,7 +281,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
                 stacks: amount as i16,
             },
             id_source: Some(id_target),
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 }

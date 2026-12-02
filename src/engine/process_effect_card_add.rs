@@ -26,7 +26,7 @@ pub fn process_effect_card_add(
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::CardAdopt { landing: false },
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
         }
         return;
@@ -44,7 +44,7 @@ pub fn process_effect_card_add(
         state.effect_buf.push(Effect {
             kind: EffectKind::CardPlace { pile },
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
 
         // Accuracy: a new Shiv starts at its printed damage plus Accuracy, wherever it lands
@@ -52,7 +52,7 @@ pub fn process_effect_card_add(
             state.effect_buf.push(Effect {
                 kind: EffectKind::AccuracyResync,
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
         }
 
@@ -61,7 +61,7 @@ pub fn process_effect_card_add(
             state.effect_buf.push(Effect {
                 kind: EffectKind::CardCostMinusDiscards,
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
         }
     }

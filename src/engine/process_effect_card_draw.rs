@@ -5,6 +5,7 @@ use crate::effect::EFFECT_ACCURACY_RESYNC_HAND;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::game::GameState;
@@ -56,12 +57,12 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardDraw { count: remaining },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         state.effect_queue.push_front(Effect {
             kind: EffectKind::ShuffleCardPileDiscardIntoCardPileDraw,
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         if draw_pile_size > 0 {
             state.effect_queue.push_front(Effect {
@@ -69,13 +70,13 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
                     count: draw_pile_size,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
         state.effect_queue.push_front(Effect {
             kind: EffectKind::ShuffleRelicHooks,
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         return;
     }
@@ -121,7 +122,7 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::CardFreePlaySpend,
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
 
             // Only push it if it's different from the original
@@ -134,7 +135,7 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
                         scope: CostScope::Combat, // Combat-scope ensures redraws re-roll
                     },
                     id_source: None,
-                    target: Target::Direct(Some(id_card)),
+                    target: Some(Target::Direct(id_card)),
                 });
             }
         }
@@ -146,7 +147,7 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::CardCostMinusDiscards,
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
         }
     }
@@ -154,11 +155,8 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
     // On-draw hooks see each Card as drawn: ahead of its re-roll and any reshuffle, the last-drawn Card's first; an energy change (Void's loss) lands behind everything queued instead
     for &id_card in &id_drawn[..id_drawn_num] {
         let effects_draw = state.entities[id_card].card_effects_draw;
-        for effect in effects_draw.iter().rev() {
-            let effect = Effect {
-                id_source: Some(id_card),
-                ..*effect
-            };
+        for &template in effects_draw.iter().rev() {
+            let effect = effect_from_template(template, Some(id_card));
             if matches!(effect.kind, EffectKind::EnergyDelta { .. }) {
                 state.effect_queue.push_back(effect);
             } else {

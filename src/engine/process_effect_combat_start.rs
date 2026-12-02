@@ -100,7 +100,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
             move_override: None,
         },
         id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
     });
 
     // The burning Room: one roll buffs the opening roster, behind its spawn kits and ahead of the battle-start Relics
@@ -133,7 +133,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
         state.effect_queue.push_back(Effect {
             kind,
             id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
         });
     }
 
@@ -145,7 +145,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
                 amount: Amount::Absolute(25),
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 
@@ -160,7 +160,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
                 amount: 2,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 
@@ -177,7 +177,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
                     },
                 },
                 id_source: None,
-                target: Target::Direct(Some(id)),
+                target: Some(Target::Direct(id)),
             });
         }
     }
@@ -199,7 +199,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
                     amount: Amount::Absolute(1),
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         }
     }
@@ -214,7 +214,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
                 stacks: state.entities[id].relic_counter,
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 
@@ -228,7 +228,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
                 stacks: state.entities[id].relic_counter,
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 
@@ -240,7 +240,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
                 stacks: 2,
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
 
@@ -248,6 +248,6 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
     state.effect_queue.push_back(Effect {
         kind: EffectKind::TurnStartCharacter,
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }

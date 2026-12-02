@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::monsters::MonsterTemplate;
@@ -14,15 +13,14 @@ use rand::Rng;
 
 static MOVE_DAZE: Move = make_move(
     "Daze",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Dazed,
             card_pile: CardPile::Draw,
             count: 2,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     IntentKind::Debuff,
 );

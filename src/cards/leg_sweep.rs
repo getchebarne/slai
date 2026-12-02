@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::entity::CardCostKind;
@@ -24,18 +24,16 @@ pub static LEG_SWEEP: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::BlockGain { amount: 11 },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
     &[],

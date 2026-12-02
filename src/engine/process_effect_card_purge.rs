@@ -20,7 +20,7 @@ pub fn process_effect_card_purge(id_target: Option<usize>, state: &mut GameState
                 amount: Amount::Absolute(3),
             },
             id_source: None,
-            target: Target::Direct(Some(state.id_character)),
+            target: Some(Target::Direct(state.id_character)),
         });
     }
     if let Some(pos) = state.id_card_pile_deck.iter().position(|&id| id == id_card) {

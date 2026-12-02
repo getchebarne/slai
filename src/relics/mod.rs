@@ -150,7 +150,7 @@ mod wrist_blade;
 
 use strum::EnumCount;
 
-use crate::effect::Effect;
+use crate::effect::EffectTemplate;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -479,13 +479,13 @@ pub struct RelicTemplate {
     pub tier: RelicTier,
     pub counter_init: i16,
     pub counter_reset: i16, // Threshold the counter fires at; 0 = no firing counter
-    pub effects_combat_start: &'static [Effect],
-    pub effects_turn_start: &'static [Effect],
-    pub effects_turn_end: &'static [Effect],
-    pub effects_combat_end: &'static [Effect],
-    pub effects_pickup: &'static [Effect],
-    pub effects_rest: &'static [Effect],
-    pub effects_counter: &'static [Effect],
+    pub effects_combat_start: &'static [EffectTemplate],
+    pub effects_turn_start: &'static [EffectTemplate],
+    pub effects_turn_end: &'static [EffectTemplate],
+    pub effects_combat_end: &'static [EffectTemplate],
+    pub effects_pickup: &'static [EffectTemplate],
+    pub effects_rest: &'static [EffectTemplate],
+    pub effects_counter: &'static [EffectTemplate],
 }
 
 pub const fn instance_relic_from_template(template: &RelicTemplate) -> Entity {

@@ -1,7 +1,6 @@
 use crate::cards::get_card;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::entity::Entity;
 use crate::game::GameState;
 use crate::types::CardName;
@@ -57,7 +56,7 @@ pub fn process_effect_hexaghost_burn_increase(state: &mut GameState, count: u8) 
                 upgraded: true,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

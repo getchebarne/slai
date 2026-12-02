@@ -1,6 +1,7 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::TARGET_MONSTERS_ALL;
+use crate::effect::Target;
 use crate::game::GameState;
 use crate::types::Combat;
 
@@ -30,6 +31,6 @@ pub fn process_effect_bomb_tick(state: &mut GameState, seq: u32) {
             lifesteal: false,
         },
         id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
     });
 }

@@ -1,6 +1,5 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::types::Combat;
 use crate::types::DeltaSign;
@@ -23,6 +22,6 @@ pub fn process_effect_sneaky_strike_proc(state: &mut GameState, energy: u8) {
             amount: energy as u16,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
 }

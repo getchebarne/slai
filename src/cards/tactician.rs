@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -23,26 +22,24 @@ pub static TACTICIAN: CardTemplate = make_card_template(
     false,
     false,
     &[],
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 1,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     &[],
     PlayRestriction::Never,
 );
 pub static TACTICIAN_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_discard: &[Effect {
+    effects_discard: &[EffectTemplate {
         kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 2,
         }, // +1 energy
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     ..TACTICIAN
 };

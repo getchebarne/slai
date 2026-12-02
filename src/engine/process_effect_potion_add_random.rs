@@ -28,6 +28,6 @@ pub fn process_effect_potion_add_random(state: &mut GameState, limited: bool, un
     state.effect_queue.push_front(Effect {
         kind: EffectKind::PotionAdopt,
         id_source: None,
-        target: Target::Direct(Some(id_potion)),
+        target: Some(Target::Direct(id_potion)),
     });
 }

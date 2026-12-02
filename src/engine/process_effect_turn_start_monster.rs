@@ -49,7 +49,7 @@ pub fn process_effect_turn_start_monster(id_target: Option<usize>, state: &mut G
     state.effect_buf.push(Effect {
         kind: EffectKind::BlockSet { amount: new_block },
         id_source: None,
-        target: Target::Direct(Some(id_monster)),
+        target: Some(Target::Direct(id_monster)),
     });
 
     // Flight: stacks refresh to the spawn value at the owner's turn start
@@ -70,7 +70,7 @@ pub fn process_effect_turn_start_monster(id_target: Option<usize>, state: &mut G
                 kind: ModifierKind::Choke,
             },
             id_source: None,
-            target: Target::Direct(Some(id_monster)),
+            target: Some(Target::Direct(id_monster)),
         });
     }
 
@@ -81,7 +81,7 @@ pub fn process_effect_turn_start_monster(id_target: Option<usize>, state: &mut G
                 amount: modifier_stacks(modifiers, ModifierKind::Poison) as u16,
             },
             id_source: None,
-            target: Target::Direct(Some(id_monster)),
+            target: Some(Target::Direct(id_monster)),
         });
     }
 

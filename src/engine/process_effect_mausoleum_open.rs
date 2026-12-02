@@ -1,7 +1,6 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::RelicExclusion;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::types::CardName;
 use crate::types::CardPile;
@@ -15,7 +14,7 @@ pub fn process_effect_mausoleum_open(state: &mut GameState) {
             exclusion: RelicExclusion::Screenless,
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     if state.rng.random_bool(0.5) || state.ascension >= 15 {
         state.effect_queue.push_front(Effect {
@@ -26,7 +25,7 @@ pub fn process_effect_mausoleum_open(state: &mut GameState) {
                 upgraded: false,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

@@ -14,6 +14,6 @@ pub fn process_effect_lagavulin_wake(id_target: Option<usize>, state: &mut GameS
             stacks: -lagavulin::METALLICIZE_SLEEP,
         },
         id_source: Some(id_target),
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
 }

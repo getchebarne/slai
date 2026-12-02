@@ -57,12 +57,12 @@ use crate::effect::Amount;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EFFECT_ZERO;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RelicRoll;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -83,80 +83,72 @@ pub use the_joust::JOUST_PAYOUT_MURDERER;
 pub use the_joust::JOUST_PAYOUT_OWNER;
 pub use the_joust::JOUST_STAKE;
 
-pub const EFFECT_DECK_PURGE_SELECT_1: Effect = Effect {
+pub const EFFECT_DECK_PURGE_SELECT_1: EffectTemplate = EffectTemplate {
     kind: EffectKind::CardPurge,
-    id_source: None,
-    target: Target::Resolve {
+    target: Some(Resolve {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
         selection_kind: SelectionKind::Input { count: 1 },
-    },
+    }),
 };
 
-pub const EFFECT_DECK_UPGRADE_SELECT_1: Effect = Effect {
+pub const EFFECT_DECK_UPGRADE_SELECT_1: EffectTemplate = EffectTemplate {
     kind: EffectKind::CardUpgrade,
-    id_source: None,
-    target: Target::Resolve {
+    target: Some(Resolve {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::Upgradeable],
         selection_kind: SelectionKind::Input { count: 1 },
-    },
+    }),
 };
 
-pub const EFFECT_DECK_TRANSFORM_SELECT_1: Effect = Effect {
+pub const EFFECT_DECK_TRANSFORM_SELECT_1: EffectTemplate = EffectTemplate {
     kind: EffectKind::CardTransform { upgraded: false },
-    id_source: None,
-    target: Target::Resolve {
+    target: Some(Resolve {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
         selection_kind: SelectionKind::Input { count: 1 },
-    },
+    }),
 };
 
-pub const EFFECT_EVENT_ADVANCE_STAGE: Effect = Effect {
+pub const EFFECT_EVENT_ADVANCE_STAGE: EffectTemplate = EffectTemplate {
     kind: EffectKind::EventAdvanceStage { delta: 1 },
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
-pub const EFFECT_EVENT_CONSUME: Effect = Effect {
+pub const EFFECT_EVENT_CONSUME: EffectTemplate = EffectTemplate {
     kind: EffectKind::EventConsume,
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
 // The offer's Cards leave the event's roll once the selection is made or skipped
-pub const EFFECT_CARD_PILE_EVENT_ROLL_CLEAR: Effect = Effect {
+pub const EFFECT_CARD_PILE_EVENT_ROLL_CLEAR: EffectTemplate = EffectTemplate {
     kind: EffectKind::CardPileEventRollClear,
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
-pub const EFFECT_EVENT_CLOSE: Effect = Effect {
+pub const EFFECT_EVENT_CLOSE: EffectTemplate = EffectTemplate {
     kind: EffectKind::EventClose,
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
 // Character HP loss, the standard Event Option cost
-pub const fn health_delta(amount: u16) -> Effect {
-    Effect {
+pub const fn health_delta(amount: u16) -> EffectTemplate {
+    EffectTemplate {
         kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(amount),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EventOptionTemplate {
-    pub effects: [Effect; MAX_EFFECTS_PER_EVENT_OPTION],
+    pub effects: [EffectTemplate; MAX_EFFECTS_PER_EVENT_OPTION],
     pub effects_len: u8,
 }
 
-pub const fn make_event_option_template(effects: &[Effect]) -> EventOptionTemplate {
+pub const fn make_event_option_template(effects: &[EffectTemplate]) -> EventOptionTemplate {
     let mut owned = [EFFECT_ZERO; MAX_EFFECTS_PER_EVENT_OPTION];
     let mut idx = 0;
     while idx < effects.len() {

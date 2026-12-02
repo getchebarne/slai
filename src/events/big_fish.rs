@@ -1,11 +1,10 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RelicExclusion;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -16,8 +15,8 @@ use crate::types::CardPile;
 use crate::types::DeltaSign;
 
 // Banana
-const OPTION_BANANA: &[Effect] = &[
-    Effect {
+const OPTION_BANANA: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
@@ -27,44 +26,40 @@ const OPTION_BANANA: &[Effect] = &[
                 read_at: ReadAt::EventOpen,
             },
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Donut
-const OPTION_DONUT: &[Effect] = &[
-    Effect {
+const OPTION_DONUT: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(5),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Box
-const OPTION_BOX: &[Effect] = &[
-    Effect {
+const OPTION_BOX: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Regret,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
-    Effect {
+    EffectTemplate {
         kind: EffectKind::RelicGrantRandom {
             tier: None,
             exclusion: RelicExclusion::Screenless,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

@@ -1,9 +1,9 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -15,43 +15,40 @@ use crate::types::RelicName;
 use crate::utils::card_name_bound_curse;
 
 // J.A.X.: gain the Card
-const OPTION_JAX: [Effect; 2] = [
-    Effect {
+const OPTION_JAX: [EffectTemplate; 2] = [
+    EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Jax,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Transform: two chosen Cards; bottled Cards are offered, only the bound curses are not
-const OPTION_TRANSFORM: [Effect; 2] = [
+const OPTION_TRANSFORM: [EffectTemplate; 2] = [
     // Consume first, so the selection lands over the spent event
     EFFECT_EVENT_CONSUME,
-    Effect {
+    EffectTemplate {
         kind: EffectKind::CardTransform { upgraded: false },
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::NotBoundCurse],
             selection_kind: SelectionKind::Input { count: 2 },
-        },
+        }),
     },
 ];
 
 // Mutagens: gain Mutagenic Strength
-const OPTION_MUTAGENS: [Effect; 2] = [
-    Effect {
+const OPTION_MUTAGENS: [EffectTemplate; 2] = [
+    EffectTemplate {
         kind: EffectKind::RelicGrantSpecific {
             name: RelicName::MutagenicStrength,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

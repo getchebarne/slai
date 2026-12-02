@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTERS_ALL;
@@ -19,7 +19,7 @@ use rand::Rng;
 const fn move_smash(damage: u16) -> Move {
     make_move(
         "Smash",
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: damage,
                 instances: 1,
@@ -28,8 +28,7 @@ const fn move_smash(damage: u16) -> Move {
                 block_from_hit: true,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         }],
         IntentKind::AttackBlock,
     )
@@ -39,7 +38,7 @@ const fn move_smash(damage: u16) -> Move {
 static MOVE_SMASH_38_BLOCK_99: Move = make_move(
     "Smash",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: 38,
                 instances: 1,
@@ -48,13 +47,11 @@ static MOVE_SMASH_38_BLOCK_99: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::BlockGain { amount: 99 },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::AttackBlock,
@@ -63,10 +60,9 @@ static MOVE_SMASH_38_BLOCK_99: Move = make_move(
 // Fortify: 30 block to every living Monster, the Shield included
 static MOVE_FORTIFY: Move = make_move(
     "Fortify",
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::BlockGain { amount: 30 },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Block,
 );

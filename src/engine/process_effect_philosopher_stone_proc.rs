@@ -16,7 +16,7 @@ pub fn process_effect_philosopher_stone_proc(id_target: Option<usize>, state: &m
                 stacks: 1,
             },
             id_source: None,
-            target: Target::Direct(Some(id_monster)),
+            target: Some(Target::Direct(id_monster)),
         });
     }
 }

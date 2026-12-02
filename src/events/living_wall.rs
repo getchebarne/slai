@@ -1,4 +1,4 @@
-use crate::effect::Effect;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_DECK_PURGE_SELECT_1;
 use crate::events::EFFECT_DECK_TRANSFORM_SELECT_1;
 use crate::events::EFFECT_DECK_UPGRADE_SELECT_1;
@@ -12,13 +12,13 @@ use crate::events::make_event_option_template;
 use crate::game::GameState;
 
 // Forget; each option consumes first, so its selection lands over the spent event
-const OPTION_FORGET: &[Effect] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_PURGE_SELECT_1];
+const OPTION_FORGET: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_PURGE_SELECT_1];
 
 // Change
-const OPTION_CHANGE: &[Effect] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_TRANSFORM_SELECT_1];
+const OPTION_CHANGE: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_TRANSFORM_SELECT_1];
 
 // Grow
-const OPTION_GROW: &[Effect] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_UPGRADE_SELECT_1];
+const OPTION_GROW: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_UPGRADE_SELECT_1];
 
 // The last row is Grow's stand-in when nothing is purgeable
 pub static EOTS_BASE: &[EventOptionTemplate] = &[

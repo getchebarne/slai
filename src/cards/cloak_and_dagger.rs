@@ -1,9 +1,8 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -24,20 +23,18 @@ pub static CLOAK_AND_DAGGER: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::BlockGain { amount: 6 },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardAdd {
                 card_name: CardName::Shiv,
                 card_pile: CardPile::Hand,
                 count: 1,
                 upgraded: false,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target: None,
         },
     ],
     &[],

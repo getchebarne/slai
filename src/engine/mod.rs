@@ -296,6 +296,7 @@ use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::PlaySource;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::effect::is_multi_selection;
@@ -325,7 +326,7 @@ fn enqueue_rest_of_targets(
         state.effect_queue.push_front(Effect {
             kind,
             id_source,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 }
@@ -426,15 +427,19 @@ fn resolve_selection_kind(
 // Returns true on success; false on halt (unresolved Effect stashed in effect_pending)
 pub fn process_effect(state: &mut GameState, effect: Effect) -> bool {
     match effect.target {
-        Target::Direct(id_target) => {
-            dispatch_by_kind(state, effect.kind, effect.id_source, id_target.as_slice());
+        None => {
+            dispatch_by_kind(state, effect.kind, effect.id_source, &[]);
             true
         }
-        Target::Resolve {
+        Some(Target::Direct(id_target)) => {
+            dispatch_by_kind(state, effect.kind, effect.id_source, &[id_target]);
+            true
+        }
+        Some(Target::Resolve(Resolve {
             candidate_pool,
             filters,
             selection_kind,
-        } => {
+        })) => {
             let resolved = resolve_or_halt(
                 state,
                 effect.id_source,
@@ -1052,7 +1057,7 @@ pub fn process_effect_queue(state: &mut GameState) {
                 state.effect_queue.push_back(Effect {
                     kind: EffectKind::CardDraw { count: 1 },
                     id_source: None,
-                    target: Target::Direct(None),
+                    target: None,
                 });
                 continue;
             }

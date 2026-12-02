@@ -4,8 +4,8 @@ use super::macros::mirror_enum;
 
 use super::effect::id_target_shown;
 use crate::consts::FACTOR_BACK_ATTACK;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::PlaySource;
 use crate::entity::Entity;
 use crate::entity::IntentKind;
@@ -93,7 +93,7 @@ pub struct PyMonster {
 }
 
 // The DamagePhysical an attack's intent shows: its amount and hit count; None for any other move
-pub(crate) fn attack_hit(effects: &[Effect]) -> Option<(u16, u8)> {
+pub(crate) fn attack_hit(effects: &[EffectTemplate]) -> Option<(u16, u8)> {
     effects.iter().find_map(|effect| match effect.kind {
         EffectKind::DamagePhysical {
             amount, instances, ..
@@ -107,7 +107,7 @@ fn intent_shown(
     state: &GameState,
     monster: &Entity,
     intent: IntentKind,
-    effects: &[Effect],
+    effects: &[EffectTemplate],
 ) -> PyIntent {
     let (base_damage, instances) = attack_hit(effects).unzip();
     let mods_char = &state.entities[state.id_character].modifiers;

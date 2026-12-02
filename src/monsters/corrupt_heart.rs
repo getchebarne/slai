@@ -1,9 +1,8 @@
 use crate::consts::MAX_MONSTER_MOVES;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -23,28 +22,26 @@ static MOVE_ECHO_40: Move = move_attack("Echo", 40, 1);
 static MOVE_ECHO_45: Move = move_attack("Echo", 45, 1);
 
 // One of Debilitate's debuffs: 2 stacks on the Character
-const fn debilitate_debuff(mod_kind: ModifierKind) -> Effect {
-    Effect {
+const fn debilitate_debuff(mod_kind: ModifierKind) -> EffectTemplate {
+    EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: mod_kind,
             stacks: 2,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }
 }
 
 // One of Debilitate's status Cards: unupgraded, at its own random spot in the draw pile, never on top
-const fn debilitate_card(card_name: CardName) -> Effect {
-    Effect {
+const fn debilitate_card(card_name: CardName) -> EffectTemplate {
+    EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name,
             card_pile: CardPile::Draw,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }
 }
 
@@ -69,26 +66,23 @@ const fn move_buff_tier(mod_kind: ModifierKind, stacks: i16) -> Move {
     make_move(
         "Buff",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierStrengthNegativeRemove,
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Strength,
                     stacks: 2,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: mod_kind,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::Buff,

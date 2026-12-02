@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -8,12 +7,11 @@ use crate::events::make_event_option_template;
 use crate::game::GameState;
 
 // Spin; consume first, so the result (a purge selection included) lands over the spent event
-const OPTION_SPIN: &[Effect] = &[
+const OPTION_SPIN: &[EffectTemplate] = &[
     EFFECT_EVENT_CONSUME,
-    Effect {
+    EffectTemplate {
         kind: EffectKind::WheelSpin,
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
 ];
 

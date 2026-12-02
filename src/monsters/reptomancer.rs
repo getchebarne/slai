@@ -1,10 +1,9 @@
 use crate::consts::MAX_MONSTERS;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::Summon;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -26,12 +25,11 @@ static SUMMON_DAGGER: Summon = Summon {
 };
 
 // Summon's one effect per dagger
-const EFFECT_DAGGER_SUMMON: Effect = Effect {
+const EFFECT_DAGGER_SUMMON: EffectTemplate = EffectTemplate {
     kind: EffectKind::MonsterSummon {
         summon: &SUMMON_DAGGER,
     },
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
 // Snake Strike: two hits, then Weak 1
@@ -39,7 +37,7 @@ const fn move_snake_strike(damage: u16) -> Move {
     make_move(
         "Snake Strike",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 2,
@@ -48,16 +46,14 @@ const fn move_snake_strike(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Weak,
                     stacks: 1,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::AttackDebuff,

@@ -28,6 +28,6 @@ pub fn process_effect_escape_plan_check(
     state.effect_queue.push_front(Effect {
         kind: EffectKind::BlockGain { amount: block },
         id_source, // Dex and Frail apply
-        target: Target::Direct(Some(state.id_character)),
+        target: Some(Target::Direct(state.id_character)),
     });
 }

@@ -1,10 +1,10 @@
 use rand::Rng;
 
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -13,22 +13,20 @@ use crate::game::GameState;
 use crate::types::RelicName;
 
 // One trade for both offers: the player selects which staked Relic to give up
-const OPTION_TRADE: &[Effect] = &[
-    Effect {
+const OPTION_TRADE: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::RelicLose,
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::RelicEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        }),
     },
-    Effect {
+    EffectTemplate {
         kind: EffectKind::RelicGrantSpecific {
             name: RelicName::NlothsGift,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

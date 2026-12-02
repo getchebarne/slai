@@ -36,7 +36,7 @@ pub fn process_effect_damage_flechettes(
                 scaled_at: ScaledAt::Now,
             },
             id_source,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 }

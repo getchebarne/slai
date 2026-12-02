@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::ScaledAt;
@@ -24,7 +24,7 @@ static MOVE_STAB: Move = move_attack_card_add("Stab", 9, CardName::Wound, 1, fal
 static MOVE_EXPLODE: Move = make_move(
     "Explode",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: 25,
                 instances: 1,
@@ -33,10 +33,9 @@ static MOVE_EXPLODE: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
@@ -46,8 +45,7 @@ static MOVE_EXPLODE: Move = make_move(
                     read_at: ReadAt::Now,
                 },
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Attack,

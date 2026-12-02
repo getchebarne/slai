@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::effect::TARGET_SOURCE;
@@ -24,7 +24,7 @@ pub static ENDLESS_AGONY: CardTemplate = make_card_template(
     true,
     false,
     false,
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::DamagePhysical {
             amount: 4,
             instances: 1,
@@ -33,17 +33,15 @@ pub static ENDLESS_AGONY: CardTemplate = make_card_template(
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         },
-        id_source: None,
-        target: TARGET_MONSTER_SELECTED,
+        target: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     // Drawing it adds a copy of it, as drawn, to the hand
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::CardDuplicate {
             card_pile: CardPile::Hand,
         },
-        id_source: None,
-        target: TARGET_SOURCE,
+        target: Some(TARGET_SOURCE),
     }],
     PlayRestriction::Always,
 );

@@ -20,7 +20,7 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
                 state.effect_queue.push_back(Effect {
                     kind: EffectKind::TurnStartMonster,
                     id_source: None,
-                    target: Target::Direct(Some(id_monster)),
+                    target: Some(Target::Direct(id_monster)),
                 });
             }
             state.phase_queue.push_back(Effect {
@@ -28,7 +28,7 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
                     stage: TurnMonstersStage::Moves,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
 
@@ -38,7 +38,7 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
                 state.phase_queue.push_back(Effect {
                     kind: EffectKind::MoveExecute,
                     id_source: None,
-                    target: Target::Direct(Some(id_monster)),
+                    target: Some(Target::Direct(id_monster)),
                 });
             }
             state.phase_queue.push_back(Effect {
@@ -46,7 +46,7 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
                     stage: TurnMonstersStage::RoundEnd,
                 },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
 
@@ -56,13 +56,13 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
                 state.effect_queue.push_back(Effect {
                     kind: EffectKind::TurnEndMonster,
                     id_source: None,
-                    target: Target::Direct(Some(id_monster)),
+                    target: Some(Target::Direct(id_monster)),
                 });
             }
             state.effect_queue.push_back(Effect {
                 kind: EffectKind::TurnStartCharacter,
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
         }
     }

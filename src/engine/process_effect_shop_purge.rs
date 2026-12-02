@@ -4,6 +4,7 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::game::GameState;
@@ -27,16 +28,16 @@ pub fn process_effect_shop_purge(state: &mut GameState) {
             amount: Amount::Absolute(cost),
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     state.effect_buf.push(Effect {
         kind: EffectKind::CardPurge,
         id_source: None,
-        target: Target::Resolve {
+        target: Some(Target::Resolve(Resolve {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        })),
     });
     flush_effects_from_buf_to_queue_front(state);
 

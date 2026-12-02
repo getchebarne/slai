@@ -1,6 +1,6 @@
 use crate::consts::MAX_MONSTER_MOVES;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
@@ -20,18 +20,16 @@ const fn move_defensive_stance(block: u16, metallicize: i16) -> Move {
     make_move(
         "Defensive Stance",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::BlockGain { amount: block },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Metallicize,
                     stacks: metallicize,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::BlockBuff,
@@ -43,7 +41,7 @@ const fn move_face_slap(damage: u16) -> Move {
     make_move(
         "Face Slap",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 1,
@@ -52,24 +50,21 @@ const fn move_face_slap(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Frail,
                     stacks: 2,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Vulnerable,
                     stacks: 2,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::AttackDebuff,
@@ -80,21 +75,19 @@ const fn move_face_slap(damage: u16) -> Move {
 static MOVE_TAUNT: Move = make_move(
     "Taunt",
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Vulnerable,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::Debuff,
@@ -105,18 +98,16 @@ const fn move_anger(strength: i16) -> Move {
     make_move(
         "Anger",
         &[
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::DebuffsClear,
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
-            Effect {
+            EffectTemplate {
                 kind: EffectKind::ModifierDelta {
                     kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::Buff,

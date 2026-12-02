@@ -1,6 +1,6 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::game::GameState;
 use crate::types::CardPile;
@@ -47,7 +47,7 @@ pub fn process_effect_match_flip_seen(id_target: Option<usize>, state: &mut Game
                 upgraded: false,
             },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     } else {
         // A miss goes back face down, among the seen Cards
@@ -58,6 +58,8 @@ pub fn process_effect_match_flip_seen(id_target: Option<usize>, state: &mut Game
 
     // The event ends after the last attempt
     if event.match_attempts == 0 {
-        state.effect_queue.push_back(EFFECT_EVENT_CONSUME);
+        state
+            .effect_queue
+            .push_back(effect_from_template(EFFECT_EVENT_CONSUME, None));
     }
 }

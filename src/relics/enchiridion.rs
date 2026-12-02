@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::relics::RelicTemplate;
 use crate::types::CardColor;
 use crate::types::CardKind;
@@ -15,7 +14,7 @@ pub static ENCHIRIDION: RelicTemplate = RelicTemplate {
     tier: RelicTier::Special,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[Effect {
+    effects_combat_start: &[EffectTemplate {
         kind: EffectKind::CardAddRandom {
             color: CardColor::Green,
             kind: Some(CardKind::Power),
@@ -25,8 +24,7 @@ pub static ENCHIRIDION: RelicTemplate = RelicTemplate {
             upgraded: false,
             rarity: None,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     effects_turn_start: &[],
     effects_turn_end: &[],

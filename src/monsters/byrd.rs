@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
 use crate::entity::Move;
@@ -18,13 +18,12 @@ use rand::Rng;
 const fn move_go_airborne(flight: i16) -> Move {
     make_move(
         "Go Airborne",
-        &[Effect {
+        &[EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Flight,
                 stacks: flight,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target: Some(TARGET_SOURCE),
         }],
         IntentKind::Unknown,
     )

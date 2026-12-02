@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -9,11 +8,10 @@ use crate::events::make_event_option_template;
 use crate::game::GameState;
 
 // Open the casket: a Relic, and maybe Writhe
-const OPTION_OPEN: &[Effect] = &[
-    Effect {
+const OPTION_OPEN: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::MausoleumOpen,
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

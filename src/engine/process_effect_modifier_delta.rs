@@ -142,7 +142,7 @@ pub fn process_effect_modifier_delta(
                 move_override: Some(shelled_parasite::IDX_MOVE_STUNNED),
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -157,7 +157,7 @@ pub fn process_effect_modifier_delta(
                 move_override: Some(byrd::IDX_MOVE_STUNNED),
             },
             id_source: None,
-            target: Target::Direct(Some(id_target)),
+            target: Some(Target::Direct(id_target)),
         });
     }
 
@@ -178,7 +178,7 @@ pub fn process_effect_modifier_delta(
                     lifesteal: false,
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_target)),
+                target: Some(Target::Direct(id_target)),
             });
         }
     }

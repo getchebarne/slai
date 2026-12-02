@@ -134,7 +134,7 @@ mod writhe;
 
 use crate::consts::MAX_EFFECTS_PER_CARD;
 use crate::effect::EFFECT_ZERO;
-use crate::effect::Effect;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
@@ -594,10 +594,10 @@ pub struct CardTemplate {
     pub ethereal: bool,
     pub innate: bool,
     pub play_restriction: PlayRestriction,
-    pub effects_play: [Effect; MAX_EFFECTS_PER_CARD],
+    pub effects_play: [EffectTemplate; MAX_EFFECTS_PER_CARD],
     pub effects_play_len: u8,
-    pub effects_discard: &'static [Effect],
-    pub effects_draw: &'static [Effect],
+    pub effects_discard: &'static [EffectTemplate],
+    pub effects_draw: &'static [EffectTemplate],
 }
 
 pub const fn make_card_template(
@@ -611,9 +611,9 @@ pub const fn make_card_template(
     exhaust: bool,
     ethereal: bool,
     innate: bool,
-    effects_play: &[Effect],
-    effects_discard: &'static [Effect],
-    effects_draw: &'static [Effect],
+    effects_play: &[EffectTemplate],
+    effects_discard: &'static [EffectTemplate],
+    effects_draw: &'static [EffectTemplate],
     play_restriction: PlayRestriction,
 ) -> CardTemplate {
     let mut arr = [EFFECT_ZERO; MAX_EFFECTS_PER_CARD];

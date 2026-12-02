@@ -35,17 +35,17 @@ pub fn process_effect_card_play_from_card_pile_draw_top(
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardPlayFromCardPileDrawTop,
             id_source: None,
-            target: Target::Direct(id_target),
+            target: id_target.map(Target::Direct),
         });
         state.effect_queue.push_front(Effect {
             kind: EffectKind::ShuffleCardPileDiscardIntoCardPileDraw,
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         state.effect_queue.push_front(Effect {
             kind: EffectKind::ShuffleRelicHooks,
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
         return;
     }

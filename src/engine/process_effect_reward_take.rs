@@ -68,7 +68,7 @@ pub fn process_effect_reward_take(
             state.effect_queue.push_front(Effect {
                 kind: EffectKind::KeyObtain { key: Key::Sapphire },
                 id_source: None,
-                target: Target::Direct(None),
+                target: None,
             });
             return;
         }
@@ -98,7 +98,7 @@ pub fn process_effect_reward_take(
                         amount: Amount::Absolute(amount),
                     },
                     id_source: None,
-                    target: Target::Direct(None),
+                    target: None,
                 });
             }
             return;
@@ -113,6 +113,6 @@ pub fn process_effect_reward_take(
     state.effect_queue.push_front(Effect {
         kind: kind_adopt,
         id_source: None,
-        target: Target::Direct(Some(id_taken)),
+        target: Some(Target::Direct(id_taken)),
     });
 }

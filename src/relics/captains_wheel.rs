@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
@@ -19,9 +19,8 @@ pub static CAPTAINS_WHEEL: RelicTemplate = RelicTemplate {
     effects_combat_end: &[],
     effects_pickup: &[],
     effects_rest: &[],
-    effects_counter: &[Effect {
+    effects_counter: &[EffectTemplate {
         kind: EffectKind::BlockGain { amount: 18 },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target: Some(TARGET_CHARACTER),
     }],
 };

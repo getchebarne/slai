@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -21,10 +21,9 @@ pub static SKEWER: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::SkewerProc { damage: 7 },
-        id_source: None,
-        target: TARGET_MONSTER_SELECTED,
+        target: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],

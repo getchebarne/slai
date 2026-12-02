@@ -12,6 +12,6 @@ pub fn process_effect_relic_grant_specific(state: &mut GameState, name: RelicNam
     state.effect_queue.push_front(Effect {
         kind: EffectKind::RelicAdopt,
         id_source: None,
-        target: Target::Direct(Some(id_relic)),
+        target: Some(Target::Direct(id_relic)),
     });
 }

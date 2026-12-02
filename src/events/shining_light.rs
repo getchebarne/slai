@@ -1,13 +1,13 @@
 use crate::effect::Amount;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
+use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -18,20 +18,19 @@ use crate::game::GameState;
 use crate::types::DeltaSign;
 
 // Enter: 20% -> 30% max HP loss at A15; the loss lands last, so a lethal Enter still upgrades and closes
-const fn enter(numerator: u8, denominator: u8) -> [Effect; 3] {
+const fn enter(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
     [
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardUpgrade,
-            id_source: None,
-            target: Target::Resolve {
+            target: Some(Resolve {
                 candidate_pool: CandidatePool::CardPileDeck,
                 filters: &[CandidateFilter::Upgradeable],
                 selection_kind: SelectionKind::Random { count: 2 },
-            },
+            }),
         },
         EFFECT_EVENT_CONSUME,
         // The Boot and Torii never touch this loss: they act only on 1 to 5 damage, which needs max HP of 27 or less (18 or less at A15+), and in Act 1, the only act with this event, max HP never drops that low
-        Effect {
+        EffectTemplate {
             kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
 
@@ -43,17 +42,16 @@ const fn enter(numerator: u8, denominator: u8) -> [Effect; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target: Some(TARGET_CHARACTER),
         },
     ]
 }
 
 // Enter: 20% max HP upgrades two random Cards
-const OPTION_ENTER_BASE: [Effect; 3] = enter(1, 5);
+const OPTION_ENTER_BASE: [EffectTemplate; 3] = enter(1, 5);
 
 // Enter at A15+: 30% max HP
-const OPTION_ENTER_A15: [Effect; 3] = enter(3, 10);
+const OPTION_ENTER_A15: [EffectTemplate; 3] = enter(3, 10);
 
 // Leave
 static EOTS_BASE: &[EventOptionTemplate] =

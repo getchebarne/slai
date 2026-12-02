@@ -23,7 +23,7 @@ pub fn process_effect_unload_discard(state: &mut GameState) {
                     source: DiscardSource::ExplicitRelicsFirst, // Triggers on-discard synergies
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_card)),
+                target: Some(Target::Direct(id_card)),
             });
         }
     }

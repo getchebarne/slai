@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -21,10 +21,9 @@ pub static PIERCING_WAIL: CardTemplate = make_card_template(
     true,
     false,
     false,
-    &[Effect {
+    &[EffectTemplate {
         kind: EffectKind::StrengthLoseTemp { stacks: 6 },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target: Some(TARGET_MONSTERS_ALL),
     }],
     &[],
     &[],

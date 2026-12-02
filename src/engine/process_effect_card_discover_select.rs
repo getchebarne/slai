@@ -43,13 +43,13 @@ pub fn process_effect_card_discover_select(
                 scope,
             },
             id_source: None,
-            target: Target::Direct(Some(id_card)),
+            target: Some(Target::Direct(id_card)),
         });
     }
     state.effect_buf.push(Effect {
         kind: EffectKind::CardPlace { pile },
         id_source: None,
-        target: Target::Direct(Some(id_card)),
+        target: Some(Target::Direct(id_card)),
     });
 
     // Sacred Bark's second copy is a stat-equivalent clone, costed the same way
@@ -65,13 +65,13 @@ pub fn process_effect_card_discover_select(
                     scope,
                 },
                 id_source: None,
-                target: Target::Direct(Some(id_copy)),
+                target: Some(Target::Direct(id_copy)),
             });
         }
         state.effect_buf.push(Effect {
             kind: EffectKind::CardPlace { pile },
             id_source: None,
-            target: Target::Direct(Some(id_copy)),
+            target: Some(Target::Direct(id_copy)),
         });
     }
     flush_effects_from_buf_to_queue_front(state);

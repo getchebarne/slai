@@ -2,12 +2,12 @@ use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::ScaledAt;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTERS_ALL;
-use crate::effect::Target;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -27,7 +27,7 @@ pub static ALL_OUT_ATTACK: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
+        EffectTemplate {
             kind: EffectKind::DamagePhysical {
                 amount: 10,
                 instances: 1,
@@ -36,19 +36,17 @@ pub static ALL_OUT_ATTACK: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target: Some(TARGET_MONSTERS_ALL),
         },
-        Effect {
+        EffectTemplate {
             kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
-            id_source: None,
-            target: Target::Resolve {
+            target: Some(Resolve {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Random { count: 1 },
-            },
+            }),
         },
     ],
     &[],

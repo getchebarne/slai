@@ -52,6 +52,6 @@ pub fn process_effect_skewer_proc(
             scaled_at: ScaledAt::PlayStart,
         },
         id_source,
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
 }

@@ -33,6 +33,6 @@ pub fn process_effect_modifier_multiply(
             stacks: delta.min(i16::MAX as i32) as i16,
         },
         id_source: Some(state.id_character),
-        target: Target::Direct(Some(id_target)),
+        target: Some(Target::Direct(id_target)),
     });
 }

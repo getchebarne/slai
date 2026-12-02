@@ -33,6 +33,6 @@ pub fn process_effect_singing_bowl_proc(id_target: Option<usize>, state: &mut Ga
             amount: Amount::Absolute(2),
         },
         id_source: None,
-        target: Target::Direct(Some(state.id_character)),
+        target: Some(Target::Direct(state.id_character)),
     });
 }

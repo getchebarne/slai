@@ -2,6 +2,7 @@ use crate::consts::EXPLOSIVE_DAMAGE;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::modifier::has_modifier;
@@ -43,11 +44,8 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
     let move_effects = state.entities[id_monster].monster_move_effects;
     let move_effects_len = state.entities[id_monster].monster_move_effects_len as usize;
     state.effect_buf.clear();
-    for effect in move_effects[..move_effects_len].iter() {
-        let effect = Effect {
-            id_source: Some(id_monster),
-            ..*effect
-        };
+    for &template in move_effects[..move_effects_len].iter() {
+        let effect = effect_from_template(template, Some(id_monster));
 
         // The gold goes ahead of the hit, so a Thorns kill banks it with the rest of the purse
         if let Some(amount) = stacks_thievery
@@ -57,7 +55,7 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
             state.effect_buf.push(Effect {
                 kind: EffectKind::GoldSteal { amount },
                 id_source: Some(id_monster),
-                target: Target::Direct(Some(state.id_character)),
+                target: Some(Target::Direct(state.id_character)),
             });
         }
         state.effect_buf.push(effect);
@@ -69,7 +67,7 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
             move_override: None,
         },
         id_source: None,
-        target: Target::Direct(Some(id_monster)),
+        target: Some(Target::Direct(id_monster)),
     });
 
     // Explosive and Fading count down behind the roll, read as the move starts: a stack off per move, and at 1 the owner dies
@@ -82,13 +80,13 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
             state.effect_buf.push(Effect {
                 kind: EffectKind::ModifierDelta { kind, stacks: -1 },
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
         } else {
             state.effect_buf.push(Effect {
                 kind: EffectKind::Death { with_leader: false },
                 id_source: None,
-                target: Target::Direct(Some(id_monster)),
+                target: Some(Target::Direct(id_monster)),
             });
 
             // Explosive's blast follows the death: an unscaled 30 with no source, so Torii and Plated Armor ignore it
@@ -99,7 +97,7 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
                         lifesteal: false,
                     },
                     id_source: None,
-                    target: Target::Direct(Some(state.id_character)),
+                    target: Some(Target::Direct(state.id_character)),
                 });
             }
         }

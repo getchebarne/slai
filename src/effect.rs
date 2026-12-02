@@ -552,38 +552,54 @@ pub enum SelectionKind {
     InputUpTo { count: u16 },
 }
 
-// Target known at queue time (Direct) or resolved against live state at dequeue (Resolve)
+// How an effect finds its targets at dequeue: the pool and filters against live state, then the selection kind; a pick at count 0 takes its picked ids instead
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Target {
-    // Known target, or `None` for targetless effects (CardDraw, EnergyGain).
-    Direct(Option<usize>),
-
-    // Resolved at dequeue: the pool and filters against live state, then the selection kind; a pick at count 0 takes its picked ids instead
-    Resolve {
-        candidate_pool: CandidatePool,
-        // Left to right, Costed and NotSourceUnlessAlone last; an empty list keeps every candidate
-        filters: &'static [CandidateFilter],
-        selection_kind: SelectionKind,
-    },
+pub struct Resolve {
+    pub candidate_pool: CandidatePool,
+    // Left to right, Costed and NotSourceUnlessAlone last; an empty list keeps every candidate
+    pub filters: &'static [CandidateFilter],
+    pub selection_kind: SelectionKind,
 }
 
-// A unit of work in the queue; static defs use `Resolve`, runtime uses `Direct`
+// A queued effect's target: an entity known at queue time (Direct), or a Resolve run against live state at dequeue
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Target {
+    Direct(usize),
+    Resolve(Resolve),
+}
+
+// An effect as content defines it and entities store it; it can't name an entity
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EffectTemplate {
+    pub kind: EffectKind,
+    pub target: Option<Resolve>, // None when it resolves no target: the kind takes none, or its queuer aims it (Distilled Chaos)
+}
+
+// A unit of work in the queue
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Effect {
     pub kind: EffectKind,
     pub id_source: Option<usize>,
-    pub target: Target,
+    pub target: Option<Target>, // None still dispatches, with no targets; a Resolve that finds none dispatches nothing
+}
+
+// A stored effect as a unit of work: the caller names its source, and its targets resolve at dequeue
+pub fn effect_from_template(template: EffectTemplate, id_source: Option<usize>) -> Effect {
+    Effect {
+        kind: template.kind,
+        id_source,
+        target: template.target.map(Target::Resolve),
+    }
 }
 
 // Filler for slots past `card_effects_play_len` in Entity.card_effects_play
-pub const EFFECT_ZERO: Effect = Effect {
+pub const EFFECT_ZERO: EffectTemplate = EffectTemplate {
     kind: EffectKind::NoOp,
-    id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
 // The Resolve shapes static defs use almost everywhere
-pub const TARGET_CHARACTER: Target = Target::Resolve {
+pub const TARGET_CHARACTER: Resolve = Resolve {
     candidate_pool: CandidatePool::Character,
     filters: &[],
     selection_kind: SelectionKind::Single,
@@ -594,11 +610,11 @@ pub const fn effect_accuracy_resync(candidate_pool: CandidatePool) -> Effect {
     Effect {
         kind: EffectKind::AccuracyResync,
         id_source: None,
-        target: Target::Resolve {
+        target: Some(Target::Resolve(Resolve {
             candidate_pool,
             filters: &[],
             selection_kind: SelectionKind::All,
-        },
+        })),
     }
 }
 
@@ -608,7 +624,7 @@ pub const EFFECT_ACCURACY_RESYNC_HAND: Effect = effect_accuracy_resync(Candidate
 pub const EFFECT_DU_VU_DOLL_RECOUNT: Effect = Effect {
     kind: EffectKind::DuVuDollRecount,
     id_source: None,
-    target: Target::Direct(None),
+    target: None,
 };
 
 // Discover selection: choose 1 of the rolled Cards, or none if skippable; cost break, destination and copies vary by caller
@@ -617,41 +633,40 @@ pub const fn effect_discover_select(
     pile: CardPile,
     copies: u8,
     skippable: bool,
-) -> Effect {
+) -> EffectTemplate {
     let selection_kind = if skippable {
         SelectionKind::InputUpTo { count: 1 }
     } else {
         SelectionKind::Input { count: 1 }
     };
-    Effect {
+    EffectTemplate {
         kind: EffectKind::CardDiscoverSelect {
             cost_zero,
             card_pile: pile,
             copies,
         },
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::CardPileDiscover,
             filters: &[],
             selection_kind,
-        },
+        }),
     }
 }
 
 // The selection outlives the roster slot, so a lethal hit still resolves a target
-pub const TARGET_MONSTER_SELECTED: Target = Target::Resolve {
+pub const TARGET_MONSTER_SELECTED: Resolve = Resolve {
     candidate_pool: CandidatePool::MonsterSelected,
     filters: &[],
     selection_kind: SelectionKind::Single,
 };
 
-pub const TARGET_SOURCE: Target = Target::Resolve {
+pub const TARGET_SOURCE: Resolve = Resolve {
     candidate_pool: CandidatePool::Source,
     filters: &[],
     selection_kind: SelectionKind::Single,
 };
 
-pub const TARGET_MONSTERS_ALL: Target = Target::Resolve {
+pub const TARGET_MONSTERS_ALL: Resolve = Resolve {
     candidate_pool: CandidatePool::Monsters,
     filters: &[],
     selection_kind: SelectionKind::All,

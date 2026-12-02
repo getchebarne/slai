@@ -105,12 +105,12 @@ pub fn process_effect_shop_buy(id_target: Option<usize>, state: &mut GameState, 
             amount: Amount::Absolute(price_bought),
         },
         id_source: None,
-        target: Target::Direct(None),
+        target: None,
     });
     state.effect_buf.push(Effect {
         kind: kind_adopt,
         id_source: None,
-        target: Target::Direct(Some(id_bought)),
+        target: Some(Target::Direct(id_bought)),
     });
     flush_effects_from_buf_to_queue_front(state);
 }

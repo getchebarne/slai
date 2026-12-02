@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::relics::RelicTemplate;
 use crate::types::CardName;
 use crate::types::CardPile;
@@ -21,15 +20,14 @@ pub static NECRONOMICON: RelicTemplate = RelicTemplate {
     effects_turn_start: &[],
     effects_turn_end: &[],
     effects_combat_end: &[],
-    effects_pickup: &[Effect {
+    effects_pickup: &[EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Necronomicurse,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target: None,
     }],
     effects_rest: &[],
     effects_counter: &[],

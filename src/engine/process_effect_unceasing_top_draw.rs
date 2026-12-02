@@ -1,6 +1,5 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::utils::unceasing_top_fires;
 
@@ -14,7 +13,7 @@ pub fn process_effect_unceasing_top_draw(state: &mut GameState) {
         state.effect_queue.push_front(Effect {
             kind: EffectKind::CardDraw { count: 1 },
             id_source: None,
-            target: Target::Direct(None),
+            target: None,
         });
     }
 }

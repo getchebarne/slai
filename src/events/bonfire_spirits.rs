@@ -1,9 +1,9 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
+use crate::effect::Resolve;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -11,15 +11,14 @@ use crate::events::make_event_option_template;
 use crate::game::GameState;
 
 // Offer: select a Card to purge. An empty purgeable pool auto-resolves to nothing
-const OPTION_OFFER: &[Effect] = &[
-    Effect {
+const OPTION_OFFER: &[EffectTemplate] = &[
+    EffectTemplate {
         kind: EffectKind::BonfireOffer,
-        id_source: None,
-        target: Target::Resolve {
+        target: Some(Resolve {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        }),
     },
     EFFECT_EVENT_CONSUME,
 ];
