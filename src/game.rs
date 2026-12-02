@@ -62,6 +62,9 @@ pub struct GameState {
     // The run's floor: +1 for every Room entered, never at the act transition
     pub floor: u8,
 
+    // The Character's turn ends this run: +1 as each turn end starts
+    pub this_run_turn_ends: u32,
+
     // Engine state
     pub effect_queue: VecDeque<Effect>,
 
@@ -232,6 +235,7 @@ pub fn create_game_state(ascension: u8, seed: u64, fast_mode: bool, neow: bool) 
         rng,
         act: 1,
         floor: 0,
+        this_run_turn_ends: 0,
         entities,
         id_character: 0,
         id_card_pile_deck,

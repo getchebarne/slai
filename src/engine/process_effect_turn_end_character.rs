@@ -44,6 +44,11 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
             state.combat.turn_end_started = true;
             state.combat.turn_end_pending = false;
 
+            // The run counts the turn end once
+            if !rerun {
+                state.this_run_turn_ends += 1;
+            }
+
             let Combat {
                 id_card_pile_hand,
                 id_card_pile_draw,

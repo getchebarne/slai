@@ -88,6 +88,9 @@ pub struct PyGameState {
     pub act: u8,
     pub floor: u8,
 
+    // The Character's turn ends this run
+    pub this_run_turn_ends: u32,
+
     // Potion stuff
     pub potion_slots_max: u8,
     pub potion_drop_mod: i32,
@@ -214,6 +217,8 @@ pub fn snapshot_state(py: Python<'_>, state: &GameState) -> PyResult<PyGameState
 
         act: state.act,
         floor: state.floor,
+
+        this_run_turn_ends: state.this_run_turn_ends,
 
         potion_slots_max: state.potion_slots_max,
         potion_drop_mod: state.potion_drop_mod,
