@@ -463,9 +463,20 @@ pub fn catalog(ascension: u8) -> &'static [EventOptionTemplate] {
     }
 }
 
+// The two blessings the game offers after a run that ended before floor 16, in its order
+const IDX_OPTIONS_MINI: [usize; 2] = [IDX_CAT_1 + 3, IDX_CAT_1 + 2];
+const _: () = assert!(matches!(BONUS_CAT_1[3], NeowBonus::ThreeEnemyKill));
+const _: () = assert!(matches!(BONUS_CAT_1[2], NeowBonus::HealthBonus { mult: 1 }));
+
 // Rolls index into the catalog, so a spawned option is a catalog EOT by construction
 pub fn spawn(state: &mut GameState) -> Vec<usize> {
     let eots = catalog(state.ascension);
+
+    // The two blessings roll nothing and stake no Relic
+    if state.neow_mini {
+        return bake_options(state, &IDX_OPTIONS_MINI.map(|idx| eots[idx]));
+    }
+
     let idx_cat_0 = state.rng.random_range(0..BONUS_CAT_0.len());
     let idx_cat_1 = state.rng.random_range(0..BONUS_CAT_1.len());
 

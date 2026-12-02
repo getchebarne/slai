@@ -151,6 +151,9 @@ pub struct GameState {
     // When set, the run opens on Neow's blessing before the first Room selection
     pub neow: bool,
 
+    // When set, Neow offers its two blessings, as after a run that ended before floor 16
+    pub neow_mini: bool,
+
     // The keys held: false at a new run, set once by KeyObtain and never cleared
     pub key_emerald: bool,
     pub key_ruby: bool,
@@ -158,7 +161,13 @@ pub struct GameState {
 }
 
 // Create and initialize
-pub fn create_game_state(ascension: u8, seed: u64, fast_mode: bool, neow: bool) -> GameState {
+pub fn create_game_state(
+    ascension: u8,
+    seed: u64,
+    fast_mode: bool,
+    neow: bool,
+    neow_mini: bool,
+) -> GameState {
     let mut rng = SmallRng::seed_from_u64(seed);
 
     // Initialize empty entities arena
@@ -354,6 +363,7 @@ pub fn create_game_state(ascension: u8, seed: u64, fast_mode: bool, neow: bool) 
         legal_actions: Vec::new(),
         fast_mode,
         neow,
+        neow_mini,
         key_emerald: false,
         key_ruby: false,
         key_sapphire: false,

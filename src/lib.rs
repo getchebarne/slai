@@ -36,10 +36,10 @@ struct GameEnv {
 #[pymethods]
 impl GameEnv {
     #[new]
-    #[pyo3(signature = (ascension=0, fast_mode=false, neow=false))]
-    fn new(ascension: u8, fast_mode: bool, neow: bool) -> Self {
+    #[pyo3(signature = (ascension=0, fast_mode=false, neow=false, neow_mini=false))]
+    fn new(ascension: u8, fast_mode: bool, neow: bool, neow_mini: bool) -> Self {
         // Placeholder seed; consumers must call `reset(seed=...)` before stepping (gymnasium convention)
-        let state = create_game_state(ascension, 0, fast_mode, neow);
+        let state = create_game_state(ascension, 0, fast_mode, neow, neow_mini);
         GameEnv { state }
     }
 
@@ -47,7 +47,13 @@ impl GameEnv {
     #[pyo3(signature = (seed=42))]
     fn reset(&mut self, py: Python<'_>, seed: u64) -> PyResult<PyGameState> {
         let asc = self.state.ascension;
-        self.state = create_game_state(asc, seed, self.state.fast_mode, self.state.neow);
+        self.state = create_game_state(
+            asc,
+            seed,
+            self.state.fast_mode,
+            self.state.neow,
+            self.state.neow_mini,
+        );
         snapshot_state(py, &self.state)
     }
 

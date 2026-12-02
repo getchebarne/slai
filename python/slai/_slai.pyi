@@ -1933,7 +1933,12 @@ class EventOptionTemplate:
 @final
 class GameEnv:
     def __new__(
-        cls, /, ascension: SupportsIndex = 0, fast_mode: bool = False, neow: bool = False
+        cls,
+        /,
+        ascension: SupportsIndex = 0,
+        fast_mode: bool = False,
+        neow: bool = False,
+        neow_mini: bool = False,
     ) -> GameEnv: ...
     def get_legal_actions(self, /) -> list[Action]: ...
     def reset(self, /, seed: SupportsIndex = 42) -> GameState: ...
