@@ -1,4 +1,5 @@
 use crate::cards::get_card_template;
+use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::modifier::modifier_stacks;
@@ -16,7 +17,8 @@ pub fn process_effect_accuracy_resync(id_target: Option<usize>, state: &mut Game
         ModifierKind::Accuracy,
     );
     let card = &mut state.entities[id_card];
-    card.card_effect_templates_play =
-        get_card_template(CardName::Shiv, card.card_upgraded).effect_templates_play;
+    card.card_effects_play = get_card_template(CardName::Shiv, card.card_upgraded)
+        .effect_templates_play
+        .map(effect_from_template);
     card_damage_delta(card, accuracy);
 }

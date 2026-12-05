@@ -127,7 +127,7 @@ pub(crate) fn id_target_shown(state: &GameState, card_play: &CardPlay) -> Option
     })
 }
 
-// Python sees only EffectTemplates and calls them Effects; snapshot_effect turns an EffectTemplate into one
+// Python sees an Effect and an EffectTemplate alike as one of these, built by snapshot_effect_rows
 // Mirrors only EffectKind variants reachable from static Card/Monster defs or a halted selection; snapshot_effect panics on runtime-only variants
 flat_variants!(PyEffect as "Effect" {
     DamagePhysical => PyEffectDamagePhysical as "EffectDamagePhysical" { amount: u16, instances: u16, lifesteal: bool, if_poisoned: bool, block_from_hit: bool, target: Option<PyTarget> },
@@ -253,30 +253,21 @@ pub(crate) fn snapshot_effect_pending(
     py: Python<'_>,
     effect: &Effect,
 ) -> PyResult<PyEffectPendingObject> {
-    let Some(Target::Resolve(target_rule)) = effect.target else {
-        unreachable!("effect_pending carries a Resolve target")
-    };
-    let effect_template = EffectTemplate {
-        effect_kind: effect.effect_kind,
-        target_rule: Some(target_rule),
-    };
     Ok(PyEffectPendingObject(
-        snapshot_effect(&effect_template)
-            .into_pyobject(py)?
-            .unbind(),
+        snapshot_effect(effect).into_pyobject(py)?.unbind(),
     ))
 }
 
 // A running game's Effects, Snecko Skull folded in; `card_combat` scales a Combat Card's play
 pub(crate) fn snapshot_effects(
     state: &GameState,
-    effect_templates: &[EffectTemplate],
+    effects: &[Effect],
     card_combat: Option<(&Entity, u16, u16)>, // (Card, card_cost, draw_pile_size)
 ) -> Vec<PyEffect> {
-    effect_templates
+    effects
         .iter()
-        .map(|effect_template| {
-            let mut py_effect = snapshot_effect(effect_template);
+        .map(|effect| {
+            let mut py_effect = snapshot_effect(effect);
             match (&mut py_effect, card_combat) {
                 // Snecko Skull: a positive Poison lands 1 higher
                 (
@@ -385,9 +376,9 @@ pub(crate) fn snapshot_damage_card(
     let cost = get_card_effective_cost(card, combat.energy.energy_current);
 
     // The raw hit `snapshot_effects` scales, which every attack Effect of a Card shares
-    let base = card.card_effect_templates_play[..card.card_effect_templates_play_len as usize]
+    let base = card.card_effects_play[..card.card_effects_play_len as usize]
         .iter()
-        .find_map(|effect_template| match effect_template.effect_kind {
+        .find_map(|effect| match effect.effect_kind {
             EffectKind::DamagePhysical { amount, .. } => Some(amount),
             EffectKind::DamageFinisher { damage }
             | EffectKind::DamageFlechettes { damage }
@@ -419,21 +410,24 @@ fn adjusted_block(state: &GameState, base: u16) -> u16 {
     scale_block_gain(base, dex, has_modifier(mods_char, ModifierKind::Frail))
 }
 
-pub(crate) fn snapshot_effect(effect_template: &EffectTemplate) -> PyEffect {
-    let target = effect_template.target_rule.map(|target_rule| PyTarget {
-        candidate_pool: target_rule.candidate_pool.into(),
-        filters: target_rule
-            .filters
-            .iter()
-            .map(|&filter| filter.into())
-            .collect(),
-        selection_kind: target_rule.selection_kind.into(),
-    });
-    snapshot_effect_rows(effect_template, target)
+pub(crate) fn snapshot_effect_template(effect_template: &EffectTemplate) -> PyEffect {
+    snapshot_effect_rows(
+        effect_template.effect_kind,
+        effect_template.target_rule.map(Into::into),
+    )
 }
 
-fn snapshot_effect_rows(effect_template: &EffectTemplate, target: Option<PyTarget>) -> PyEffect {
-    match effect_template.effect_kind {
+// A stored or pending Effect resolves its targets at dequeue, so it names none
+pub(crate) fn snapshot_effect(effect: &Effect) -> PyEffect {
+    let target = effect.target.map(|target| match target {
+        Target::Direct(_) => unreachable!("A stored or pending Effect names no entity"),
+        Target::Resolve(target_rule) => target_rule.into(),
+    });
+    snapshot_effect_rows(effect.effect_kind, target)
+}
+
+fn snapshot_effect_rows(effect_kind: EffectKind, target: Option<PyTarget>) -> PyEffect {
+    match effect_kind {
         // A hit scaled as its play started is pushed at runtime only
         EffectKind::DamagePhysical {
             amount,

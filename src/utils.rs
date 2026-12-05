@@ -46,7 +46,6 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RelicExclusion;
 use crate::effect::RewardRollTrigger;
@@ -183,9 +182,9 @@ pub fn card_is_non_basic_non_curse(entity: &Entity) -> bool {
 
 // Shift every DamagePhysical amount on the Card, clamped at 0 (Glass Knife, Ritual Dagger)
 pub fn card_damage_delta(card: &mut Entity, delta: i16) {
-    let effect_templates_len = card.card_effect_templates_play_len as usize;
-    for effect_template in card.card_effect_templates_play[..effect_templates_len].iter_mut() {
-        if let EffectKind::DamagePhysical { amount, .. } = &mut effect_template.effect_kind {
+    let effects_len = card.card_effects_play_len as usize;
+    for effect in card.card_effects_play[..effects_len].iter_mut() {
+        if let EffectKind::DamagePhysical { amount, .. } = &mut effect.effect_kind {
             *amount = (*amount as i32 + delta as i32).clamp(0, u16::MAX as i32) as u16;
         }
     }
@@ -296,22 +295,21 @@ pub fn is_play_restriction_satisfied(
 }
 
 // A play needs a selected Monster iff any effect resolves against the selection
-pub fn effects_require_target(effect_templates: &[EffectTemplate]) -> bool {
-    effect_templates.iter().any(|effect_template| {
+fn effects_require_target(effects: &[Effect]) -> bool {
+    effects.iter().any(|effect| {
         matches!(
-            effect_template.target_rule,
-            Some(TargetRule {
+            effect.target,
+            Some(Target::Resolve(TargetRule {
                 candidate_pool: CandidatePool::MonsterSelected,
                 ..
-            })
+            }))
         )
     })
 }
 
 pub fn entity_requires_target(entity: &Entity) -> bool {
-    effects_require_target(
-        &entity.card_effect_templates_play[..entity.card_effect_templates_play_len as usize],
-    ) || effects_require_target(entity.potion_effect_templates)
+    effects_require_target(&entity.card_effects_play[..entity.card_effects_play_len as usize])
+        || effects_require_target(&entity.potion_effects[..entity.potion_effects_len as usize])
 }
 
 // Availability checks admit what the purge and transform selections' [NotBottled, NotBoundCurse] admit

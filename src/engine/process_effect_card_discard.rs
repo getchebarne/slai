@@ -6,7 +6,6 @@ use crate::effect::EffectKind;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::effect::TargetRule;
-use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::CostOverride;
 use crate::game::GameState;
@@ -163,8 +162,7 @@ fn fire_discard_hooks(state: &mut GameState) {
 // On-discard effects: Tactician's energy lands right after its own discard
 fn queue_card_effects_discard(state: &mut GameState, id_card: usize) {
     let card = &state.entities[id_card];
-    for &effect_template in card.card_effect_templates_discard {
-        let effect = effect_from_template(effect_template);
+    for &effect in &card.card_effects_discard[..card.card_effects_discard_len as usize] {
         if card.card_name == CardName::Tactician {
             state.effect_queue.push_front((Some(id_card), effect));
         } else {

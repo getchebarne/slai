@@ -10,7 +10,6 @@ use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::Target;
 use crate::effect::TargetRule;
-use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::CostOverride;
 use crate::entity::Entity;
@@ -181,10 +180,10 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         for &id_relic in &id_relics {
             let relic = &state.entities[id_relic];
             if RELICS_COMBAT_START_FIRST.contains(&relic.relic_name) {
-                for &effect_template in relic.relic_effect_templates_combat_start {
-                    state
-                        .effect_buf
-                        .push((Some(id_relic), effect_from_template(effect_template)));
+                for &effect in &relic.relic_effects_combat_start
+                    [..relic.relic_effects_combat_start_len as usize]
+                {
+                    state.effect_buf.push((Some(id_relic), effect));
                 }
             }
         }
@@ -213,10 +212,10 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         for &id_relic in id_relics.iter().rev() {
             let relic = &state.entities[id_relic];
             if RELICS_COMBAT_START_TOP.contains(&relic.relic_name) {
-                for &effect_template in relic.relic_effect_templates_combat_start {
-                    state
-                        .effect_buf
-                        .push((Some(id_relic), effect_from_template(effect_template)));
+                for &effect in &relic.relic_effects_combat_start
+                    [..relic.relic_effects_combat_start_len as usize]
+                {
+                    state.effect_buf.push((Some(id_relic), effect));
                 }
             }
         }
@@ -383,10 +382,10 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         for &id_relic in &id_relics {
             let relic = &state.entities[id_relic];
             if RELICS_COMBAT_START_PRE_DRAW.contains(&relic.relic_name) {
-                for &effect_template in relic.relic_effect_templates_combat_start {
-                    state
-                        .effect_buf
-                        .push((Some(id_relic), effect_from_template(effect_template)));
+                for &effect in &relic.relic_effects_combat_start
+                    [..relic.relic_effects_combat_start_len as usize]
+                {
+                    state.effect_buf.push((Some(id_relic), effect));
                 }
             }
         }
@@ -411,10 +410,10 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 && !RELICS_COMBAT_START_PRE_DRAW.contains(&name)
                 && !RELICS_TURN_START_POST_DRAW.contains(&name)
             {
-                for &effect_template in relic.relic_effect_templates_combat_start {
-                    state
-                        .effect_buf
-                        .push((Some(id_relic), effect_from_template(effect_template)));
+                for &effect in &relic.relic_effects_combat_start
+                    [..relic.relic_effects_combat_start_len as usize]
+                {
+                    state.effect_buf.push((Some(id_relic), effect));
                 }
             }
         }
@@ -459,16 +458,16 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
             ));
         }
         if RELICS_TURN_START_POST_DRAW.contains(&relic.relic_name) {
-            for &effect_template in relic.relic_effect_templates_turn_start {
-                state
-                    .effect_buf
-                    .push((Some(id_relic), effect_from_template(effect_template)));
+            for &effect in
+                &relic.relic_effects_turn_start[..relic.relic_effects_turn_start_len as usize]
+            {
+                state.effect_buf.push((Some(id_relic), effect));
             }
             if first_turn {
-                for &effect_template in relic.relic_effect_templates_combat_start {
-                    state
-                        .effect_buf
-                        .push((Some(id_relic), effect_from_template(effect_template)));
+                for &effect in &relic.relic_effects_combat_start
+                    [..relic.relic_effects_combat_start_len as usize]
+                {
+                    state.effect_buf.push((Some(id_relic), effect));
                 }
             }
         }
@@ -559,8 +558,10 @@ fn push_relics_turn_start(
             // Persistent turn counters, spanning combats
             RelicName::HappyFlower | RelicName::IncenseBurner => {
                 if trigger_relic_counter(relic) {
-                    for &effect_template in relic.relic_effect_templates_counter {
-                        effect_buf.push((Some(id_relic), effect_from_template(effect_template)));
+                    for &effect in
+                        &relic.relic_effects_counter[..relic.relic_effects_counter_len as usize]
+                    {
+                        effect_buf.push((Some(id_relic), effect));
                     }
                 }
             }
@@ -573,9 +574,10 @@ fn push_relics_turn_start(
                 if relic.relic_counter < relic.relic_counter_reset {
                     relic.relic_counter += 1;
                     if relic.relic_counter == relic.relic_counter_reset {
-                        for &effect_template in relic.relic_effect_templates_counter {
-                            effect_buf
-                                .push((Some(id_relic), effect_from_template(effect_template)));
+                        for &effect in
+                            &relic.relic_effects_counter[..relic.relic_effects_counter_len as usize]
+                        {
+                            effect_buf.push((Some(id_relic), effect));
                         }
                     }
                 }
@@ -597,8 +599,10 @@ fn push_relics_turn_start(
 
         // Turn-start Relic effects (Mercury Hourglass)
         if !RELICS_TURN_START_POST_DRAW.contains(&relic.relic_name) {
-            for &effect_template in relic.relic_effect_templates_turn_start {
-                effect_buf.push((Some(id_relic), effect_from_template(effect_template)));
+            for &effect in
+                &relic.relic_effects_turn_start[..relic.relic_effects_turn_start_len as usize]
+            {
+                effect_buf.push((Some(id_relic), effect));
             }
         }
     }

@@ -14,7 +14,6 @@ use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::effect::TargetRule;
 use crate::effect::TurnEndCharacterStage;
-use crate::effect::effect_from_template;
 use crate::engine::fill_buf_candidates;
 use crate::events::event_option_available;
 use crate::game::GameState;
@@ -422,12 +421,10 @@ fn handle_event_option_select(state: &mut GameState, id_option: usize) {
         context_focus(state) == Focus::Event,
         "EventOptionSelect outside the Event context"
     );
-    let effect_templates = state.entities[id_option].event_option_effect_templates;
-    let effect_templates_len = state.entities[id_option].event_option_effect_templates_len as usize;
-    for &effect_template in &effect_templates[..effect_templates_len] {
-        state
-            .effect_buf
-            .push((Some(id_option), effect_from_template(effect_template)));
+    let effects = state.entities[id_option].event_option_effects;
+    let effects_len = state.entities[id_option].event_option_effects_len as usize;
+    for &effect in &effects[..effects_len] {
+        state.effect_buf.push((Some(id_option), effect));
     }
 }
 
@@ -504,10 +501,9 @@ fn handle_rest(state: &mut GameState) {
 
     id_relics.sort_unstable_by_key(|&id| state.entities[id].relic_seq);
     for id_relic in id_relics {
-        for &effect_template in state.entities[id_relic].relic_effect_templates_on_rest {
-            state
-                .effect_buf
-                .push((Some(id_relic), effect_from_template(effect_template)));
+        let relic = &state.entities[id_relic];
+        for &effect in &relic.relic_effects_on_rest[..relic.relic_effects_on_rest_len as usize] {
+            state.effect_buf.push((Some(id_relic), effect));
         }
     }
 }

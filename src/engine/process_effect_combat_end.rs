@@ -14,7 +14,6 @@ use crate::effect::RelicExclusion;
 use crate::effect::RelicRoll;
 use crate::effect::RewardRollTrigger;
 use crate::effect::Target;
-use crate::effect::effect_from_template;
 use crate::events::fight_loot;
 use crate::game::GameState;
 use crate::map::get_active_room_burning;
@@ -283,10 +282,11 @@ fn queue_combat_end_relics(state: &mut GameState) {
     id_relics.sort_unstable_by_key(|&id| state.entities[id].relic_seq);
 
     for id_relic in id_relics {
-        for &effect_template in state.entities[id_relic].relic_effect_templates_combat_end {
-            state
-                .effect_queue
-                .push_back((Some(id_relic), effect_from_template(effect_template)));
+        let relic = &state.entities[id_relic];
+        for &effect in
+            &relic.relic_effects_combat_end[..relic.relic_effects_combat_end_len as usize]
+        {
+            state.effect_queue.push_back((Some(id_relic), effect));
         }
     }
 }

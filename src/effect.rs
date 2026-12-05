@@ -568,30 +568,53 @@ pub enum Target {
     Resolve(TargetRule),
 }
 
-// An effect as content defines it and entities store it; it can't name an entity
+// An effect as content defines it; it can't name an entity
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EffectTemplate {
     pub effect_kind: EffectKind,
     pub target_rule: Option<TargetRule>, // None when it resolves no target: the kind takes none, or its queuer aims it (Distilled Chaos)
 }
 
-// A unit of work in the queue
+// A unit of work, as entities store it and the queue runs it
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Effect {
     pub effect_kind: EffectKind,
     pub target: Option<Target>, // None still dispatches, with no targets; a Resolve that finds none dispatches nothing
 }
 
-// A stored effect as a unit of work; its targets resolve at dequeue
-pub fn effect_from_template(effect_template: EffectTemplate) -> Effect {
+// A template as a unit of work; its target rule resolves at dequeue
+pub const fn effect_from_template(effect_template: EffectTemplate) -> Effect {
     Effect {
         effect_kind: effect_template.effect_kind,
-        target: effect_template.target_rule.map(Target::Resolve),
+        target: match effect_template.target_rule {
+            Some(target_rule) => Some(Target::Resolve(target_rule)),
+            None => None,
+        },
     }
 }
 
-// Filler for slots past `card_effect_templates_play_len` in Entity.card_effect_templates_play
-pub const EFFECT_ZERO: EffectTemplate = EffectTemplate {
+// A template's list as an Entity's Effect array, EFFECT_ZERO past the list
+pub const fn effects_from_templates<const N: usize>(
+    effect_templates: &[EffectTemplate],
+) -> [Effect; N] {
+    let mut effects = [EFFECT_ZERO; N];
+    let mut idx = 0;
+    while idx < effect_templates.len() {
+        effects[idx] = effect_from_template(effect_templates[idx]);
+        idx += 1;
+    }
+
+    effects
+}
+
+// Filler for the slots of an Entity's Effect arrays past their lengths
+pub const EFFECT_ZERO: Effect = Effect {
+    effect_kind: EffectKind::NoOp,
+    target: None,
+};
+
+// Filler for the slots of a template's EffectTemplate arrays past their lengths
+pub const EFFECT_TEMPLATE_ZERO: EffectTemplate = EffectTemplate {
     effect_kind: EffectKind::NoOp,
     target_rule: None,
 };

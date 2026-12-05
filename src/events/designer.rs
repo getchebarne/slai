@@ -205,7 +205,7 @@ pub fn option_available(state: &GameState, idx: usize) -> bool {
         1 => {
             // The baked payload, after the cost and the consume, sets the requirement: one unbottled Card to remove, two to transform
             let id_option = state.event.id_event_options[idx];
-            match state.entities[id_option].event_option_effect_templates[2].effect_kind {
+            match state.entities[id_option].event_option_effects[2].effect_kind {
                 EffectKind::CardPurge => gold >= cleanup_cost && unbottled >= 1,
                 EffectKind::CardTransform { .. } => gold >= cleanup_cost && unbottled >= 2,
                 kind => unreachable!("Designer cleanup option with unexpected effect: {kind:?}"),

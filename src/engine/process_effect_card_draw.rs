@@ -5,7 +5,6 @@ use crate::effect::EFFECT_ACCURACY_RESYNC_HAND;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::Target;
-use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::game::GameState;
@@ -168,9 +167,9 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
 
     // On-draw hooks see each Card as drawn: ahead of its re-roll and any reshuffle, the last-drawn Card's first; an energy change (Void's loss) lands behind everything queued instead
     for &id_card in &id_drawn[..id_drawn_num] {
-        let effect_templates = state.entities[id_card].card_effect_templates_draw;
-        for &effect_template in effect_templates.iter().rev() {
-            let effect = effect_from_template(effect_template);
+        let effects = state.entities[id_card].card_effects_draw;
+        let effects_len = state.entities[id_card].card_effects_draw_len as usize;
+        for &effect in effects[..effects_len].iter().rev() {
             if matches!(effect.effect_kind, EffectKind::EnergyDelta { .. }) {
                 state.effect_queue.push_back((Some(id_card), effect));
             } else {

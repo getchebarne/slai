@@ -11,7 +11,6 @@ use crate::effect::Target;
 use crate::effect::TargetRule;
 use crate::effect::TurnEndCharacterStage;
 use crate::effect::TurnMonstersStage;
-use crate::effect::effect_from_template;
 use crate::entity::CostOverride;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
@@ -87,16 +86,16 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 if relic.relic_name == RelicName::StoneCalendar
                     && relic.relic_counter == relic.relic_counter_reset
                 {
-                    for &effect_template in relic.relic_effect_templates_counter {
-                        state
-                            .effect_buf
-                            .push((Some(id_relic), effect_from_template(effect_template)));
+                    for &effect in
+                        &relic.relic_effects_counter[..relic.relic_effects_counter_len as usize]
+                    {
+                        state.effect_buf.push((Some(id_relic), effect));
                     }
                 }
-                for &effect_template in relic.relic_effect_templates_turn_end {
-                    state
-                        .effect_buf
-                        .push((Some(id_relic), effect_from_template(effect_template)));
+                for &effect in
+                    &relic.relic_effects_turn_end[..relic.relic_effects_turn_end_len as usize]
+                {
+                    state.effect_buf.push((Some(id_relic), effect));
                 }
             }
 

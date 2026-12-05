@@ -161,7 +161,7 @@ const SLOT_GIVE_GOLD: usize = 1;
 
 fn baked_gold_ask(state: &GameState) -> u16 {
     let id_option = state.event.id_event_options[SLOT_GIVE_GOLD];
-    match state.entities[id_option].event_option_effect_templates[0].effect_kind {
+    match state.entities[id_option].event_option_effects[0].effect_kind {
         EffectKind::GoldDelta {
             amount: Amount::Absolute(ask),
             ..

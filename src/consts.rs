@@ -5,12 +5,31 @@ pub const MAX_MONSTER_MOVES: usize = 9;
 
 // Per-Card effect array cap; bump if any Card legitimately exceeds 6
 pub const MAX_EFFECT_TEMPLATES_PER_CARD: usize = 6;
+pub const MAX_EFFECTS_PER_CARD: usize = MAX_EFFECT_TEMPLATES_PER_CARD;
 
 // Per-move effect array cap; Debilitate's 8 effects are the longest list
 pub const MAX_EFFECT_TEMPLATES_PER_MOVE: usize = 8;
+pub const MAX_EFFECTS_PER_MOVE: usize = MAX_EFFECT_TEMPLATES_PER_MOVE;
 
 // Per-event-option effect array cap; Mushrooms' Stomp is the 5-effect maximum
 pub const MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION: usize = 5;
+pub const MAX_EFFECTS_PER_EVENT_OPTION: usize = MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION;
+
+// A Card's discard and draw effect array caps; one effect is the longest list of each
+pub const MAX_EFFECTS_PER_CARD_DISCARD: usize = 1;
+pub const MAX_EFFECTS_PER_CARD_DRAW: usize = 1;
+
+// Per-Potion effect array cap; the doubled Distilled Chaos's 6 effects are the longest list
+pub const MAX_EFFECTS_PER_POTION: usize = 6;
+
+// A Relic's effect array caps, one per list; Tiny House's 5 pickup effects are the longest list
+pub const MAX_EFFECTS_PER_RELIC_COMBAT_START: usize = 2;
+pub const MAX_EFFECTS_PER_RELIC_TURN_START: usize = 1;
+pub const MAX_EFFECTS_PER_RELIC_TURN_END: usize = 2;
+pub const MAX_EFFECTS_PER_RELIC_COMBAT_END: usize = 1;
+pub const MAX_EFFECTS_PER_RELIC_ON_REST: usize = 1;
+pub const MAX_EFFECTS_PER_RELIC_ON_PICKUP: usize = 5;
+pub const MAX_EFFECTS_PER_RELIC_COUNTER: usize = 1;
 
 pub const STARTING_GOLD: u16 = 99;
 pub const MAX_GOLD: u16 = 9999;

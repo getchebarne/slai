@@ -280,7 +280,7 @@ pub(crate) fn snapshot_card(state: &GameState, id_card: usize) -> PyCard {
     let card = &state.entities[id_card];
     let effects_play = snapshot_effects(
         state,
-        &card.card_effect_templates_play[..card.card_effect_templates_play_len as usize],
+        &card.card_effects_play[..card.card_effects_play_len as usize],
         None,
     );
     build_py_card(
@@ -312,7 +312,7 @@ pub(crate) fn snapshot_card_combat_at_cost(
     let card = &state.entities[id_card];
     let effects_play = snapshot_effects(
         state,
-        &card.card_effect_templates_play[..card.card_effect_templates_play_len as usize],
+        &card.card_effects_play[..card.card_effects_play_len as usize],
         Some((card, cost, draw_pile_size)),
     );
     build_py_card(state, id_card, cost, effects_play)
@@ -367,8 +367,16 @@ fn build_py_card(
             .iter()
             .any(|action| matches!(action, Action::CardPlay { id_card: id, .. } if *id == id_card)),
         effects_play,
-        effects_discard: snapshot_effects(state, card.card_effect_templates_discard, None),
-        effects_draw: snapshot_effects(state, card.card_effect_templates_draw, None),
+        effects_discard: snapshot_effects(
+            state,
+            &card.card_effects_discard[..card.card_effects_discard_len as usize],
+            None,
+        ),
+        effects_draw: snapshot_effects(
+            state,
+            &card.card_effects_draw[..card.card_effects_draw_len as usize],
+            None,
+        ),
         price: card.price,
         draw_depth,
         identity_hash: 0,

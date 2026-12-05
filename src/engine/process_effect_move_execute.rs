@@ -2,7 +2,6 @@ use crate::consts::EXPLOSIVE_DAMAGE;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::Target;
-use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::modifier::has_modifier;
@@ -41,13 +40,10 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
     entity.monster_move_uses[idx_move] = entity.monster_move_uses[idx_move].saturating_add(1);
 
     // Copy the Monster's move effects out so effect_buf/queue mutations below don't hold `entities` borrowed
-    let effect_templates = state.entities[id_monster].monster_move_effect_templates;
-    let effect_templates_len =
-        state.entities[id_monster].monster_move_effect_templates_len as usize;
+    let effects = state.entities[id_monster].monster_move_effects;
+    let effects_len = state.entities[id_monster].monster_move_effects_len as usize;
     state.effect_buf.clear();
-    for &effect_template in effect_templates[..effect_templates_len].iter() {
-        let effect = effect_from_template(effect_template);
-
+    for &effect in effects[..effects_len].iter() {
         // The gold goes ahead of the hit, so a Thorns kill banks it with the rest of the purse
         if let Some(amount) = stacks_thievery
             && let EffectKind::DamagePhysical { instances, .. } = effect.effect_kind

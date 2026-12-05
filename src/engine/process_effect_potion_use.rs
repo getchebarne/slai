@@ -4,7 +4,6 @@ use crate::effect::Amount;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::Target;
-use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::potions::remove_potion;
 use crate::types::DeltaSign;
@@ -46,9 +45,10 @@ pub fn process_effect_potion_use(
 
     // In combat a drink waits behind the work in progress, such as a selection's chain; out of combat, and Fruit Juice anywhere, it lands at once
     let at_once = !state.combat.active || potion.potion_name == PotionName::FruitJuice;
-    for &effect_template in potion.potion_effect_templates.iter() {
-        let mut effect = effect_from_template(effect_template);
-
+    for mut effect in potion.potion_effects[..potion.potion_effects_len as usize]
+        .iter()
+        .copied()
+    {
         // Distilled Chaos rolls its targets in play order, all before any Card resolves, among the living Monsters; with none, the play goes ahead targetless
         if matches!(effect.effect_kind, EffectKind::CardPlayFromCardPileDrawTop) {
             let id_alive: Vec<usize> =

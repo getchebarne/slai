@@ -8,7 +8,6 @@ use crate::effect::RelicExclusion;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
 use crate::effect::TargetRule;
-use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::potions::get_potion;
 use crate::relics::egg_upgrades_kind;
@@ -48,14 +47,12 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
     let name = state.entities[id_relic].relic_name;
 
     // Pickup effects execute in slice order (push_front reverses)
-    for &effect_template in state.entities[id_relic]
-        .relic_effect_templates_on_pickup
+    let relic = &state.entities[id_relic];
+    for &effect in relic.relic_effects_on_pickup[..relic.relic_effects_on_pickup_len as usize]
         .iter()
         .rev()
     {
-        state
-            .effect_queue
-            .push_front((Some(id_relic), effect_from_template(effect_template)));
+        state.effect_queue.push_front((Some(id_relic), effect));
     }
 
     match name {

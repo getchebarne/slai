@@ -75,15 +75,39 @@ pub(crate) fn snapshot_relic(state: &GameState, id: usize) -> PyRelic {
         used_up: entity.relic_used_up,
         effects_combat_start: snapshot_effects(
             state,
-            entity.relic_effect_templates_combat_start,
+            &entity.relic_effects_combat_start[..entity.relic_effects_combat_start_len as usize],
             None,
         ),
-        effects_turn_start: snapshot_effects(state, entity.relic_effect_templates_turn_start, None),
-        effects_turn_end: snapshot_effects(state, entity.relic_effect_templates_turn_end, None),
-        effects_combat_end: snapshot_effects(state, entity.relic_effect_templates_combat_end, None),
-        effects_pickup: snapshot_effects(state, entity.relic_effect_templates_on_pickup, None),
-        effects_rest: snapshot_effects(state, entity.relic_effect_templates_on_rest, None),
-        effects_counter: snapshot_effects(state, entity.relic_effect_templates_counter, None),
+        effects_turn_start: snapshot_effects(
+            state,
+            &entity.relic_effects_turn_start[..entity.relic_effects_turn_start_len as usize],
+            None,
+        ),
+        effects_turn_end: snapshot_effects(
+            state,
+            &entity.relic_effects_turn_end[..entity.relic_effects_turn_end_len as usize],
+            None,
+        ),
+        effects_combat_end: snapshot_effects(
+            state,
+            &entity.relic_effects_combat_end[..entity.relic_effects_combat_end_len as usize],
+            None,
+        ),
+        effects_pickup: snapshot_effects(
+            state,
+            &entity.relic_effects_on_pickup[..entity.relic_effects_on_pickup_len as usize],
+            None,
+        ),
+        effects_rest: snapshot_effects(
+            state,
+            &entity.relic_effects_on_rest[..entity.relic_effects_on_rest_len as usize],
+            None,
+        ),
+        effects_counter: snapshot_effects(
+            state,
+            &entity.relic_effects_counter[..entity.relic_effects_counter_len as usize],
+            None,
+        ),
         price: entity.price,
         identity_hash: 0,
     };

@@ -69,7 +69,7 @@ use crate::consts::MAX_EFFECT_TEMPLATES_PER_MOVE;
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::consts::MAX_MONSTERS;
 use crate::consts::MAX_MOVE_HISTORY;
-use crate::effect::EFFECT_ZERO;
+use crate::effect::EFFECT_TEMPLATE_ZERO;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
@@ -935,7 +935,7 @@ pub const fn make_move(
     effect_templates: &[EffectTemplate],
     intent: IntentKind,
 ) -> Move {
-    let mut effect_templates_padded = [EFFECT_ZERO; MAX_EFFECT_TEMPLATES_PER_MOVE];
+    let mut effect_templates_padded = [EFFECT_TEMPLATE_ZERO; MAX_EFFECT_TEMPLATES_PER_MOVE];
     let mut idx = 0;
     while idx < effect_templates.len() {
         effect_templates_padded[idx] = effect_templates[idx];

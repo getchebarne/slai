@@ -56,13 +56,14 @@ use crate::consts::RELIC_GRANT_TH_UNCOMMON;
 use crate::effect::Amount;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::EFFECT_ZERO;
+use crate::effect::EFFECT_TEMPLATE_ZERO;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::RelicRoll;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TargetRule;
+use crate::effect::effects_from_templates;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -151,7 +152,7 @@ pub struct EventOptionTemplate {
 pub const fn make_event_option_template(
     effect_templates: &[EffectTemplate],
 ) -> EventOptionTemplate {
-    let mut effect_templates_padded = [EFFECT_ZERO; MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION];
+    let mut effect_templates_padded = [EFFECT_TEMPLATE_ZERO; MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION];
     let mut idx = 0;
     while idx < effect_templates.len() {
         effect_templates_padded[idx] = effect_templates[idx];
@@ -421,10 +422,8 @@ fn card_has_damage_at_least(entity: &Entity, min_base: u16) -> bool {
     if entity.kind != EntityKind::Card || entity.card_kind != CardKind::Attack {
         return false;
     }
-    for effect_template in
-        entity.card_effect_templates_play[..entity.card_effect_templates_play_len as usize].iter()
-    {
-        let amount = match effect_template.effect_kind {
+    for effect in entity.card_effects_play[..entity.card_effects_play_len as usize].iter() {
+        let amount = match effect.effect_kind {
             EffectKind::DamagePhysical { amount, .. } => amount,
             EffectKind::SkewerProc { damage } => damage,
             _ => 0,
@@ -567,8 +566,8 @@ pub fn pools_for_act(
 const fn instance_event_option(template: &EventOptionTemplate) -> Entity {
     Entity {
         kind: EntityKind::EventOption,
-        event_option_effect_templates: template.effect_templates,
-        event_option_effect_templates_len: template.effect_templates_len,
+        event_option_effects: effects_from_templates(&template.effect_templates),
+        event_option_effects_len: template.effect_templates_len,
         ..ENTITY_ZERO
     }
 }

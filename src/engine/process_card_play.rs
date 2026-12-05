@@ -14,7 +14,6 @@ use crate::effect::PlaySource;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::Target;
-use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::Entity;
 use crate::game::GameState;
@@ -399,18 +398,17 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
 
     // X-cost repeats the effects inside the one play
     let mut effects_x_cost = Vec::new();
-    for &effect_template in
-        card.card_effect_templates_play[..card.card_effect_templates_play_len as usize].iter()
+    for mut effect in card.card_effects_play[..card.card_effects_play_len as usize]
+        .iter()
+        .copied()
     {
-        if matches!(
-            effect_template.effect_kind,
-            EffectKind::CardSetupSelect { .. }
-        ) && !hand_nonempty_at_start
+        if matches!(effect.effect_kind, EffectKind::CardSetupSelect { .. })
+            && !hand_nonempty_at_start
         {
             continue;
         }
         if matches!(
-            effect_template.effect_kind,
+            effect.effect_kind,
             EffectKind::ShuffleCardPileDiscardIntoCardPileDraw
         ) {
             if !discard_nonempty_at_start {
@@ -426,7 +424,6 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 },
             ));
         }
-        let mut effect = effect_from_template(effect_template);
         let mut id_source = Some(id_card);
 
         // A Necronomicon copy's changes to itself land on its original: Glass Knife's decay and Ritual Dagger's growth
@@ -587,11 +584,11 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             | (RelicName::LetterOpener, CardKind::Skill)
             | (RelicName::InkBottle, _) => {
                 if trigger_relic_counter(&mut state.entities[id_relic]) {
-                    for &effect_template in state.entities[id_relic].relic_effect_templates_counter
+                    let relic = &state.entities[id_relic];
+                    for &effect in
+                        &relic.relic_effects_counter[..relic.relic_effects_counter_len as usize]
                     {
-                        state
-                            .effect_buf
-                            .push((Some(id_relic), effect_from_template(effect_template)));
+                        state.effect_buf.push((Some(id_relic), effect));
                     }
                 }
             }

@@ -35,9 +35,11 @@ mod weak;
 use rand::Rng;
 use strum::EnumCount;
 
+use crate::consts::MAX_EFFECTS_PER_POTION;
 use crate::consts::POTION_TH_COMMON;
 use crate::consts::POTION_TH_UNCOMMON;
 use crate::effect::EffectTemplate;
+use crate::effect::effects_from_templates;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -62,7 +64,7 @@ pub fn get_potion(name: PotionName, doubled: bool) -> Entity {
     instance_potion_from_template(get_potion_template(name, doubled))
 }
 
-pub fn get_potion_template(name: PotionName, doubled: bool) -> &'static PotionTemplate {
+pub const fn get_potion_template(name: PotionName, doubled: bool) -> &'static PotionTemplate {
     if !doubled {
         return POTION_BY_NAME[name as usize];
     }
@@ -152,6 +154,21 @@ const _: () = {
             "ALL_POTIONS contains a duplicate PotionName"
         );
         seen[idx_name] = true;
+        idx += 1;
+    }
+};
+
+// Every Potion's list, its doubled variant's included, fits an Entity's array
+const _: () = {
+    let mut idx = 0;
+    while idx < ALL_POTIONS.len() {
+        let potion = ALL_POTIONS[idx];
+        let potion_doubled = get_potion_template(potion.name, true);
+        assert!(
+            potion.effect_templates.len() <= MAX_EFFECTS_PER_POTION
+                && potion_doubled.effect_templates.len() <= MAX_EFFECTS_PER_POTION,
+            "A Potion's list is longer than its Entity array"
+        );
         idx += 1;
     }
 };
@@ -253,7 +270,8 @@ pub const fn instance_potion_from_template(template: &PotionTemplate) -> Entity 
         potion_rarity: template.rarity,
         potion_combat_only: template.combat_only,
         potion_doubled: template.doubled,
-        potion_effect_templates: template.effect_templates,
+        potion_effects: effects_from_templates(template.effect_templates),
+        potion_effects_len: template.effect_templates.len() as u8,
         ..ENTITY_ZERO
     }
 }

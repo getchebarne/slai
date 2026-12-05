@@ -3,6 +3,7 @@ use pyo3::prelude::*;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 
 use super::macros::flat_variants;
 use super::macros::mirror_enum;
@@ -46,4 +47,18 @@ pub struct PyTarget {
     pub candidate_pool: PyCandidatePool,
     pub filters: Vec<PyCandidateFilter>,
     pub selection_kind: PySelectionKind,
+}
+
+impl From<TargetRule> for PyTarget {
+    fn from(target_rule: TargetRule) -> Self {
+        Self {
+            candidate_pool: target_rule.candidate_pool.into(),
+            filters: target_rule
+                .filters
+                .iter()
+                .map(|&filter| filter.into())
+                .collect(),
+            selection_kind: target_rule.selection_kind.into(),
+        }
+    }
 }

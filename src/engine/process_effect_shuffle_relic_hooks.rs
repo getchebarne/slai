@@ -1,7 +1,6 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::Target;
-use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::relics::trigger_relic_counter;
 use crate::types::RelicName;
@@ -29,10 +28,9 @@ pub fn process_effect_shuffle_relic_hooks(state: &mut GameState) {
     if let Some(id) = state.id_relics[RelicName::Sundial as usize]
         && trigger_relic_counter(&mut state.entities[id])
     {
-        for &effect_template in state.entities[id].relic_effect_templates_counter {
-            state
-                .effect_queue
-                .push_back((Some(id), effect_from_template(effect_template)));
+        let relic = &state.entities[id];
+        for &effect in &relic.relic_effects_counter[..relic.relic_effects_counter_len as usize] {
+            state.effect_queue.push_back((Some(id), effect));
         }
     }
 }

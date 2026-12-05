@@ -33,8 +33,7 @@ pub(crate) fn snapshot_event_option(state: &GameState, id: usize) -> PyEventOpti
         id,
         effects: snapshot_effects(
             state,
-            &entity.event_option_effect_templates
-                [..entity.event_option_effect_templates_len as usize],
+            &entity.event_option_effects[..entity.event_option_effects_len as usize],
             None,
         ),
         available: state
