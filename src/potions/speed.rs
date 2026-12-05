@@ -11,7 +11,7 @@ pub static SPEED: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[
+    effect_templates: &[
         EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Dexterity,
@@ -31,7 +31,7 @@ pub static SPEED: PotionTemplate = PotionTemplate {
 // Doubled
 pub static SPEED_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[
+    effect_templates: &[
         EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Dexterity,

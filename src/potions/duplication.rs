@@ -11,7 +11,7 @@ pub static DUPLICATION: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::DuplicateNextCardPlay,
             stacks: 1,
@@ -22,7 +22,7 @@ pub static DUPLICATION: PotionTemplate = PotionTemplate {
 // Doubled
 pub static DUPLICATION_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::DuplicateNextCardPlay,
             stacks: 2,

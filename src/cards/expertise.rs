@@ -31,10 +31,10 @@ pub static EXPERTISE: CardTemplate = make_card_template(
 // Upgraded
 pub static EXPERTISE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = EXPERTISE.effects_play;
-        effects[0].kind = EffectKind::CardDrawUpTo { amount: 7 }; // +1 draw
-        effects
+    effect_templates_play: {
+        let mut effect_templates = EXPERTISE.effect_templates_play;
+        effect_templates[0].kind = EffectKind::CardDrawUpTo { amount: 7 }; // +1 draw
+        effect_templates
     },
     ..EXPERTISE
 };

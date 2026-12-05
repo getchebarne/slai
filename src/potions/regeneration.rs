@@ -11,7 +11,7 @@ pub static REGENERATION: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Regeneration,
             stacks: 5,
@@ -22,7 +22,7 @@ pub static REGENERATION: PotionTemplate = PotionTemplate {
 // Doubled
 pub static REGENERATION_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Regeneration,
             stacks: 10,

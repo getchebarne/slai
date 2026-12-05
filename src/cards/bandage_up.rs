@@ -37,13 +37,13 @@ pub static BANDAGE_UP: CardTemplate = make_card_template(
 // Upgraded
 pub static BANDAGE_UP_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BANDAGE_UP.effects_play;
-        effects[0].kind = EffectKind::HealthDelta {
+    effect_templates_play: {
+        let mut effect_templates = BANDAGE_UP.effect_templates_play;
+        effect_templates[0].kind = EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(6),
         }; // +2 heal
-        effects
+        effect_templates
     },
     ..BANDAGE_UP
 };

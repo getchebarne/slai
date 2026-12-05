@@ -42,10 +42,10 @@ pub static PANIC_BUTTON: CardTemplate = make_card_template(
 // Upgraded
 pub static PANIC_BUTTON_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = PANIC_BUTTON.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 40 }; // +10 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = PANIC_BUTTON.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 40 }; // +10 block
+        effect_templates
     },
     ..PANIC_BUTTON
 };

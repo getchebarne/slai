@@ -11,7 +11,7 @@ pub static LIQUID_BRONZE: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Thorns,
             stacks: 3,
@@ -22,7 +22,7 @@ pub static LIQUID_BRONZE: PotionTemplate = PotionTemplate {
 // Doubled
 pub static LIQUID_BRONZE_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Thorns,
             stacks: 6,

@@ -48,14 +48,14 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
     let name = state.entities[id_relic].relic_name;
 
     // Pickup effects execute in slice order (push_front reverses)
-    for &template in state.entities[id_relic]
-        .relic_effects_on_pickup
+    for &effect_template in state.entities[id_relic]
+        .relic_effect_templates_on_pickup
         .iter()
         .rev()
     {
         state
             .effect_queue
-            .push_front(effect_from_template(template, None));
+            .push_front(effect_from_template(effect_template, None));
     }
 
     match name {

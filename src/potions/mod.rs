@@ -243,7 +243,7 @@ pub struct PotionTemplate {
     pub rarity: PotionRarity,
     pub combat_only: bool,
     pub doubled: bool, // Sacred Bark's variant
-    pub effects: &'static [EffectTemplate],
+    pub effect_templates: &'static [EffectTemplate],
 }
 
 pub const fn instance_potion_from_template(template: &PotionTemplate) -> Entity {
@@ -253,7 +253,7 @@ pub const fn instance_potion_from_template(template: &PotionTemplate) -> Entity 
         potion_rarity: template.rarity,
         potion_combat_only: template.combat_only,
         potion_doubled: template.doubled,
-        potion_effects: template.effects,
+        potion_effect_templates: template.effect_templates,
         ..ENTITY_ZERO
     }
 }

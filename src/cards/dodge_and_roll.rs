@@ -42,14 +42,14 @@ pub static DODGE_AND_ROLL: CardTemplate = make_card_template(
 // Upgraded
 pub static DODGE_AND_ROLL_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DODGE_AND_ROLL.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 6 }; // +2 block
-        effects[1].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = DODGE_AND_ROLL.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 6 }; // +2 block
+        effect_templates[1].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::NextTurnBlock,
             stacks: 6, // +2 next-turn block
         };
-        effects
+        effect_templates
     },
     ..DODGE_AND_ROLL
 };

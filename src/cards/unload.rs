@@ -46,9 +46,9 @@ pub static UNLOAD: CardTemplate = make_card_template(
 // Upgraded
 pub static UNLOAD_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = UNLOAD.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = UNLOAD.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 18,
             instances: 1,
             lifesteal: false,
@@ -56,7 +56,7 @@ pub static UNLOAD_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +4 damage
-        effects
+        effect_templates
     },
     ..UNLOAD
 };

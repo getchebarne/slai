@@ -47,10 +47,10 @@ pub static RITUAL_DAGGER: CardTemplate = make_card_template(
 // Upgraded: only the on-kill bump grows (3 -> 5); base damage is unchanged
 pub static RITUAL_DAGGER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = RITUAL_DAGGER.effects_play;
-        effects[1].kind = EffectKind::RitualDaggerProc { bump: 5 };
-        effects
+    effect_templates_play: {
+        let mut effect_templates = RITUAL_DAGGER.effect_templates_play;
+        effect_templates[1].kind = EffectKind::RitualDaggerProc { bump: 5 };
+        effect_templates
     },
     ..RITUAL_DAGGER
 };

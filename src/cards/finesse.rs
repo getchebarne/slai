@@ -38,10 +38,10 @@ pub static FINESSE: CardTemplate = make_card_template(
 // Upgraded
 pub static FINESSE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = FINESSE.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 4 }; // +2 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = FINESSE.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 4 }; // +2 block
+        effect_templates
     },
     ..FINESSE
 };

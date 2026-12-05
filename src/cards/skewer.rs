@@ -32,10 +32,10 @@ pub static SKEWER: CardTemplate = make_card_template(
 // Upgraded
 pub static SKEWER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = SKEWER.effects_play;
-        effects[0].kind = EffectKind::SkewerProc { damage: 10 }; // +3 damage
-        effects
+    effect_templates_play: {
+        let mut effect_templates = SKEWER.effect_templates_play;
+        effect_templates[0].kind = EffectKind::SkewerProc { damage: 10 }; // +3 damage
+        effect_templates
     },
     ..SKEWER
 };

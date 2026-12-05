@@ -36,13 +36,13 @@ pub static OUTMANEUVER: CardTemplate = make_card_template(
 // Upgraded
 pub static OUTMANEUVER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = OUTMANEUVER.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = OUTMANEUVER.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::NextTurnEnergy,
             stacks: 3, // +1 next-turn-energy
         };
-        effects
+        effect_templates
     },
     ..OUTMANEUVER
 };

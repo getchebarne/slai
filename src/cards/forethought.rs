@@ -42,16 +42,16 @@ pub static FORETHOUGHT: CardTemplate = make_card_template(
 // Upgraded
 pub static FORETHOUGHT_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = FORETHOUGHT.effects_play;
-        effects[0].target = Some(Resolve {
+    effect_templates_play: {
+        let mut effect_templates = FORETHOUGHT.effect_templates_play;
+        effect_templates[0].target = Some(Resolve {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::InputUpTo {
                 count: MAX_SIZE_CARD_PILE_HAND as u16,
             },
         }); // Any number of Cards
-        effects
+        effect_templates
     },
     ..FORETHOUGHT
 };

@@ -47,10 +47,10 @@ pub static ACROBATICS: CardTemplate = make_card_template(
 // Upgraded
 pub static ACROBATICS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = ACROBATICS.effects_play;
-        effects[0].kind = EffectKind::CardDraw { count: 4 }; // +1 draw
-        effects
+    effect_templates_play: {
+        let mut effect_templates = ACROBATICS.effect_templates_play;
+        effect_templates[0].kind = EffectKind::CardDraw { count: 4 }; // +1 draw
+        effect_templates
     },
     ..ACROBATICS
 };

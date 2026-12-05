@@ -179,9 +179,9 @@ pub fn card_is_non_basic_non_curse(entity: &Entity) -> bool {
 
 // Shift every DamagePhysical amount on the Card, clamped at 0 (Glass Knife, Ritual Dagger)
 pub fn card_damage_delta(card: &mut Entity, delta: i16) {
-    let num_effects = card.card_effects_play_len as usize;
-    for effect in card.card_effects_play[..num_effects].iter_mut() {
-        if let EffectKind::DamagePhysical { amount, .. } = &mut effect.kind {
+    let effect_templates_len = card.card_effect_templates_play_len as usize;
+    for effect_template in card.card_effect_templates_play[..effect_templates_len].iter_mut() {
+        if let EffectKind::DamagePhysical { amount, .. } = &mut effect_template.kind {
             *amount = (*amount as i32 + delta as i32).clamp(0, u16::MAX as i32) as u16;
         }
     }
@@ -292,10 +292,10 @@ pub fn is_play_restriction_satisfied(
 }
 
 // A play needs a selected Monster iff any effect resolves against the selection
-pub fn effects_require_target(effects: &[EffectTemplate]) -> bool {
-    effects.iter().any(|effect| {
+pub fn effects_require_target(effect_templates: &[EffectTemplate]) -> bool {
+    effect_templates.iter().any(|effect_template| {
         matches!(
-            effect.target,
+            effect_template.target,
             Some(Resolve {
                 candidate_pool: CandidatePool::MonsterSelected,
                 ..
@@ -305,8 +305,9 @@ pub fn effects_require_target(effects: &[EffectTemplate]) -> bool {
 }
 
 pub fn entity_requires_target(entity: &Entity) -> bool {
-    effects_require_target(&entity.card_effects_play[..entity.card_effects_play_len as usize])
-        || effects_require_target(entity.potion_effects)
+    effects_require_target(
+        &entity.card_effect_templates_play[..entity.card_effect_templates_play_len as usize],
+    ) || effects_require_target(entity.potion_effect_templates)
 }
 
 // Availability checks admit what the purge and transform selections' [NotBottled, NotBoundCurse] admit

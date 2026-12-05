@@ -37,10 +37,10 @@ pub static DEEP_BREATH: CardTemplate = make_card_template(
 // Upgraded
 pub static DEEP_BREATH_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DEEP_BREATH.effects_play;
-        effects[1].kind = EffectKind::CardDraw { count: 2 }; // +1 draw
-        effects
+    effect_templates_play: {
+        let mut effect_templates = DEEP_BREATH.effect_templates_play;
+        effect_templates[1].kind = EffectKind::CardDraw { count: 2 }; // +1 draw
+        effect_templates
     },
     ..DEEP_BREATH
 };

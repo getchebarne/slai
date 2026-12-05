@@ -132,7 +132,7 @@ mod wound;
 mod wraith_form;
 mod writhe;
 
-use crate::consts::MAX_EFFECTS_PER_CARD;
+use crate::consts::MAX_EFFECT_TEMPLATES_PER_CARD;
 use crate::effect::EFFECT_ZERO;
 use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
@@ -594,10 +594,10 @@ pub struct CardTemplate {
     pub ethereal: bool,
     pub innate: bool,
     pub play_restriction: PlayRestriction,
-    pub effects_play: [EffectTemplate; MAX_EFFECTS_PER_CARD],
-    pub effects_play_len: u8,
-    pub effects_discard: &'static [EffectTemplate],
-    pub effects_draw: &'static [EffectTemplate],
+    pub effect_templates_play: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_CARD],
+    pub effect_templates_play_len: u8,
+    pub effect_templates_discard: &'static [EffectTemplate],
+    pub effect_templates_draw: &'static [EffectTemplate],
 }
 
 pub const fn make_card_template(
@@ -611,15 +611,15 @@ pub const fn make_card_template(
     exhaust: bool,
     ethereal: bool,
     innate: bool,
-    effects_play: &[EffectTemplate],
-    effects_discard: &'static [EffectTemplate],
-    effects_draw: &'static [EffectTemplate],
+    effect_templates_play: &[EffectTemplate],
+    effect_templates_discard: &'static [EffectTemplate],
+    effect_templates_draw: &'static [EffectTemplate],
     play_restriction: PlayRestriction,
 ) -> CardTemplate {
-    let mut arr = [EFFECT_ZERO; MAX_EFFECTS_PER_CARD];
+    let mut effect_templates_play_padded = [EFFECT_ZERO; MAX_EFFECT_TEMPLATES_PER_CARD];
     let mut idx = 0;
-    while idx < effects_play.len() {
-        arr[idx] = effects_play[idx];
+    while idx < effect_templates_play.len() {
+        effect_templates_play_padded[idx] = effect_templates_play[idx];
         idx += 1;
     }
     CardTemplate {
@@ -634,10 +634,10 @@ pub const fn make_card_template(
         ethereal,
         innate,
         play_restriction,
-        effects_play: arr,
-        effects_play_len: effects_play.len() as u8,
-        effects_discard,
-        effects_draw,
+        effect_templates_play: effect_templates_play_padded,
+        effect_templates_play_len: effect_templates_play.len() as u8,
+        effect_templates_discard,
+        effect_templates_draw,
     }
 }
 
@@ -655,10 +655,10 @@ pub const fn instance_card_from_template(template: &CardTemplate) -> Entity {
         card_ethereal: template.ethereal,
         card_innate: template.innate,
         card_play_restriction: template.play_restriction,
-        card_effects_play: template.effects_play,
-        card_effects_play_len: template.effects_play_len,
-        card_effects_discard: template.effects_discard,
-        card_effects_draw: template.effects_draw,
+        card_effect_templates_play: template.effect_templates_play,
+        card_effect_templates_play_len: template.effect_templates_play_len,
+        card_effect_templates_discard: template.effect_templates_discard,
+        card_effect_templates_draw: template.effect_templates_draw,
         ..ENTITY_ZERO
     }
 }

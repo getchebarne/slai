@@ -479,13 +479,13 @@ pub struct RelicTemplate {
     pub tier: RelicTier,
     pub counter_init: i16,
     pub counter_reset: i16, // Threshold the counter fires at; 0 = no firing counter
-    pub effects_combat_start: &'static [EffectTemplate],
-    pub effects_turn_start: &'static [EffectTemplate],
-    pub effects_turn_end: &'static [EffectTemplate],
-    pub effects_combat_end: &'static [EffectTemplate],
-    pub effects_pickup: &'static [EffectTemplate],
-    pub effects_rest: &'static [EffectTemplate],
-    pub effects_counter: &'static [EffectTemplate],
+    pub effect_templates_combat_start: &'static [EffectTemplate],
+    pub effect_templates_turn_start: &'static [EffectTemplate],
+    pub effect_templates_turn_end: &'static [EffectTemplate],
+    pub effect_templates_combat_end: &'static [EffectTemplate],
+    pub effect_templates_pickup: &'static [EffectTemplate],
+    pub effect_templates_rest: &'static [EffectTemplate],
+    pub effect_templates_counter: &'static [EffectTemplate],
 }
 
 pub const fn instance_relic_from_template(template: &RelicTemplate) -> Entity {
@@ -495,14 +495,14 @@ pub const fn instance_relic_from_template(template: &RelicTemplate) -> Entity {
         relic_tier: template.tier,
         relic_counter: template.counter_init,
         relic_used_up: false,
-        relic_effects_combat_start: template.effects_combat_start,
-        relic_effects_turn_start: template.effects_turn_start,
-        relic_effects_turn_end: template.effects_turn_end,
-        relic_effects_combat_end: template.effects_combat_end,
-        relic_effects_on_rest: template.effects_rest,
-        relic_effects_on_pickup: template.effects_pickup,
+        relic_effect_templates_combat_start: template.effect_templates_combat_start,
+        relic_effect_templates_turn_start: template.effect_templates_turn_start,
+        relic_effect_templates_turn_end: template.effect_templates_turn_end,
+        relic_effect_templates_combat_end: template.effect_templates_combat_end,
+        relic_effect_templates_on_rest: template.effect_templates_rest,
+        relic_effect_templates_on_pickup: template.effect_templates_pickup,
         relic_counter_reset: template.counter_reset,
-        relic_effects_counter: template.effects_counter,
+        relic_effect_templates_counter: template.effect_templates_counter,
         ..ENTITY_ZERO
     }
 }

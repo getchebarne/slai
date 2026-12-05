@@ -4,13 +4,13 @@ pub const MAX_MOVE_HISTORY: usize = 64;
 pub const MAX_MONSTER_MOVES: usize = 9;
 
 // Per-Card effect array cap; bump if any Card legitimately exceeds 6
-pub const MAX_EFFECTS_PER_CARD: usize = 6;
+pub const MAX_EFFECT_TEMPLATES_PER_CARD: usize = 6;
 
 // Per-move effect array cap; Debilitate's 8 effects are the longest list
-pub const MAX_EFFECTS_PER_MOVE: usize = 8;
+pub const MAX_EFFECT_TEMPLATES_PER_MOVE: usize = 8;
 
 // Per-event-option effect array cap; Mushrooms' Stomp is the 5-effect maximum
-pub const MAX_EFFECTS_PER_EVENT_OPTION: usize = 5;
+pub const MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION: usize = 5;
 
 pub const STARTING_GOLD: u16 = 99;
 pub const MAX_GOLD: u16 = 9999;

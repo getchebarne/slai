@@ -14,17 +14,17 @@ pub static FACE_OF_CLERIC: RelicTemplate = RelicTemplate {
     tier: RelicTier::Special,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[EffectTemplate {
+    effect_templates_combat_start: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[EffectTemplate {
         kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(1),
         },
         target: Some(TARGET_CHARACTER),
     }],
-    effects_pickup: &[],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_pickup: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };

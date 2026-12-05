@@ -11,7 +11,7 @@ pub static GHOST_IN_A_JAR: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Intangible,
             stacks: 1,
@@ -22,7 +22,7 @@ pub static GHOST_IN_A_JAR: PotionTemplate = PotionTemplate {
 // Doubled
 pub static GHOST_IN_A_JAR_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Intangible,
             stacks: 2,

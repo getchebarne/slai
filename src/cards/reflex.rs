@@ -31,7 +31,7 @@ pub static REFLEX: CardTemplate = make_card_template(
 // Upgraded
 pub static REFLEX_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_discard: &[EffectTemplate {
+    effect_templates_discard: &[EffectTemplate {
         kind: EffectKind::CardDraw { count: 3 }, // +1 draw
         target: None,
     }],

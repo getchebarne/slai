@@ -36,13 +36,13 @@ pub static WELL_LAID_PLANS: CardTemplate = make_card_template(
 // Upgraded
 pub static WELL_LAID_PLANS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = WELL_LAID_PLANS.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = WELL_LAID_PLANS.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Retain,
             stacks: 2, // +1 stack
         };
-        effects
+        effect_templates
     },
     ..WELL_LAID_PLANS
 };

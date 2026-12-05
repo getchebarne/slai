@@ -31,10 +31,10 @@ pub static STORM_OF_STEEL: CardTemplate = make_card_template(
 // Upgraded
 pub static STORM_OF_STEEL_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = STORM_OF_STEEL.effects_play;
-        effects[0].kind = EffectKind::StormOfSteelProc { upgraded: true }; // Shivs are upgraded
-        effects
+    effect_templates_play: {
+        let mut effect_templates = STORM_OF_STEEL.effect_templates_play;
+        effect_templates[0].kind = EffectKind::StormOfSteelProc { upgraded: true }; // Shivs are upgraded
+        effect_templates
     },
     ..STORM_OF_STEEL
 };

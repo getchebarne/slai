@@ -40,9 +40,9 @@ pub static DRAMATIC_ENTRANCE: CardTemplate = make_card_template(
 // Upgraded
 pub static DRAMATIC_ENTRANCE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DRAMATIC_ENTRANCE.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = DRAMATIC_ENTRANCE.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 12,
             instances: 1,
             lifesteal: false,
@@ -50,7 +50,7 @@ pub static DRAMATIC_ENTRANCE_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +4 damage
-        effects
+        effect_templates
     },
     ..DRAMATIC_ENTRANCE
 };

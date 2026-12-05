@@ -60,8 +60,8 @@ const fn eots<const N: usize>() -> [EventOptionTemplate; N] {
     let mut eots = [make_event_option_template(OPTION_GATHER); N];
     let mut idx = IDX_LEAVE;
     while idx < N {
-        let option_leave = leave((idx - IDX_LEAVE) as u16);
-        eots[idx] = make_event_option_template(&option_leave);
+        let effect_templates = leave((idx - IDX_LEAVE) as u16);
+        eots[idx] = make_event_option_template(&effect_templates);
         idx += 1;
     }
     eots

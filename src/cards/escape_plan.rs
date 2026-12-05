@@ -38,10 +38,10 @@ pub static ESCAPE_PLAN: CardTemplate = make_card_template(
 // Upgraded
 pub static ESCAPE_PLAN_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = ESCAPE_PLAN.effects_play;
-        effects[1].kind = EffectKind::EscapePlanCheck { block: 5 }; // +2 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = ESCAPE_PLAN.effect_templates_play;
+        effect_templates[1].kind = EffectKind::EscapePlanCheck { block: 5 }; // +2 block
+        effect_templates
     },
     ..ESCAPE_PLAN
 };

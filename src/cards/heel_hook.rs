@@ -32,10 +32,10 @@ pub static HEEL_HOOK: CardTemplate = make_card_template(
 // Upgraded
 pub static HEEL_HOOK_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = HEEL_HOOK.effects_play;
-        effects[0].kind = EffectKind::HeelHookProc { damage: 8 }; // +3 damage
-        effects
+    effect_templates_play: {
+        let mut effect_templates = HEEL_HOOK.effect_templates_play;
+        effect_templates[0].kind = EffectKind::HeelHookProc { damage: 8 }; // +3 damage
+        effect_templates
     },
     ..HEEL_HOOK
 };

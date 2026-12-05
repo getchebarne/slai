@@ -42,10 +42,10 @@ pub static BLUR: CardTemplate = make_card_template(
 // Upgraded
 pub static BLUR_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BLUR.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 8 }; // +3 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = BLUR.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 8 }; // +3 block
+        effect_templates
     },
     ..BLUR
 };

@@ -11,7 +11,7 @@ pub static CULTIST: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Ritual,
             stacks: 1,
@@ -22,7 +22,7 @@ pub static CULTIST: PotionTemplate = PotionTemplate {
 // Doubled
 pub static CULTIST_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Ritual,
             stacks: 2,

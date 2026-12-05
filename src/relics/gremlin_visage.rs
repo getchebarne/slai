@@ -13,17 +13,17 @@ pub static GREMLIN_VISAGE: RelicTemplate = RelicTemplate {
     tier: RelicTier::Special,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[EffectTemplate {
+    effect_templates_combat_start: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Weak,
             stacks: 1,
         },
         target: Some(TARGET_CHARACTER),
     }],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };

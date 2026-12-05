@@ -32,10 +32,10 @@ pub static DEFLECT: CardTemplate = make_card_template(
 // Upgraded
 pub static DEFLECT_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DEFLECT.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 7 }; // +3 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = DEFLECT.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 7 }; // +3 block
+        effect_templates
     },
     ..DEFLECT
 };

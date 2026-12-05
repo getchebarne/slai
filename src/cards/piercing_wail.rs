@@ -32,10 +32,10 @@ pub static PIERCING_WAIL: CardTemplate = make_card_template(
 // Upgraded
 pub static PIERCING_WAIL_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = PIERCING_WAIL.effects_play;
-        effects[0].kind = EffectKind::StrengthLoseTemp { stacks: 8 };
-        effects
+    effect_templates_play: {
+        let mut effect_templates = PIERCING_WAIL.effect_templates_play;
+        effect_templates[0].kind = EffectKind::StrengthLoseTemp { stacks: 8 };
+        effect_templates
     },
     ..PIERCING_WAIL
 };

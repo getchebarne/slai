@@ -70,8 +70,8 @@ const fn punch(damage: u16) -> [EffectTemplate; 2] {
 }
 
 // One paid shape covers four options; availability keys on the payload, and consuming first lands a selection over the spent event
-const fn paid_option(cost: u16, middle: EffectTemplate) -> [EffectTemplate; 3] {
-    [gold_delta(cost), EFFECT_EVENT_CONSUME, middle]
+const fn paid_option(cost: u16, effect_template: EffectTemplate) -> [EffectTemplate; 3] {
+    [gold_delta(cost), EFFECT_EVENT_CONSUME, effect_template]
 }
 
 // Full Service: consume first, so the purge selection lands over the spent event
@@ -205,7 +205,7 @@ pub fn option_available(state: &GameState, idx: usize) -> bool {
         1 => {
             // The baked payload, after the cost and the consume, sets the requirement: one unbottled Card to remove, two to transform
             let id_option = state.event.id_event_options[idx];
-            match state.entities[id_option].event_option_effects[2].kind {
+            match state.entities[id_option].event_option_effect_templates[2].kind {
                 EffectKind::CardPurge => gold >= cleanup_cost && unbottled >= 1,
                 EffectKind::CardTransform { .. } => gold >= cleanup_cost && unbottled >= 2,
                 kind => unreachable!("Designer cleanup option with unexpected effect: {kind:?}"),

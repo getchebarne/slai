@@ -9,7 +9,7 @@ pub static GAMBLERS_BREW: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::Gamble {
             choose_discards: true,
         },

@@ -56,13 +56,13 @@ const OPTION_TAKE_A15: [EffectTemplate; 3] = take_book(15);
 const OPTION_STOP: [EffectTemplate; 2] = [health_delta(3), EFFECT_EVENT_CONSUME];
 
 // Only the take-option varies with ascension
-const fn options_for(take: &'static [EffectTemplate]) -> [EventOptionTemplate; 7] {
+const fn options_for(effect_templates: &'static [EffectTemplate]) -> [EventOptionTemplate; 7] {
     [
         make_event_option_template(&OPTION_READ),
         make_event_option_template(&OPTION_PAGE_1),
         make_event_option_template(&OPTION_PAGE_2),
         make_event_option_template(&OPTION_PAGE_3),
-        make_event_option_template(take),
+        make_event_option_template(effect_templates),
         make_event_option_template(&OPTION_STOP),
         EOT_LEAVE,
     ]

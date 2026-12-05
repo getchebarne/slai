@@ -36,13 +36,13 @@ pub static DEADLY_POISON: CardTemplate = make_card_template(
 // Upgraded
 pub static DEADLY_POISON_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DEADLY_POISON.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = DEADLY_POISON.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Poison,
             stacks: 7, // +2 poison
         };
-        effects
+        effect_templates
     },
     ..DEADLY_POISON
 };

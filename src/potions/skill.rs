@@ -15,7 +15,7 @@ pub static SKILL: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[
+    effect_templates: &[
         EffectTemplate {
             kind: EffectKind::CardDiscoverRoll {
                 kind: Some(CardKind::Skill),
@@ -31,7 +31,7 @@ pub static SKILL: PotionTemplate = PotionTemplate {
 // Doubled
 pub static SKILL_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[
+    effect_templates: &[
         EffectTemplate {
             kind: EffectKind::CardDiscoverRoll {
                 kind: Some(CardKind::Skill),

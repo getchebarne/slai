@@ -155,8 +155,8 @@ fn fire_discard_hooks(state: &mut GameState) {
 // On-discard effects: Tactician's energy lands right after its own discard
 fn queue_card_effects_discard(state: &mut GameState, id_card: usize) {
     let card = &state.entities[id_card];
-    for &template in card.card_effects_discard {
-        let effect = effect_from_template(template, Some(id_card));
+    for &effect_template in card.card_effect_templates_discard {
+        let effect = effect_from_template(effect_template, Some(id_card));
         if card.card_name == CardName::Tactician {
             state.effect_queue.push_front(effect);
         } else {

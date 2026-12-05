@@ -44,15 +44,15 @@ pub static CLOAK_AND_DAGGER: CardTemplate = make_card_template(
 // Upgraded
 pub static CLOAK_AND_DAGGER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = CLOAK_AND_DAGGER.effects_play;
-        effects[1].kind = EffectKind::CardAdd {
+    effect_templates_play: {
+        let mut effect_templates = CLOAK_AND_DAGGER.effect_templates_play;
+        effect_templates[1].kind = EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,
             count: 2, // +1 shiv
             upgraded: false,
         };
-        effects
+        effect_templates
     },
     ..CLOAK_AND_DAGGER
 };

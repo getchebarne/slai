@@ -50,13 +50,13 @@ pub static CHOKE: CardTemplate = make_card_template(
 // Upgraded
 pub static CHOKE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = CHOKE.effects_play;
-        effects[1].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = CHOKE.effect_templates_play;
+        effect_templates[1].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Choke,
             stacks: 5, // +2 stacks
         };
-        effects
+        effect_templates
     },
     ..CHOKE
 };

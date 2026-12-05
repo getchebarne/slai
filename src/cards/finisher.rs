@@ -32,10 +32,10 @@ pub static FINISHER: CardTemplate = make_card_template(
 // Upgraded
 pub static FINISHER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = FINISHER.effects_play;
-        effects[0].kind = EffectKind::DamageFinisher { damage: 8 }; // +2 damage
-        effects
+    effect_templates_play: {
+        let mut effect_templates = FINISHER.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamageFinisher { damage: 8 }; // +2 damage
+        effect_templates
     },
     ..FINISHER
 };

@@ -45,13 +45,13 @@ pub static WRAITH_FORM: CardTemplate = make_card_template(
 // Upgraded
 pub static WRAITH_FORM_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = WRAITH_FORM.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = WRAITH_FORM.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Intangible,
             stacks: 3, // +1 stack
         };
-        effects
+        effect_templates
     },
     ..WRAITH_FORM
 };

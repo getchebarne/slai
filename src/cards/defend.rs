@@ -32,10 +32,10 @@ pub static DEFEND: CardTemplate = make_card_template(
 // Upgraded
 pub static DEFEND_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DEFEND.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 8 }; // +3 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = DEFEND.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 8 }; // +3 block
+        effect_templates
     },
     ..DEFEND
 };

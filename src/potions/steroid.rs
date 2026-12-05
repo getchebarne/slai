@@ -11,7 +11,7 @@ pub static STEROID: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[
+    effect_templates: &[
         EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,
@@ -31,7 +31,7 @@ pub static STEROID: PotionTemplate = PotionTemplate {
 // Doubled
 pub static STEROID_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[
+    effect_templates: &[
         EffectTemplate {
             kind: EffectKind::ModifierDelta {
                 kind: ModifierKind::Strength,

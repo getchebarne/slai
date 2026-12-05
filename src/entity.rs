@@ -1,6 +1,6 @@
-use crate::consts::MAX_EFFECTS_PER_CARD;
-use crate::consts::MAX_EFFECTS_PER_EVENT_OPTION;
-use crate::consts::MAX_EFFECTS_PER_MOVE;
+use crate::consts::MAX_EFFECT_TEMPLATES_PER_CARD;
+use crate::consts::MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION;
+use crate::consts::MAX_EFFECT_TEMPLATES_PER_MOVE;
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::consts::MAX_MOVE_HISTORY;
 use crate::effect::EFFECT_ZERO;
@@ -78,8 +78,8 @@ pub enum IntentKind {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Move {
     pub name: &'static str,
-    pub effects: [EffectTemplate; MAX_EFFECTS_PER_MOVE],
-    pub effects_len: u8,
+    pub effect_templates: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_MOVE],
+    pub effect_templates_len: u8,
     pub intent: IntentKind,
 }
 
@@ -106,8 +106,8 @@ pub struct Entity {
     pub monster_kind: MonsterKind,
     pub monster_moves: &'static [Move],
     pub monster_move_current: Option<usize>,
-    pub monster_move_effects: [EffectTemplate; MAX_EFFECTS_PER_MOVE], // The current move's effects, with the values it locked when chosen (Divider's damage, Multi-Stab's and Nom's hits, Twin Slam's Mode Shift)
-    pub monster_move_effects_len: u8,
+    pub monster_move_effect_templates: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_MOVE], // The current move's effects, with the values it locked when chosen (Divider's damage, Multi-Stab's and Nom's hits, Twin Slam's Mode Shift)
+    pub monster_move_effect_templates_len: u8,
     pub monster_move_history: [u8; MAX_MOVE_HISTORY],
     pub monster_move_history_exec: [bool; MAX_MOVE_HISTORY], // Per history entry: the chosen move executed; a replaced one never does
     pub monster_move_history_len: u8,
@@ -133,10 +133,10 @@ pub struct Entity {
     pub card_cost_override: Option<CostOverride>,
     pub card_free_to_play_once: bool, // Setup / Forethought: the Card's next play costs 0, whatever its cost
     pub card_draw_visible: bool,      // Its draw depth is known; read only while in the draw pile
-    pub card_effects_play: [EffectTemplate; MAX_EFFECTS_PER_CARD],
-    pub card_effects_play_len: u8,
-    pub card_effects_discard: &'static [EffectTemplate],
-    pub card_effects_draw: &'static [EffectTemplate],
+    pub card_effect_templates_play: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_CARD],
+    pub card_effect_templates_play_len: u8,
+    pub card_effect_templates_discard: &'static [EffectTemplate],
+    pub card_effect_templates_draw: &'static [EffectTemplate],
 
     // Room-only
     pub room_y: usize,
@@ -152,25 +152,25 @@ pub struct Entity {
     pub relic_used_up: bool,
     pub relic_seq: u16,
 
-    pub relic_effects_combat_start: &'static [EffectTemplate],
-    pub relic_effects_turn_start: &'static [EffectTemplate],
-    pub relic_effects_turn_end: &'static [EffectTemplate],
-    pub relic_effects_combat_end: &'static [EffectTemplate],
-    pub relic_effects_on_rest: &'static [EffectTemplate],
-    pub relic_effects_on_pickup: &'static [EffectTemplate],
+    pub relic_effect_templates_combat_start: &'static [EffectTemplate],
+    pub relic_effect_templates_turn_start: &'static [EffectTemplate],
+    pub relic_effect_templates_turn_end: &'static [EffectTemplate],
+    pub relic_effect_templates_combat_end: &'static [EffectTemplate],
+    pub relic_effect_templates_on_rest: &'static [EffectTemplate],
+    pub relic_effect_templates_on_pickup: &'static [EffectTemplate],
     pub relic_counter_reset: i16,
-    pub relic_effects_counter: &'static [EffectTemplate],
+    pub relic_effect_templates_counter: &'static [EffectTemplate],
 
     // Potion-only
     pub potion_name: PotionName,
     pub potion_rarity: PotionRarity,
     pub potion_combat_only: bool,
     pub potion_doubled: bool,
-    pub potion_effects: &'static [EffectTemplate],
+    pub potion_effect_templates: &'static [EffectTemplate],
 
     // EventOption-only
-    pub event_option_effects: [EffectTemplate; MAX_EFFECTS_PER_EVENT_OPTION],
-    pub event_option_effects_len: u8,
+    pub event_option_effect_templates: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION],
+    pub event_option_effect_templates_len: u8,
 }
 
 // Zero-fill sentinel; used by const constructors and unused arena slots
@@ -188,8 +188,8 @@ pub const ENTITY_ZERO: Entity = Entity {
     monster_kind: MonsterKind::Normal,
     monster_moves: &[],
     monster_move_current: None,
-    monster_move_effects: [EFFECT_ZERO; MAX_EFFECTS_PER_MOVE],
-    monster_move_effects_len: 0,
+    monster_move_effect_templates: [EFFECT_ZERO; MAX_EFFECT_TEMPLATES_PER_MOVE],
+    monster_move_effect_templates_len: 0,
     monster_move_history: [0; MAX_MOVE_HISTORY],
     monster_move_history_exec: [false; MAX_MOVE_HISTORY],
     monster_move_history_len: 0,
@@ -212,10 +212,10 @@ pub const ENTITY_ZERO: Entity = Entity {
     card_cost_override: None,
     card_free_to_play_once: false,
     card_draw_visible: false,
-    card_effects_play: [EFFECT_ZERO; MAX_EFFECTS_PER_CARD],
-    card_effects_play_len: 0,
-    card_effects_discard: &[],
-    card_effects_draw: &[],
+    card_effect_templates_play: [EFFECT_ZERO; MAX_EFFECT_TEMPLATES_PER_CARD],
+    card_effect_templates_play_len: 0,
+    card_effect_templates_discard: &[],
+    card_effect_templates_draw: &[],
     room_y: 0,
     room_x: 0,
     room_kind: RoomKind::CombatBoss,
@@ -226,19 +226,19 @@ pub const ENTITY_ZERO: Entity = Entity {
     relic_counter: 0,
     relic_used_up: false,
     relic_seq: 0,
-    relic_effects_combat_start: &[],
-    relic_effects_turn_start: &[],
-    relic_effects_turn_end: &[],
-    relic_effects_combat_end: &[],
-    relic_effects_on_rest: &[],
-    relic_effects_on_pickup: &[],
+    relic_effect_templates_combat_start: &[],
+    relic_effect_templates_turn_start: &[],
+    relic_effect_templates_turn_end: &[],
+    relic_effect_templates_combat_end: &[],
+    relic_effect_templates_on_rest: &[],
+    relic_effect_templates_on_pickup: &[],
     relic_counter_reset: 0,
-    relic_effects_counter: &[],
+    relic_effect_templates_counter: &[],
     potion_name: PotionName::Energy,
     potion_rarity: PotionRarity::Common,
     potion_combat_only: true,
     potion_doubled: false,
-    potion_effects: &[],
-    event_option_effects: [EFFECT_ZERO; MAX_EFFECTS_PER_EVENT_OPTION],
-    event_option_effects_len: 0,
+    potion_effect_templates: &[],
+    event_option_effect_templates: [EFFECT_ZERO; MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION],
+    event_option_effect_templates_len: 0,
 };

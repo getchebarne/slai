@@ -47,7 +47,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         {
             remove_potion(&mut state.id_potions, id_potion);
             let EffectKind::HealthDelta { amount, .. } =
-                state.entities[id_potion].potion_effects[0].kind
+                state.entities[id_potion].potion_effect_templates[0].kind
             else {
                 unreachable!("Fairy in a Bottle revives through its HealthDelta");
             };

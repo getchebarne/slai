@@ -38,10 +38,10 @@ pub static BACKFLIP: CardTemplate = make_card_template(
 // Upgraded
 pub static BACKFLIP_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BACKFLIP.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 8 }; // +3 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = BACKFLIP.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 8 }; // +3 block
+        effect_templates
     },
     ..BACKFLIP
 };

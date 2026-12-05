@@ -47,15 +47,15 @@ pub static PREPARED: CardTemplate = make_card_template(
 // Upgraded
 pub static PREPARED_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = PREPARED.effects_play;
-        effects[0].kind = EffectKind::CardDraw { count: 2 }; // +1 Card
-        effects[1].target = Some(Resolve {
+    effect_templates_play: {
+        let mut effect_templates = PREPARED.effect_templates_play;
+        effect_templates[0].kind = EffectKind::CardDraw { count: 2 }; // +1 Card
+        effect_templates[1].target = Some(Resolve {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 2 }, // +1 Card
         });
-        effects
+        effect_templates
     },
     ..PREPARED
 };

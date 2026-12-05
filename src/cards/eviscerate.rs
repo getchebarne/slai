@@ -40,9 +40,9 @@ pub static EVISCERATE: CardTemplate = make_card_template(
 // Upgraded
 pub static EVISCERATE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = EVISCERATE.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = EVISCERATE.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 9,
             instances: 3,
             lifesteal: false,
@@ -50,7 +50,7 @@ pub static EVISCERATE_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +2 damage
-        effects
+        effect_templates
     },
     ..EVISCERATE
 };

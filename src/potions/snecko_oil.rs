@@ -13,7 +13,7 @@ pub static SNECKO_OIL: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: true,
     doubled: false,
-    effects: &[
+    effect_templates: &[
         EffectTemplate {
             kind: EffectKind::CardDraw { count: 5 },
             target: None,
@@ -36,7 +36,7 @@ pub static SNECKO_OIL: PotionTemplate = PotionTemplate {
 // Doubled
 pub static SNECKO_OIL_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[
+    effect_templates: &[
         EffectTemplate {
             kind: EffectKind::CardDraw { count: 10 },
             target: None,

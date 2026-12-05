@@ -10,7 +10,7 @@ pub static EXPLOSIVE: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::DamageDeal {
             amount: 10,
             lifesteal: false,
@@ -21,7 +21,7 @@ pub static EXPLOSIVE: PotionTemplate = PotionTemplate {
 // Doubled
 pub static EXPLOSIVE_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::DamageDeal {
             amount: 20,
             lifesteal: false,

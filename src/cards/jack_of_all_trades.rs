@@ -40,9 +40,9 @@ pub static JACK_OF_ALL_TRADES: CardTemplate = make_card_template(
 // Upgraded
 pub static JACK_OF_ALL_TRADES_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = JACK_OF_ALL_TRADES.effects_play;
-        effects[0].kind = EffectKind::CardAddRandom {
+    effect_templates_play: {
+        let mut effect_templates = JACK_OF_ALL_TRADES.effect_templates_play;
+        effect_templates[0].kind = EffectKind::CardAddRandom {
             color: CardColor::Colorless,
             kind: None,
             card_pile: CardPile::Hand,
@@ -51,7 +51,7 @@ pub static JACK_OF_ALL_TRADES_PLUS: CardTemplate = CardTemplate {
             upgraded: false,
             rarity: None,
         };
-        effects
+        effect_templates
     },
     ..JACK_OF_ALL_TRADES
 };

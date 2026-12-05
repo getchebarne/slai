@@ -41,13 +41,13 @@ pub static ADRENALINE: CardTemplate = make_card_template(
 // Upgraded
 pub static ADRENALINE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = ADRENALINE.effects_play;
-        effects[0].kind = EffectKind::EnergyDelta {
+    effect_templates_play: {
+        let mut effect_templates = ADRENALINE.effect_templates_play;
+        effect_templates[0].kind = EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 2,
         }; // +1 energy gain
-        effects
+        effect_templates
     },
     ..ADRENALINE
 };

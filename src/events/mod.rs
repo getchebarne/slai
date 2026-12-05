@@ -50,7 +50,7 @@ mod winding_halls;
 mod wing_statue;
 mod world_of_goop;
 
-use crate::consts::MAX_EFFECTS_PER_EVENT_OPTION;
+use crate::consts::MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION;
 use crate::consts::RELIC_GRANT_TH_COMMON;
 use crate::consts::RELIC_GRANT_TH_UNCOMMON;
 use crate::effect::Amount;
@@ -144,20 +144,22 @@ pub const fn health_delta(amount: u16) -> EffectTemplate {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EventOptionTemplate {
-    pub effects: [EffectTemplate; MAX_EFFECTS_PER_EVENT_OPTION],
-    pub effects_len: u8,
+    pub effect_templates: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION],
+    pub effect_templates_len: u8,
 }
 
-pub const fn make_event_option_template(effects: &[EffectTemplate]) -> EventOptionTemplate {
-    let mut owned = [EFFECT_ZERO; MAX_EFFECTS_PER_EVENT_OPTION];
+pub const fn make_event_option_template(
+    effect_templates: &[EffectTemplate],
+) -> EventOptionTemplate {
+    let mut effect_templates_padded = [EFFECT_ZERO; MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION];
     let mut idx = 0;
-    while idx < effects.len() {
-        owned[idx] = effects[idx];
+    while idx < effect_templates.len() {
+        effect_templates_padded[idx] = effect_templates[idx];
         idx += 1;
     }
     EventOptionTemplate {
-        effects: owned,
-        effects_len: effects.len() as u8,
+        effect_templates: effect_templates_padded,
+        effect_templates_len: effect_templates.len() as u8,
     }
 }
 
@@ -419,8 +421,10 @@ fn card_has_damage_at_least(entity: &Entity, min_base: u16) -> bool {
     if entity.kind != EntityKind::Card || entity.card_kind != CardKind::Attack {
         return false;
     }
-    for effect in entity.card_effects_play[..entity.card_effects_play_len as usize].iter() {
-        let amount = match effect.kind {
+    for effect_template in
+        entity.card_effect_templates_play[..entity.card_effect_templates_play_len as usize].iter()
+    {
+        let amount = match effect_template.kind {
             EffectKind::DamagePhysical { amount, .. } => amount,
             EffectKind::SkewerProc { damage } => damage,
             _ => 0,
@@ -563,8 +567,8 @@ pub fn pools_for_act(
 const fn instance_event_option(template: &EventOptionTemplate) -> Entity {
     Entity {
         kind: EntityKind::EventOption,
-        event_option_effects: template.effects,
-        event_option_effects_len: template.effects_len,
+        event_option_effect_templates: template.effect_templates,
+        event_option_effect_templates_len: template.effect_templates_len,
         ..ENTITY_ZERO
     }
 }

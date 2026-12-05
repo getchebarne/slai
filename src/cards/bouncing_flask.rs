@@ -44,11 +44,11 @@ pub static BOUNCING_FLASK: CardTemplate = make_card_template(
 // Upgraded: one more bounce
 pub static BOUNCING_FLASK_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BOUNCING_FLASK.effects_play;
-        effects[3] = BOUNCE; // +1 bounce
-        effects
+    effect_templates_play: {
+        let mut effect_templates = BOUNCING_FLASK.effect_templates_play;
+        effect_templates[3] = BOUNCE; // +1 bounce
+        effect_templates
     },
-    effects_play_len: 4,
+    effect_templates_play_len: 4,
     ..BOUNCING_FLASK
 };

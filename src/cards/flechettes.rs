@@ -32,10 +32,10 @@ pub static FLECHETTES: CardTemplate = make_card_template(
 // Upgraded
 pub static FLECHETTES_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = FLECHETTES.effects_play;
-        effects[0].kind = EffectKind::DamageFlechettes { damage: 6 }; // +2 damage
-        effects
+    effect_templates_play: {
+        let mut effect_templates = FLECHETTES.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamageFlechettes { damage: 6 }; // +2 damage
+        effect_templates
     },
     ..FLECHETTES
 };

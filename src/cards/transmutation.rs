@@ -41,9 +41,9 @@ pub static TRANSMUTATION: CardTemplate = make_card_template(
 // Upgraded
 pub static TRANSMUTATION_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = TRANSMUTATION.effects_play;
-        effects[0].kind = EffectKind::CardAddRandom {
+    effect_templates_play: {
+        let mut effect_templates = TRANSMUTATION.effect_templates_play;
+        effect_templates[0].kind = EffectKind::CardAddRandom {
             color: CardColor::Colorless,
             kind: None,
             card_pile: CardPile::Hand,
@@ -52,7 +52,7 @@ pub static TRANSMUTATION_PLUS: CardTemplate = CardTemplate {
             upgraded: true, // Added Cards are upgraded
             rarity: None,
         };
-        effects
+        effect_templates
     },
     ..TRANSMUTATION
 };

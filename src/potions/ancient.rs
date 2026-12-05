@@ -11,7 +11,7 @@ pub static ANCIENT: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Artifact,
             stacks: 1,
@@ -22,7 +22,7 @@ pub static ANCIENT: PotionTemplate = PotionTemplate {
 // Doubled
 pub static ANCIENT_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Artifact,
             stacks: 2,

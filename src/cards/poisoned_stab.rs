@@ -50,9 +50,9 @@ pub static POISONED_STAB: CardTemplate = make_card_template(
 // Upgraded: +2 damage, +1 poison
 pub static POISONED_STAB_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = POISONED_STAB.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = POISONED_STAB.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 8,
             instances: 1,
             lifesteal: false,
@@ -60,11 +60,11 @@ pub static POISONED_STAB_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +2 damage
-        effects[1].kind = EffectKind::ModifierDelta {
+        effect_templates[1].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Poison,
             stacks: 4, // +1 poison
         };
-        effects
+        effect_templates
     },
     ..POISONED_STAB
 };

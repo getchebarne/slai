@@ -31,10 +31,10 @@ pub static IMPATIENCE: CardTemplate = make_card_template(
 // Upgraded
 pub static IMPATIENCE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = IMPATIENCE.effects_play;
-        effects[0].kind = EffectKind::CardDrawIfNoAttacks { count: 3 }; // +1 draw
-        effects
+    effect_templates_play: {
+        let mut effect_templates = IMPATIENCE.effect_templates_play;
+        effect_templates[0].kind = EffectKind::CardDrawIfNoAttacks { count: 3 }; // +1 draw
+        effect_templates
     },
     ..IMPATIENCE
 };

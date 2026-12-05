@@ -9,7 +9,7 @@ pub static SMOKE_BOMB: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CombatEnd {
             escaped_character: true,
         },

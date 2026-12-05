@@ -85,12 +85,16 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 if relic.relic_name == RelicName::StoneCalendar
                     && relic.relic_counter == relic.relic_counter_reset
                 {
-                    for &template in relic.relic_effects_counter {
-                        state.effect_buf.push(effect_from_template(template, None));
+                    for &effect_template in relic.relic_effect_templates_counter {
+                        state
+                            .effect_buf
+                            .push(effect_from_template(effect_template, None));
                     }
                 }
-                for &template in relic.relic_effects_turn_end {
-                    state.effect_buf.push(effect_from_template(template, None));
+                for &effect_template in relic.relic_effect_templates_turn_end {
+                    state
+                        .effect_buf
+                        .push(effect_from_template(effect_template, None));
                 }
             }
 

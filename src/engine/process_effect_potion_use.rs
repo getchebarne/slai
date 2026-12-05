@@ -46,8 +46,8 @@ pub fn process_effect_potion_use(
 
     // In combat a drink waits behind the work in progress, such as a selection's chain; out of combat, and Fruit Juice anywhere, it lands at once
     let at_once = !state.combat.active || potion.potion_name == PotionName::FruitJuice;
-    for &template in potion.potion_effects.iter() {
-        let mut effect = effect_from_template(template, Some(id_potion));
+    for &effect_template in potion.potion_effect_templates.iter() {
+        let mut effect = effect_from_template(effect_template, Some(id_potion));
 
         // Distilled Chaos rolls its targets in play order, all before any Card resolves, among the living Monsters; with none, the play goes ahead targetless
         if matches!(effect.kind, EffectKind::CardPlayFromCardPileDrawTop) {

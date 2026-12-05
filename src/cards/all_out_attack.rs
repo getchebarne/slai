@@ -56,9 +56,9 @@ pub static ALL_OUT_ATTACK: CardTemplate = make_card_template(
 // Upgraded
 pub static ALL_OUT_ATTACK_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = ALL_OUT_ATTACK.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = ALL_OUT_ATTACK.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 14,
             instances: 1,
             lifesteal: false,
@@ -66,7 +66,7 @@ pub static ALL_OUT_ATTACK_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +4 damage
-        effects
+        effect_templates
     },
     ..ALL_OUT_ATTACK
 };

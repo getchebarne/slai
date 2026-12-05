@@ -10,7 +10,7 @@ pub static BLOCK: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::BlockGain { amount: 12 },
         target: Some(TARGET_CHARACTER),
     }],
@@ -18,7 +18,7 @@ pub static BLOCK: PotionTemplate = PotionTemplate {
 // Doubled
 pub static BLOCK_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::BlockGain { amount: 24 },
         target: Some(TARGET_CHARACTER),
     }],

@@ -14,17 +14,17 @@ pub static OLD_COIN: RelicTemplate = RelicTemplate {
     tier: RelicTier::Rare,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[EffectTemplate {
+    effect_templates_combat_start: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[EffectTemplate {
         kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(300),
         },
         target: None,
     }],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };

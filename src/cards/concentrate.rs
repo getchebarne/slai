@@ -51,14 +51,14 @@ pub static CONCENTRATE: CardTemplate = make_card_template(
 // Upgraded
 pub static CONCENTRATE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = CONCENTRATE.effects_play;
-        effects[0].target = Some(Resolve {
+    effect_templates_play: {
+        let mut effect_templates = CONCENTRATE.effect_templates_play;
+        effect_templates[0].target = Some(Resolve {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 2 }, // -1 discard
         });
-        effects
+        effect_templates
     },
     ..CONCENTRATE
 };

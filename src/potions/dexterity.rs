@@ -11,7 +11,7 @@ pub static DEXTERITY: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Dexterity,
             stacks: 2,
@@ -22,7 +22,7 @@ pub static DEXTERITY: PotionTemplate = PotionTemplate {
 // Doubled
 pub static DEXTERITY_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::Dexterity,
             stacks: 4,

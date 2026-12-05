@@ -36,13 +36,13 @@ pub static PANACEA: CardTemplate = make_card_template(
 // Upgraded
 pub static PANACEA_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = PANACEA.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = PANACEA.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Artifact,
             stacks: 2,
         }; // +1 artifact
-        effects
+        effect_templates
     },
     ..PANACEA
 };

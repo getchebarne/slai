@@ -9,7 +9,7 @@ pub static DISTILLED_CHAOS: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardPlayFromCardPileDrawTop,
         target: None,
     }; 3],
@@ -17,7 +17,7 @@ pub static DISTILLED_CHAOS: PotionTemplate = PotionTemplate {
 // Doubled
 pub static DISTILLED_CHAOS_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardPlayFromCardPileDrawTop,
         target: None,
     }; 6],

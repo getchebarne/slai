@@ -14,7 +14,7 @@ pub static ENCHIRIDION: RelicTemplate = RelicTemplate {
     tier: RelicTier::Special,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[EffectTemplate {
+    effect_templates_combat_start: &[EffectTemplate {
         kind: EffectKind::CardAddRandom {
             color: CardColor::Green,
             kind: Some(CardKind::Power),
@@ -26,10 +26,10 @@ pub static ENCHIRIDION: RelicTemplate = RelicTemplate {
         },
         target: None,
     }],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };

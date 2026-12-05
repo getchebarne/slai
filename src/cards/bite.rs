@@ -52,9 +52,9 @@ pub static BITE: CardTemplate = make_card_template(
 // Upgraded
 pub static BITE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BITE.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = BITE.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 8,
             instances: 1,
             lifesteal: false,
@@ -62,11 +62,11 @@ pub static BITE_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +1 damage
-        effects[1].kind = EffectKind::HealthDelta {
+        effect_templates[1].kind = EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(3),
         }; // +1 heal
-        effects
+        effect_templates
     },
     ..BITE
 };

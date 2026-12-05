@@ -35,13 +35,13 @@ pub static THE_BOMB: CardTemplate = make_card_template(
 // Upgraded
 pub static THE_BOMB_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = THE_BOMB.effects_play;
-        effects[0].kind = EffectKind::BombArm {
+    effect_templates_play: {
+        let mut effect_templates = THE_BOMB.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BombArm {
             turns: BOMB_FUSE_TURNS,
             damage: 50, // +10 damage
         };
-        effects
+        effect_templates
     },
     ..THE_BOMB
 };

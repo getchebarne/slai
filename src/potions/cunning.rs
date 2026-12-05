@@ -11,7 +11,7 @@ pub static CUNNING: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,
@@ -24,7 +24,7 @@ pub static CUNNING: PotionTemplate = PotionTemplate {
 // Doubled
 pub static CUNNING_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,

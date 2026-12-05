@@ -154,9 +154,9 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
 
     // On-draw hooks see each Card as drawn: ahead of its re-roll and any reshuffle, the last-drawn Card's first; an energy change (Void's loss) lands behind everything queued instead
     for &id_card in &id_drawn[..id_drawn_num] {
-        let effects_draw = state.entities[id_card].card_effects_draw;
-        for &template in effects_draw.iter().rev() {
-            let effect = effect_from_template(template, Some(id_card));
+        let effect_templates = state.entities[id_card].card_effect_templates_draw;
+        for &effect_template in effect_templates.iter().rev() {
+            let effect = effect_from_template(effect_template, Some(id_card));
             if matches!(effect.kind, EffectKind::EnergyDelta { .. }) {
                 state.effect_queue.push_back(effect);
             } else {

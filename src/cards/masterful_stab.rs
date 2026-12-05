@@ -40,9 +40,9 @@ pub static MASTERFUL_STAB: CardTemplate = make_card_template(
 // Upgraded
 pub static MASTERFUL_STAB_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = MASTERFUL_STAB.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = MASTERFUL_STAB.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 16,
             instances: 1,
             lifesteal: false,
@@ -50,7 +50,7 @@ pub static MASTERFUL_STAB_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +4 damage
-        effects
+        effect_templates
     },
     ..MASTERFUL_STAB
 };

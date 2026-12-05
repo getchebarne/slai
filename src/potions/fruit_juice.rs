@@ -13,7 +13,7 @@ pub static FRUIT_JUICE: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: false,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(5),
@@ -24,7 +24,7 @@ pub static FRUIT_JUICE: PotionTemplate = PotionTemplate {
 // Doubled
 pub static FRUIT_JUICE_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(10),

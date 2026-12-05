@@ -11,7 +11,7 @@ pub static ESSENCE_OF_STEEL: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::PlatedArmor,
             stacks: 4,
@@ -22,7 +22,7 @@ pub static ESSENCE_OF_STEEL: PotionTemplate = PotionTemplate {
 // Doubled
 pub static ESSENCE_OF_STEEL_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::ModifierDelta {
             kind: ModifierKind::PlatedArmor,
             stacks: 8,

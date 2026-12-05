@@ -379,12 +379,16 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
 
     // X-cost repeats the effects inside the one play
     let mut effects_x_cost = Vec::new();
-    for &template in card.card_effects_play[..card.card_effects_play_len as usize].iter() {
-        if matches!(template.kind, EffectKind::CardSetupSelect { .. }) && !hand_nonempty_at_start {
+    for &effect_template in
+        card.card_effect_templates_play[..card.card_effect_templates_play_len as usize].iter()
+    {
+        if matches!(effect_template.kind, EffectKind::CardSetupSelect { .. })
+            && !hand_nonempty_at_start
+        {
             continue;
         }
         if matches!(
-            template.kind,
+            effect_template.kind,
             EffectKind::ShuffleCardPileDiscardIntoCardPileDraw
         ) {
             if !discard_nonempty_at_start {
@@ -398,7 +402,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 target: None,
             });
         }
-        let mut effect = effect_from_template(template, Some(id_card));
+        let mut effect = effect_from_template(effect_template, Some(id_card));
 
         // A Necronomicon copy's changes to itself land on its original: Glass Knife's decay and Ritual Dagger's growth
         if let PlaySource::ReplayCopy { id_card_original } = play_source {
@@ -546,8 +550,11 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             | (RelicName::LetterOpener, CardKind::Skill)
             | (RelicName::InkBottle, _) => {
                 if trigger_relic_counter(&mut state.entities[id_relic]) {
-                    for &template in state.entities[id_relic].relic_effects_counter {
-                        state.effect_buf.push(effect_from_template(template, None));
+                    for &effect_template in state.entities[id_relic].relic_effect_templates_counter
+                    {
+                        state
+                            .effect_buf
+                            .push(effect_from_template(effect_template, None));
                     }
                 }
             }

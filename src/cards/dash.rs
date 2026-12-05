@@ -47,10 +47,10 @@ pub static DASH: CardTemplate = make_card_template(
 // Upgraded
 pub static DASH_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DASH.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 13 }; // +3 block
-        effects[1].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = DASH.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 13 }; // +3 block
+        effect_templates[1].kind = EffectKind::DamagePhysical {
             amount: 13,
             instances: 1,
             lifesteal: false,
@@ -58,7 +58,7 @@ pub static DASH_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +3 damage
-        effects
+        effect_templates
     },
     ..DASH
 };

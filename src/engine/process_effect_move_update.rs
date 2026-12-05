@@ -48,8 +48,8 @@ pub fn process_effect_move_update(
 
     // The Monster keeps its own copy of the chosen move's effects
     let move_chosen = entity.monster_moves[move_next];
-    entity.monster_move_effects = move_chosen.effects;
-    entity.monster_move_effects_len = move_chosen.effects_len;
+    entity.monster_move_effect_templates = move_chosen.effect_templates;
+    entity.monster_move_effect_templates_len = move_chosen.effect_templates_len;
 
     // Divider's damage locks in at selection; later HP changes don't move it
     let damage_locked = (entity.monster_name == MonsterName::Hexaghost
@@ -78,8 +78,10 @@ pub fn process_effect_move_update(
     };
 
     // The locked values go into the copy
-    for effect in entity.monster_move_effects[..move_chosen.effects_len as usize].iter_mut() {
-        match &mut effect.kind {
+    for effect_template in
+        entity.monster_move_effect_templates[..move_chosen.effect_templates_len as usize].iter_mut()
+    {
+        match &mut effect_template.kind {
             EffectKind::DamagePhysical {
                 amount, instances, ..
             } => {

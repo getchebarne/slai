@@ -40,9 +40,9 @@ pub static DIE_DIE_DIE: CardTemplate = make_card_template(
 // Upgraded
 pub static DIE_DIE_DIE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DIE_DIE_DIE.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = DIE_DIE_DIE.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 17,
             instances: 1,
             lifesteal: false,
@@ -50,7 +50,7 @@ pub static DIE_DIE_DIE_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +4 damage
-        effects
+        effect_templates
     },
     ..DIE_DIE_DIE
 };

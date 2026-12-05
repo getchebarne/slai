@@ -36,13 +36,13 @@ pub static BURST: CardTemplate = make_card_template(
 // Upgraded
 pub static BURST_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BURST.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = BURST.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Burst,
             stacks: 2, // +1 stack
         };
-        effects
+        effect_templates
     },
     ..BURST
 };

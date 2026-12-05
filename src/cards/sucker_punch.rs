@@ -50,9 +50,9 @@ pub static SUCKER_PUNCH: CardTemplate = make_card_template(
 // Upgraded
 pub static SUCKER_PUNCH_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = SUCKER_PUNCH.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = SUCKER_PUNCH.effect_templates_play;
+        effect_templates[0].kind = EffectKind::DamagePhysical {
             amount: 9,
             instances: 1,
             lifesteal: false,
@@ -60,11 +60,11 @@ pub static SUCKER_PUNCH_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +2 damage
-        effects[1].kind = EffectKind::ModifierDelta {
+        effect_templates[1].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Weak,
             stacks: 2, // +1 weak
         };
-        effects
+        effect_templates
     },
     ..SUCKER_PUNCH
 };

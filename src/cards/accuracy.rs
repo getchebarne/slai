@@ -36,13 +36,13 @@ pub static ACCURACY: CardTemplate = make_card_template(
 // Upgraded
 pub static ACCURACY_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = ACCURACY.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = ACCURACY.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Accuracy,
             stacks: 6, // +2 stacks
         };
-        effects
+        effect_templates
     },
     ..ACCURACY
 };

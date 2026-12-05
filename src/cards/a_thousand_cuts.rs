@@ -36,13 +36,13 @@ pub static A_THOUSAND_CUTS: CardTemplate = make_card_template(
 // Upgraded
 pub static A_THOUSAND_CUTS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = A_THOUSAND_CUTS.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = A_THOUSAND_CUTS.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::ThousandCuts,
             stacks: 2, // +1 stack
         };
-        effects
+        effect_templates
     },
     ..A_THOUSAND_CUTS
 };

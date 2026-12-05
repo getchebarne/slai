@@ -45,13 +45,13 @@ pub static CRIPPLING_POISON: CardTemplate = make_card_template(
 // Upgraded
 pub static CRIPPLING_POISON_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = CRIPPLING_POISON.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = CRIPPLING_POISON.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Poison,
             stacks: 7, // +3 poison
         };
-        effects
+        effect_templates
     },
     ..CRIPPLING_POISON
 };

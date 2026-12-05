@@ -37,10 +37,10 @@ pub static BLIND: CardTemplate = make_card_template(
 // Upgraded
 pub static BLIND_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BLIND.effects_play;
-        effects[0].target = Some(TARGET_MONSTERS_ALL); // Targets all Monsters
-        effects
+    effect_templates_play: {
+        let mut effect_templates = BLIND.effect_templates_play;
+        effect_templates[0].target = Some(TARGET_MONSTERS_ALL); // Targets all Monsters
+        effect_templates
     },
     ..BLIND
 };

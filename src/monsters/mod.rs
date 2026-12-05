@@ -65,7 +65,7 @@ pub mod torch_head;
 pub mod transient;
 pub mod writhing_mass;
 
-use crate::consts::MAX_EFFECTS_PER_MOVE;
+use crate::consts::MAX_EFFECT_TEMPLATES_PER_MOVE;
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::consts::MAX_MONSTERS;
 use crate::consts::MAX_MOVE_HISTORY;
@@ -230,9 +230,9 @@ const fn assert_attacks_hit(moves: &[Move]) {
         let mv = &moves[idx_move];
         let mut num_damage_physical = 0;
         let mut idx_effect = 0;
-        while idx_effect < mv.effects_len as usize {
+        while idx_effect < mv.effect_templates_len as usize {
             if matches!(
-                mv.effects[idx_effect].kind,
+                mv.effect_templates[idx_effect].kind,
                 EffectKind::DamagePhysical { .. }
             ) {
                 num_damage_physical += 1;
@@ -921,17 +921,21 @@ pub const fn move_split(
     )
 }
 
-pub const fn make_move(name: &'static str, effects: &[EffectTemplate], intent: IntentKind) -> Move {
-    let mut arr = [EFFECT_ZERO; MAX_EFFECTS_PER_MOVE];
+pub const fn make_move(
+    name: &'static str,
+    effect_templates: &[EffectTemplate],
+    intent: IntentKind,
+) -> Move {
+    let mut effect_templates_padded = [EFFECT_ZERO; MAX_EFFECT_TEMPLATES_PER_MOVE];
     let mut idx = 0;
-    while idx < effects.len() {
-        arr[idx] = effects[idx];
+    while idx < effect_templates.len() {
+        effect_templates_padded[idx] = effect_templates[idx];
         idx += 1;
     }
     Move {
         name,
-        effects: arr,
-        effects_len: effects.len() as u8,
+        effect_templates: effect_templates_padded,
+        effect_templates_len: effect_templates.len() as u8,
         intent,
     }
 }

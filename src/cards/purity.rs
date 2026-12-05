@@ -38,14 +38,14 @@ pub static PURITY: CardTemplate = make_card_template(
 // Upgraded
 pub static PURITY_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = PURITY.effects_play;
-        effects[0].target = Some(Resolve {
+    effect_templates_play: {
+        let mut effect_templates = PURITY.effect_templates_play;
+        effect_templates[0].target = Some(Resolve {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::InputUpTo { count: 5 }, // +2 Cards
         });
-        effects
+        effect_templates
     },
     ..PURITY
 };

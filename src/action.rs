@@ -401,12 +401,12 @@ fn handle_event_option_select(state: &mut GameState, id_option: usize) {
         context_focus(state) == Focus::Event,
         "EventOptionSelect outside the Event context"
     );
-    let effects = state.entities[id_option].event_option_effects;
-    let effects_len = state.entities[id_option].event_option_effects_len as usize;
-    for &template in &effects[..effects_len] {
+    let effect_templates = state.entities[id_option].event_option_effect_templates;
+    let effect_templates_len = state.entities[id_option].event_option_effect_templates_len as usize;
+    for &effect_template in &effect_templates[..effect_templates_len] {
         state
             .effect_buf
-            .push(effect_from_template(template, Some(id_option)));
+            .push(effect_from_template(effect_template, Some(id_option)));
     }
 }
 
@@ -475,8 +475,10 @@ fn handle_rest(state: &mut GameState) {
 
     id_relics.sort_unstable_by_key(|&id| state.entities[id].relic_seq);
     for id_relic in id_relics {
-        for &template in state.entities[id_relic].relic_effects_on_rest {
-            state.effect_buf.push(effect_from_template(template, None));
+        for &effect_template in state.entities[id_relic].relic_effect_templates_on_rest {
+            state
+                .effect_buf
+                .push(effect_from_template(effect_template, None));
         }
     }
 }

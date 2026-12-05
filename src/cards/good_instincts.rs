@@ -32,10 +32,10 @@ pub static GOOD_INSTINCTS: CardTemplate = make_card_template(
 // Upgraded
 pub static GOOD_INSTINCTS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = GOOD_INSTINCTS.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 9 }; // +3 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = GOOD_INSTINCTS.effect_templates_play;
+        effect_templates[0].kind = EffectKind::BlockGain { amount: 9 }; // +3 block
+        effect_templates
     },
     ..GOOD_INSTINCTS
 };

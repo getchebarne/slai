@@ -36,13 +36,13 @@ pub static CATALYST: CardTemplate = make_card_template(
 // Upgraded: triples instead of doubles
 pub static CATALYST_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = CATALYST.effects_play;
-        effects[0].kind = EffectKind::ModifierMultiply {
+    effect_templates_play: {
+        let mut effect_templates = CATALYST.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierMultiply {
             kind: ModifierKind::Poison,
             factor: 3, // +1 factor
         };
-        effects
+        effect_templates
     },
     ..CATALYST
 };

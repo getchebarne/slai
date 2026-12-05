@@ -43,14 +43,14 @@ pub static LEG_SWEEP: CardTemplate = make_card_template(
 // Upgraded
 pub static LEG_SWEEP_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = LEG_SWEEP.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = LEG_SWEEP.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::Weak,
             stacks: 3, // +1 stack
         };
-        effects[1].kind = EffectKind::BlockGain { amount: 14 }; // +3 block
-        effects
+        effect_templates[1].kind = EffectKind::BlockGain { amount: 14 }; // +3 block
+        effect_templates
     },
     ..LEG_SWEEP
 };

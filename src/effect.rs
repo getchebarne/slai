@@ -584,15 +584,15 @@ pub struct Effect {
 }
 
 // A stored effect as a unit of work: the caller names its source, and its targets resolve at dequeue
-pub fn effect_from_template(template: EffectTemplate, id_source: Option<usize>) -> Effect {
+pub fn effect_from_template(effect_template: EffectTemplate, id_source: Option<usize>) -> Effect {
     Effect {
-        kind: template.kind,
+        kind: effect_template.kind,
         id_source,
-        target: template.target.map(Target::Resolve),
+        target: effect_template.target.map(Target::Resolve),
     }
 }
 
-// Filler for slots past `card_effects_play_len` in Entity.card_effects_play
+// Filler for slots past `card_effect_templates_play_len` in Entity.card_effect_templates_play
 pub const EFFECT_ZERO: EffectTemplate = EffectTemplate {
     kind: EffectKind::NoOp,
     target: None,

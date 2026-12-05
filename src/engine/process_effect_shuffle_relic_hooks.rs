@@ -27,10 +27,10 @@ pub fn process_effect_shuffle_relic_hooks(state: &mut GameState) {
     if let Some(id) = state.id_relics[RelicName::Sundial as usize]
         && trigger_relic_counter(&mut state.entities[id])
     {
-        for &template in state.entities[id].relic_effects_counter {
+        for &effect_template in state.entities[id].relic_effect_templates_counter {
             state
                 .effect_queue
-                .push_back(effect_from_template(template, None));
+                .push_back(effect_from_template(effect_template, None));
         }
     }
 }

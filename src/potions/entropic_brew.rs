@@ -10,7 +10,7 @@ pub static ENTROPIC_BREW: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: false,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::PotionAddRandom {
             limited: true,
             uniform: false,

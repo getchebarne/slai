@@ -177,7 +177,7 @@ pub struct PyEventOptionTemplate {
 }
 
 fn template_card(card: &CardTemplate) -> PyCardTemplate {
-    let effects = &card.effects_play[..card.effects_play_len as usize];
+    let effect_templates = &card.effect_templates_play[..card.effect_templates_play_len as usize];
     PyCardTemplate {
         name: card.name.into(),
         cost_base: card.cost,
@@ -190,10 +190,18 @@ fn template_card(card: &CardTemplate) -> PyCardTemplate {
         exhaust: card.exhaust,
         ethereal: card.ethereal,
         innate: card.innate,
-        requires_target: effects_require_target(effects),
-        effects_play: effects.iter().map(snapshot_effect).collect(),
-        effects_discard: card.effects_discard.iter().map(snapshot_effect).collect(),
-        effects_draw: card.effects_draw.iter().map(snapshot_effect).collect(),
+        requires_target: effects_require_target(effect_templates),
+        effects_play: effect_templates.iter().map(snapshot_effect).collect(),
+        effects_discard: card
+            .effect_templates_discard
+            .iter()
+            .map(snapshot_effect)
+            .collect(),
+        effects_draw: card
+            .effect_templates_draw
+            .iter()
+            .map(snapshot_effect)
+            .collect(),
     }
 }
 
@@ -224,34 +232,38 @@ pub fn get_relic_templates() -> Vec<PyRelicTemplate> {
                 name: template.name.into(),
                 tier: template.tier.into(),
                 effects_combat_start: template
-                    .effects_combat_start
+                    .effect_templates_combat_start
                     .iter()
                     .map(snapshot_effect)
                     .collect(),
                 effects_turn_start: template
-                    .effects_turn_start
+                    .effect_templates_turn_start
                     .iter()
                     .map(snapshot_effect)
                     .collect(),
                 effects_turn_end: template
-                    .effects_turn_end
+                    .effect_templates_turn_end
                     .iter()
                     .map(snapshot_effect)
                     .collect(),
                 effects_combat_end: template
-                    .effects_combat_end
+                    .effect_templates_combat_end
                     .iter()
                     .map(snapshot_effect)
                     .collect(),
                 effects_pickup: template
-                    .effects_pickup
+                    .effect_templates_pickup
                     .iter()
                     .map(snapshot_effect)
                     .collect(),
-                effects_rest: template.effects_rest.iter().map(snapshot_effect).collect(),
+                effects_rest: template
+                    .effect_templates_rest
+                    .iter()
+                    .map(snapshot_effect)
+                    .collect(),
                 counter_reset: template.counter_reset,
                 effects_counter: template
-                    .effects_counter
+                    .effect_templates_counter
                     .iter()
                     .map(snapshot_effect)
                     .collect(),
@@ -285,20 +297,24 @@ fn template_potion(template: &PotionTemplate) -> PyPotionTemplate {
         requires_target: entity_requires_target(&entity),
         combat_only: entity.potion_combat_only,
         doubled: template.doubled,
-        effects: entity.potion_effects.iter().map(snapshot_effect).collect(),
+        effects: entity
+            .potion_effect_templates
+            .iter()
+            .map(snapshot_effect)
+            .collect(),
     }
 }
 
 fn template_monster_move(mv: &Move) -> PyMonsterMoveTemplate {
-    let effects = &mv.effects[..mv.effects_len as usize];
-    let (damage, instances) = attack_hit(effects).unzip();
+    let effect_templates = &mv.effect_templates[..mv.effect_templates_len as usize];
+    let (damage, instances) = attack_hit(effect_templates).unzip();
 
     PyMonsterMoveTemplate {
         name: mv.name.to_string(),
         intent: mv.intent.into(),
         damage,
         instances,
-        effects: effects.iter().map(snapshot_effect).collect(),
+        effects: effect_templates.iter().map(snapshot_effect).collect(),
     }
 }
 
@@ -342,7 +358,7 @@ pub fn get_event_option_templates(ascension: u8) -> Vec<PyEventOptionTemplate> {
         for template in options_catalog(name, ascension) {
             out.push(PyEventOptionTemplate {
                 event: name.into(),
-                effects: template.effects[..template.effects_len as usize]
+                effects: template.effect_templates[..template.effect_templates_len as usize]
                     .iter()
                     .map(snapshot_effect)
                     .collect(),

@@ -9,7 +9,7 @@ pub static SWIFT: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardDraw { count: 3 },
         target: None,
     }],
@@ -17,7 +17,7 @@ pub static SWIFT: PotionTemplate = PotionTemplate {
 // Doubled
 pub static SWIFT_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardDraw { count: 6 },
         target: None,
     }],

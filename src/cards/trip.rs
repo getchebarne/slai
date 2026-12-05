@@ -37,10 +37,10 @@ pub static TRIP: CardTemplate = make_card_template(
 // Upgraded
 pub static TRIP_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = TRIP.effects_play;
-        effects[0].target = Some(TARGET_MONSTERS_ALL); // Targets all Monsters
-        effects
+    effect_templates_play: {
+        let mut effect_templates = TRIP.effect_templates_play;
+        effect_templates[0].target = Some(TARGET_MONSTERS_ALL); // Targets all Monsters
+        effect_templates
     },
     ..TRIP
 };

@@ -279,10 +279,10 @@ fn queue_combat_end_relics(state: &mut GameState) {
     id_relics.sort_unstable_by_key(|&id| state.entities[id].relic_seq);
 
     for id_relic in id_relics {
-        for &template in state.entities[id_relic].relic_effects_combat_end {
+        for &effect_template in state.entities[id_relic].relic_effect_templates_combat_end {
             state
                 .effect_queue
-                .push_back(effect_from_template(template, None));
+                .push_back(effect_from_template(effect_template, None));
         }
     }
 }

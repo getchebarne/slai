@@ -13,7 +13,7 @@ pub static BLESSING_OF_THE_FORGE: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardUpgrade,
         target: Some(Resolve {
             candidate_pool: CandidatePool::CardPileHand,

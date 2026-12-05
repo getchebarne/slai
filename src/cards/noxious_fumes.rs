@@ -36,13 +36,13 @@ pub static NOXIOUS_FUMES: CardTemplate = make_card_template(
 // Upgraded
 pub static NOXIOUS_FUMES_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = NOXIOUS_FUMES.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
+    effect_templates_play: {
+        let mut effect_templates = NOXIOUS_FUMES.effect_templates_play;
+        effect_templates[0].kind = EffectKind::ModifierDelta {
             kind: ModifierKind::NoxiousFumes,
             stacks: 3, // +1 poison
         };
-        effects
+        effect_templates
     },
     ..NOXIOUS_FUMES
 };

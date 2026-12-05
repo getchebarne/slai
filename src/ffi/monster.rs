@@ -93,13 +93,15 @@ pub struct PyMonster {
 }
 
 // The DamagePhysical an attack's intent shows: its amount and hit count; None for any other move
-pub(crate) fn attack_hit(effects: &[EffectTemplate]) -> Option<(u16, u8)> {
-    effects.iter().find_map(|effect| match effect.kind {
-        EffectKind::DamagePhysical {
-            amount, instances, ..
-        } => Some((amount, instances as u8)),
-        _ => None,
-    })
+pub(crate) fn attack_hit(effect_templates: &[EffectTemplate]) -> Option<(u16, u8)> {
+    effect_templates
+        .iter()
+        .find_map(|effect_template| match effect_template.kind {
+            EffectKind::DamagePhysical {
+                amount, instances, ..
+            } => Some((amount, instances as u8)),
+            _ => None,
+        })
 }
 
 // The intent a move shows on screen: its kind, and an attack's scaled damage and hit count
@@ -107,9 +109,9 @@ fn intent_shown(
     state: &GameState,
     monster: &Entity,
     intent: IntentKind,
-    effects: &[EffectTemplate],
+    effect_templates: &[EffectTemplate],
 ) -> PyIntent {
-    let (base_damage, instances) = attack_hit(effects).unzip();
+    let (base_damage, instances) = attack_hit(effect_templates).unzip();
     let mods_char = &state.entities[state.id_character].modifiers;
     let damage = base_damage.map(|damage| {
         let str_stacks = if has_modifier(&monster.modifiers, ModifierKind::Strength) {
@@ -205,10 +207,14 @@ pub(crate) fn snapshot_monsters(state: &GameState) -> Vec<PyMonster> {
             } else if let Some(idx_current) = monster.monster_move_current {
                 // The Monster's copy of its current move holds the hit as chosen
                 let moves = monster.monster_moves;
-                let effects_current =
-                    &monster.monster_move_effects[..monster.monster_move_effects_len as usize];
-                let intent =
-                    intent_shown(state, monster, moves[idx_current].intent, effects_current);
+                let effect_templates_current = &monster.monster_move_effect_templates
+                    [..monster.monster_move_effect_templates_len as usize];
+                let intent = intent_shown(
+                    state,
+                    monster,
+                    moves[idx_current].intent,
+                    effect_templates_current,
+                );
 
                 // Never listed with the current move: its other stages, a used once-per-Combat move
                 let stages = move_stages(monster.monster_name)
@@ -217,14 +223,16 @@ pub(crate) fn snapshot_monsters(state: &GameState) -> Vec<PyMonster> {
                     .iter()
                     .enumerate()
                     .filter(|&(idx_move, mv)| {
-                        let effects = &mv.effects[..mv.effects_len as usize];
+                        let effect_templates =
+                            &mv.effect_templates[..mv.effect_templates_len as usize];
 
                         idx_move == idx_current
                             || idx_ultimate_used != Some(idx_move)
                                 && !stages
                                     .as_ref()
                                     .is_some_and(|stages| stages.contains(&idx_move))
-                                && intent_shown(state, monster, mv.intent, effects) == intent
+                                && intent_shown(state, monster, mv.intent, effect_templates)
+                                    == intent
                     })
                     .map(|(idx_move, _)| idx_move)
                     .collect();

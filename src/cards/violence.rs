@@ -43,14 +43,14 @@ pub static VIOLENCE: CardTemplate = make_card_template(
 // Upgraded
 pub static VIOLENCE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = VIOLENCE.effects_play;
-        effects[0].target = Some(Resolve {
+    effect_templates_play: {
+        let mut effect_templates = VIOLENCE.effect_templates_play;
+        effect_templates[0].target = Some(Resolve {
             candidate_pool: CandidatePool::CardPileDraw,
             filters: &[CandidateFilter::CardKindAttack],
             selection_kind: SelectionKind::Random { count: 4 }, // +1 Card
         });
-        effects
+        effect_templates
     },
     ..VIOLENCE
 };

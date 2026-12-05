@@ -34,7 +34,7 @@ pub static TACTICIAN: CardTemplate = make_card_template(
 );
 pub static TACTICIAN_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_discard: &[EffectTemplate {
+    effect_templates_discard: &[EffectTemplate {
         kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 2,

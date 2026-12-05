@@ -14,7 +14,7 @@ pub static LIQUID_MEMORIES: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardMove {
             card_pile: CardPile::Hand,
             cost_zero: Some(CostScope::Turn),
@@ -29,7 +29,7 @@ pub static LIQUID_MEMORIES: PotionTemplate = PotionTemplate {
 // Doubled
 pub static LIQUID_MEMORIES_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[EffectTemplate {
+    effect_templates: &[EffectTemplate {
         kind: EffectKind::CardMove {
             card_pile: CardPile::Hand,
             cost_zero: Some(CostScope::Turn),

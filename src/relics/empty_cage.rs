@@ -16,11 +16,11 @@ pub static EMPTY_CAGE: RelicTemplate = RelicTemplate {
     tier: RelicTier::Boss,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[EffectTemplate {
+    effect_templates_combat_start: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[EffectTemplate {
         kind: EffectKind::CardPurge,
         target: Some(Resolve {
             candidate_pool: CandidatePool::CardPileDeck,
@@ -28,6 +28,6 @@ pub static EMPTY_CAGE: RelicTemplate = RelicTemplate {
             selection_kind: SelectionKind::Input { count: 2 },
         }),
     }],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };
