@@ -1,6 +1,3 @@
-use std::convert::Infallible;
-
-use pyo3::inspect::PyStaticExpr;
 use pyo3::prelude::*;
 use strum::IntoEnumIterator;
 
@@ -12,7 +9,6 @@ use crate::effect::EffectTemplate;
 use crate::effect::PlaySource;
 use crate::effect::RelicRoll;
 use crate::effect::ScaledAt;
-use crate::effect::Target;
 use crate::entity::Entity;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
@@ -49,6 +45,7 @@ use super::relic::PyRelicExclusion;
 use super::relic::PyRelicName;
 use super::relic::PyRelicTier;
 use super::target::PyTarget;
+use super::target::PyTargetRule;
 use crate::effect::RewardRollTrigger;
 
 mirror_enum!(PyRewardRollTrigger from RewardRollTrigger, "RewardRollTrigger", {
@@ -127,135 +124,123 @@ pub(crate) fn id_target_shown(state: &GameState, card_play: &CardPlay) -> Option
     })
 }
 
-// Python sees an Effect and an EffectTemplate alike as one of these, built by snapshot_effect_rows
+// An EffectKind as Python sees it: the kind's own fields, built by snapshot_effect_kind
 // Mirrors only EffectKind variants reachable from static Card/Monster defs or a halted selection; snapshot_effect panics on runtime-only variants
-flat_variants!(PyEffect as "Effect" {
-    DamagePhysical => PyEffectDamagePhysical as "EffectDamagePhysical" { amount: u16, instances: u16, lifesteal: bool, if_poisoned: bool, block_from_hit: bool, target: Option<PyTarget> },
-    HeelHookProc => PyEffectHeelHookProc as "EffectHeelHookProc" { damage: u16, target: Option<PyTarget> },
-    SkewerProc => PyEffectSkewerProc as "EffectSkewerProc" { damage: u16, target: Option<PyTarget> },
-    EscapePlanCheck => PyEffectEscapePlanCheck as "EffectEscapePlanCheck" { block: u16, target: Option<PyTarget> },
-    GlassKnifeDecay => PyEffectGlassKnifeDecay as "EffectGlassKnifeDecay" { delta: i16, target: Option<PyTarget> },
-    CardSetupSelect => PyEffectCardSetupSelect as "EffectCardSetupSelect" { free: bool, bottom: bool, target: Option<PyTarget> },
-    CardNightmareSelect => PyEffectCardNightmareSelect as "EffectCardNightmareSelect" { target: Option<PyTarget> },
-    DistractionAdd => PyEffectDistractionAdd as "EffectDistractionAdd" { target: Option<PyTarget> },
-    SetCostOverride => PyEffectSetCostOverride as "EffectSetCostOverride" { amount: u16, only_reduce: bool, random: bool, scope: PyCostScope, target: Option<PyTarget> },
-    DamageFinisher => PyEffectDamageFinisher as "EffectDamageFinisher" { damage: u16, target: Option<PyTarget> },
-    DamageFlechettes => PyEffectDamageFlechettes as "EffectDamageFlechettes" { damage: u16, target: Option<PyTarget> },
-    UnloadDiscard => PyEffectUnloadDiscard as "EffectUnloadDiscard" { target: Option<PyTarget> },
-    StormOfSteelProc => PyEffectStormOfSteelProc as "EffectStormOfSteelProc" { upgraded: bool, target: Option<PyTarget> },
-    SneakyStrikeProc => PyEffectSneakyStrikeProc as "EffectSneakyStrikeProc" { energy: u8, target: Option<PyTarget> },
-    BlockGain => PyEffectBlockGain as "EffectBlockGain" { amount: u16, target: Option<PyTarget> },
-    BombArm => PyEffectBombArm as "EffectBombArm" { turns: u8, damage: u16, target: Option<PyTarget> },
-    LifestealHeal => PyEffectLifestealHeal as "EffectLifestealHeal" { target: Option<PyTarget> },
-    ModifierDelta => PyEffectModifierDelta as "EffectModifierDelta" { kind: PyModifierKind, stacks: i16, target: Option<PyTarget> },
-    ModifierMultiply => PyEffectModifierMultiply as "EffectModifierMultiply" { kind: PyModifierKind, factor: u8, target: Option<PyTarget> },
-    EnergyDelta => PyEffectEnergyDelta as "EffectEnergyDelta" { sign: PyDeltaSign, amount: u16, target: Option<PyTarget> },
-    CardAdd => PyEffectCardAdd as "EffectCardAdd" { card_name: PyCardName, card_pile: PyCardPile, count: u16, upgraded: bool, target: Option<PyTarget> },
-    CardDraw => PyEffectCardDraw as "EffectCardDraw" { count: u16, target: Option<PyTarget> },
-    CardDrawUpTo => PyEffectCardDrawUpTo as "EffectCardDrawUpTo" { amount: u8, target: Option<PyTarget> },
-    CardDiscard => PyEffectCardDiscard as "EffectCardDiscard" { target: Option<PyTarget> },
-    CardRetain => PyEffectCardRetain as "EffectCardRetain" { target: Option<PyTarget> },
-    DamageMindBlast => PyEffectDamageMindBlast as "EffectDamageMindBlast" { damage: u16, target: Option<PyTarget> },
-    ShuffleCardPileDiscardIntoCardPileDraw => PyEffectShuffleCardPileDiscardIntoCardPileDraw as "EffectShuffleCardPileDiscardIntoCardPileDraw" { target: Option<PyTarget> },
-    MaxHealthDelta => PyEffectMaxHealthDelta as "EffectMaxHealthDelta" { sign: PyDeltaSign, amount: PyAmountScalar, target: Option<PyTarget> },
-    HealthDelta => PyEffectHealthDelta as "EffectHealthDelta" { sign: PyDeltaSign, amount: PyAmountScalar, target: Option<PyTarget> },
-    PotionAddRandom => PyEffectPotionAddRandom as "EffectPotionAddRandom" { limited: bool, uniform: bool, target: Option<PyTarget> },
-    PotionDiscard => PyEffectPotionDiscard as "EffectPotionDiscard" { target: Option<PyTarget> },
-    RewardRollPotions => PyEffectRewardRollPotions as "EffectRewardRollPotions" { count: u8, trigger: PyRewardRollTrigger, target: Option<PyTarget> },
-    RewardRollGold => PyEffectRewardRollGold as "EffectRewardRollGold" { amount: PyAmount, target: Option<PyTarget> },
-    CardDiscoverRoll => PyEffectCardDiscoverRoll as "EffectCardDiscoverRoll" { kind: Option<PyCardKind>, color: PyCardColor, exclude: Vec<PyCardName>, count: u8, target: Option<PyTarget> },
-    GoldDelta => PyEffectGoldDelta as "EffectGoldDelta" { sign: PyDeltaSign, amount: PyAmount, target: Option<PyTarget> },
-    RelicGrantRandom => PyEffectRelicGrantRandom as "EffectRelicGrantRandom" { tier: Option<PyRelicTier>, exclusion: PyRelicExclusion, target: Option<PyTarget> },
-    WheelSpin => PyEffectWheelSpin as "EffectWheelSpin" { target: Option<PyTarget> },
-    BonfireOffer => PyEffectBonfireOffer as "EffectBonfireOffer" { target: Option<PyTarget> },
-    CardBottle => PyEffectCardBottle as "EffectCardBottle" { target: Option<PyTarget> },
-    MonsterSpawn => PyEffectMonsterSpawn as "EffectMonsterSpawn" { name: PyMonsterName, target: Option<PyTarget> },
-    CombatStart => PyEffectCombatStart as "EffectCombatStart" { target: Option<PyTarget> },
-    AdventurerSearch => PyEffectAdventurerSearch as "EffectAdventurerSearch" { target: Option<PyTarget> },
-    RelicGrantSpecific => PyEffectRelicGrantSpecific as "EffectRelicGrantSpecific" { name: PyRelicName, target: Option<PyTarget> },
-    EventAdvanceStage => PyEffectEventAdvanceStage as "EffectEventAdvanceStage" { delta: i8, target: Option<PyTarget> },
-    ScrapOozeReach => PyEffectScrapOozeReach as "EffectScrapOozeReach" { chance: u8, advance_on_miss: bool, target: Option<PyTarget> },
-    EventConsume => PyEffectEventConsume as "EffectEventConsume" { target: Option<PyTarget> },
-    EventClose => PyEffectEventClose as "EffectEventClose" { target: Option<PyTarget> },
-    CardDiscoverSelect => PyEffectCardDiscoverSelect as "EffectCardDiscoverSelect" { cost_zero: Option<PyCostScope>, card_pile: PyCardPile, copies: u8, target: Option<PyTarget> },
-    CardAdopt => PyEffectCardAdopt as "EffectCardAdopt" { target: Option<PyTarget> },
-    CardPileEventRollClear => PyEffectCardPileEventRollClear as "EffectCardPileEventRollClear" { target: Option<PyTarget> },
-    CardPurge => PyEffectCardPurge as "EffectCardPurge" { target: Option<PyTarget> },
-    CardUpgrade => PyEffectCardUpgrade as "EffectCardUpgrade" { target: Option<PyTarget> },
-    RestSmith => PyEffectRestSmith as "EffectRestSmith" { target: Option<PyTarget> },
-    RestToke => PyEffectRestToke as "EffectRestToke" { target: Option<PyTarget> },
-    CardDuplicate => PyEffectCardDuplicate as "EffectCardDuplicate" { card_pile: PyCardPile, target: Option<PyTarget> },
-    CardTransform => PyEffectCardTransform as "EffectCardTransform" { upgraded: bool, target: Option<PyTarget> },
-    CardAddRandom => PyEffectCardAddRandom as "EffectCardAddRandom" { color: PyCardColor, kind: Option<PyCardKind>, card_pile: PyCardPile, count: u16, cost_zero: Option<PyCostScope>, upgraded: bool, rarity: Option<PyCardRarity>, target: Option<PyTarget> },
-    CardDrawIfNoAttacks => PyEffectCardDrawIfNoAttacks as "EffectCardDrawIfNoAttacks" { count: u16, target: Option<PyTarget> },
-    HandOfGreedProc => PyEffectHandOfGreedProc as "EffectHandOfGreedProc" { gold: u16, target: Option<PyTarget> },
-    RitualDaggerProc => PyEffectRitualDaggerProc as "EffectRitualDaggerProc" { bump: u16, target: Option<PyTarget> },
-    CardExhaust => PyEffectCardExhaust as "EffectCardExhaust" { target: Option<PyTarget> },
-    CardMove => PyEffectCardMove as "EffectCardMove" { card_pile: PyCardPile, cost_zero: Option<PyCostScope>, target: Option<PyTarget> },
-    CardPlayFromCardPileDrawTop => PyEffectCardPlayFromCardPileDrawTop as "EffectCardPlayFromCardPileDrawTop" { target: Option<PyTarget> },
-    Gamble => PyEffectGamble as "EffectGamble" { choose_discards: bool, target: Option<PyTarget> },
-    CombatEnd => PyEffectCombatEnd as "EffectCombatEnd" { escaped_character: bool, target: Option<PyTarget> },
-    RelicLose => PyEffectRelicLose as "EffectRelicLose" { target: Option<PyTarget> },
-    StrengthLoseTemp => PyEffectStrengthLoseTemp as "EffectStrengthLoseTemp" { stacks: i16, target: Option<PyTarget> },
-    MausoleumOpen => PyEffectMausoleumOpen as "EffectMausoleumOpen" { target: Option<PyTarget> },
-    KnowingSkullCostBump => PyEffectKnowingSkullCostBump as "EffectKnowingSkullCostBump" { target: Option<PyTarget> },
-    JoustBet => PyEffectJoustBet as "EffectJoustBet" { on_owner: bool, target: Option<PyTarget> },
-    RelicGrantPool => PyEffectRelicGrantPool as "EffectRelicGrantPool" { pool: Vec<PyRelicName>, target: Option<PyTarget> },
-    DebuffsClear => PyEffectDebuffsClear as "EffectDebuffsClear" { target: Option<PyTarget> },
-    HexaghostBurnIncrease => PyEffectHexaghostBurnIncrease as "EffectHexaghostBurnIncrease" { count: u8, target: Option<PyTarget> },
-    ModifierRemove => PyEffectModifierRemove as "EffectModifierRemove" { kind: PyModifierKind, target: Option<PyTarget> },
-    ModifierStrengthNegativeRemove => PyEffectModifierStrengthNegativeRemove as "EffectModifierStrengthNegativeRemove" { target: Option<PyTarget> },
-    MonsterEscape => PyEffectMonsterEscape as "EffectMonsterEscape" { target: Option<PyTarget> },
-    MonsterRemove => PyEffectMonsterRemove as "EffectMonsterRemove" { target: Option<PyTarget> },
-    MonsterSplit => PyEffectMonsterSplit as "EffectMonsterSplit" { name: PyMonsterName, target: Option<PyTarget> },
-    MonsterSummon => PyEffectMonsterSummon as "EffectMonsterSummon" { pool: Vec<PyMonsterName>, target: Option<PyTarget> },
-    CardStasisSteal => PyEffectCardStasisSteal as "EffectCardStasisSteal" { target: Option<PyTarget> },
-    RewardRollCards => PyEffectRewardRollCards as "EffectRewardRollCards" { bundles: u8, trigger: PyRewardRollTrigger, target: Option<PyTarget> },
-    LibraryCardsRoll => PyEffectLibraryCardsRoll as "EffectLibraryCardsRoll" { target: Option<PyTarget> },
-    NeowCardsRoll => PyEffectNeowCardsRoll as "EffectNeowCardsRoll" { colorless: bool, rare_only: bool, target: Option<PyTarget> },
-    RewardRollRelic => PyEffectRewardRollRelic as "EffectRewardRollRelic" { pool: Vec<PyRelicName>, target: Option<PyTarget> },
-    DamageDeal => PyEffectDamageDeal as "EffectDamageDeal" { amount: u16, lifesteal: bool, target: Option<PyTarget> },
-    MatchFlipSeen => PyEffectMatchFlipSeen as "EffectMatchFlipSeen" { target: Option<PyTarget> },
-    MatchFlipUnseen => PyEffectMatchFlipUnseen as "EffectMatchFlipUnseen" { target: Option<PyTarget> },
-    HalfDeadRebirth => PyEffectHalfDeadRebirth as "EffectHalfDeadRebirth" { target: Option<PyTarget> },
-    HealthSet => PyEffectHealthSet as "EffectHealthSet" { amount: PyAmountScalar, target: Option<PyTarget> },
-    RoomEnter => PyEffectRoomEnter as "EffectRoomEnter" { target: Option<PyTarget> },
-    PhilosopherStoneProc => PyEffectPhilosopherStoneProc as "EffectPhilosopherStoneProc" { target: Option<PyTarget> },
+flat_variants!(PyEffectKind as "EffectKind" {
+    DamagePhysical => PyEffectKindDamagePhysical as "EffectKindDamagePhysical" { amount: u16, instances: u16, lifesteal: bool, if_poisoned: bool, block_from_hit: bool },
+    HeelHookProc => PyEffectKindHeelHookProc as "EffectKindHeelHookProc" { damage: u16 },
+    SkewerProc => PyEffectKindSkewerProc as "EffectKindSkewerProc" { damage: u16 },
+    EscapePlanCheck => PyEffectKindEscapePlanCheck as "EffectKindEscapePlanCheck" { block: u16 },
+    GlassKnifeDecay => PyEffectKindGlassKnifeDecay as "EffectKindGlassKnifeDecay" { delta: i16 },
+    CardSetupSelect => PyEffectKindCardSetupSelect as "EffectKindCardSetupSelect" { free: bool, bottom: bool },
+    CardNightmareSelect => PyEffectKindCardNightmareSelect as "EffectKindCardNightmareSelect",
+    DistractionAdd => PyEffectKindDistractionAdd as "EffectKindDistractionAdd",
+    SetCostOverride => PyEffectKindSetCostOverride as "EffectKindSetCostOverride" { amount: u16, only_reduce: bool, random: bool, scope: PyCostScope },
+    DamageFinisher => PyEffectKindDamageFinisher as "EffectKindDamageFinisher" { damage: u16 },
+    DamageFlechettes => PyEffectKindDamageFlechettes as "EffectKindDamageFlechettes" { damage: u16 },
+    UnloadDiscard => PyEffectKindUnloadDiscard as "EffectKindUnloadDiscard",
+    StormOfSteelProc => PyEffectKindStormOfSteelProc as "EffectKindStormOfSteelProc" { upgraded: bool },
+    SneakyStrikeProc => PyEffectKindSneakyStrikeProc as "EffectKindSneakyStrikeProc" { energy: u8 },
+    BlockGain => PyEffectKindBlockGain as "EffectKindBlockGain" { amount: u16 },
+    BombArm => PyEffectKindBombArm as "EffectKindBombArm" { turns: u8, damage: u16 },
+    LifestealHeal => PyEffectKindLifestealHeal as "EffectKindLifestealHeal",
+    ModifierDelta => PyEffectKindModifierDelta as "EffectKindModifierDelta" { modifier_kind: PyModifierKind, stacks: i16 },
+    ModifierMultiply => PyEffectKindModifierMultiply as "EffectKindModifierMultiply" { modifier_kind: PyModifierKind, factor: u8 },
+    EnergyDelta => PyEffectKindEnergyDelta as "EffectKindEnergyDelta" { sign: PyDeltaSign, amount: u16 },
+    CardAdd => PyEffectKindCardAdd as "EffectKindCardAdd" { card_name: PyCardName, card_pile: PyCardPile, count: u16, upgraded: bool },
+    CardDraw => PyEffectKindCardDraw as "EffectKindCardDraw" { count: u16 },
+    CardDrawUpTo => PyEffectKindCardDrawUpTo as "EffectKindCardDrawUpTo" { amount: u8 },
+    CardDiscard => PyEffectKindCardDiscard as "EffectKindCardDiscard",
+    CardRetain => PyEffectKindCardRetain as "EffectKindCardRetain",
+    DamageMindBlast => PyEffectKindDamageMindBlast as "EffectKindDamageMindBlast" { damage: u16 },
+    ShuffleCardPileDiscardIntoCardPileDraw => PyEffectKindShuffleCardPileDiscardIntoCardPileDraw as "EffectKindShuffleCardPileDiscardIntoCardPileDraw",
+    MaxHealthDelta => PyEffectKindMaxHealthDelta as "EffectKindMaxHealthDelta" { sign: PyDeltaSign, amount: PyAmountScalar },
+    HealthDelta => PyEffectKindHealthDelta as "EffectKindHealthDelta" { sign: PyDeltaSign, amount: PyAmountScalar },
+    PotionAddRandom => PyEffectKindPotionAddRandom as "EffectKindPotionAddRandom" { limited: bool, uniform: bool },
+    PotionDiscard => PyEffectKindPotionDiscard as "EffectKindPotionDiscard",
+    RewardRollPotions => PyEffectKindRewardRollPotions as "EffectKindRewardRollPotions" { count: u8, trigger: PyRewardRollTrigger },
+    RewardRollGold => PyEffectKindRewardRollGold as "EffectKindRewardRollGold" { amount: PyAmount },
+    CardDiscoverRoll => PyEffectKindCardDiscoverRoll as "EffectKindCardDiscoverRoll" { card_kind: Option<PyCardKind>, color: PyCardColor, exclude: Vec<PyCardName>, count: u8 },
+    GoldDelta => PyEffectKindGoldDelta as "EffectKindGoldDelta" { sign: PyDeltaSign, amount: PyAmount },
+    RelicGrantRandom => PyEffectKindRelicGrantRandom as "EffectKindRelicGrantRandom" { tier: Option<PyRelicTier>, exclusion: PyRelicExclusion },
+    WheelSpin => PyEffectKindWheelSpin as "EffectKindWheelSpin",
+    BonfireOffer => PyEffectKindBonfireOffer as "EffectKindBonfireOffer",
+    CardBottle => PyEffectKindCardBottle as "EffectKindCardBottle",
+    MonsterSpawn => PyEffectKindMonsterSpawn as "EffectKindMonsterSpawn" { name: PyMonsterName },
+    CombatStart => PyEffectKindCombatStart as "EffectKindCombatStart",
+    AdventurerSearch => PyEffectKindAdventurerSearch as "EffectKindAdventurerSearch",
+    RelicGrantSpecific => PyEffectKindRelicGrantSpecific as "EffectKindRelicGrantSpecific" { name: PyRelicName },
+    EventAdvanceStage => PyEffectKindEventAdvanceStage as "EffectKindEventAdvanceStage" { delta: i8 },
+    ScrapOozeReach => PyEffectKindScrapOozeReach as "EffectKindScrapOozeReach" { chance: u8, advance_on_miss: bool },
+    EventConsume => PyEffectKindEventConsume as "EffectKindEventConsume",
+    EventClose => PyEffectKindEventClose as "EffectKindEventClose",
+    CardDiscoverSelect => PyEffectKindCardDiscoverSelect as "EffectKindCardDiscoverSelect" { cost_zero: Option<PyCostScope>, card_pile: PyCardPile, copies: u8 },
+    CardAdopt => PyEffectKindCardAdopt as "EffectKindCardAdopt",
+    CardPileEventRollClear => PyEffectKindCardPileEventRollClear as "EffectKindCardPileEventRollClear",
+    CardPurge => PyEffectKindCardPurge as "EffectKindCardPurge",
+    CardUpgrade => PyEffectKindCardUpgrade as "EffectKindCardUpgrade",
+    RestSmith => PyEffectKindRestSmith as "EffectKindRestSmith",
+    RestToke => PyEffectKindRestToke as "EffectKindRestToke",
+    CardDuplicate => PyEffectKindCardDuplicate as "EffectKindCardDuplicate" { card_pile: PyCardPile },
+    CardTransform => PyEffectKindCardTransform as "EffectKindCardTransform" { upgraded: bool },
+    CardAddRandom => PyEffectKindCardAddRandom as "EffectKindCardAddRandom" { color: PyCardColor, card_kind: Option<PyCardKind>, card_pile: PyCardPile, count: u16, cost_zero: Option<PyCostScope>, upgraded: bool, rarity: Option<PyCardRarity> },
+    CardDrawIfNoAttacks => PyEffectKindCardDrawIfNoAttacks as "EffectKindCardDrawIfNoAttacks" { count: u16 },
+    HandOfGreedProc => PyEffectKindHandOfGreedProc as "EffectKindHandOfGreedProc" { gold: u16 },
+    RitualDaggerProc => PyEffectKindRitualDaggerProc as "EffectKindRitualDaggerProc" { bump: u16 },
+    CardExhaust => PyEffectKindCardExhaust as "EffectKindCardExhaust",
+    CardMove => PyEffectKindCardMove as "EffectKindCardMove" { card_pile: PyCardPile, cost_zero: Option<PyCostScope> },
+    CardPlayFromCardPileDrawTop => PyEffectKindCardPlayFromCardPileDrawTop as "EffectKindCardPlayFromCardPileDrawTop",
+    Gamble => PyEffectKindGamble as "EffectKindGamble" { choose_discards: bool },
+    CombatEnd => PyEffectKindCombatEnd as "EffectKindCombatEnd" { escaped_character: bool },
+    RelicLose => PyEffectKindRelicLose as "EffectKindRelicLose",
+    StrengthLoseTemp => PyEffectKindStrengthLoseTemp as "EffectKindStrengthLoseTemp" { stacks: i16 },
+    MausoleumOpen => PyEffectKindMausoleumOpen as "EffectKindMausoleumOpen",
+    KnowingSkullCostBump => PyEffectKindKnowingSkullCostBump as "EffectKindKnowingSkullCostBump",
+    JoustBet => PyEffectKindJoustBet as "EffectKindJoustBet" { on_owner: bool },
+    RelicGrantPool => PyEffectKindRelicGrantPool as "EffectKindRelicGrantPool" { pool: Vec<PyRelicName> },
+    DebuffsClear => PyEffectKindDebuffsClear as "EffectKindDebuffsClear",
+    HexaghostBurnIncrease => PyEffectKindHexaghostBurnIncrease as "EffectKindHexaghostBurnIncrease" { count: u8 },
+    ModifierRemove => PyEffectKindModifierRemove as "EffectKindModifierRemove" { modifier_kind: PyModifierKind },
+    ModifierStrengthNegativeRemove => PyEffectKindModifierStrengthNegativeRemove as "EffectKindModifierStrengthNegativeRemove",
+    MonsterEscape => PyEffectKindMonsterEscape as "EffectKindMonsterEscape",
+    MonsterRemove => PyEffectKindMonsterRemove as "EffectKindMonsterRemove",
+    MonsterSplit => PyEffectKindMonsterSplit as "EffectKindMonsterSplit" { name: PyMonsterName },
+    MonsterSummon => PyEffectKindMonsterSummon as "EffectKindMonsterSummon" { pool: Vec<PyMonsterName> },
+    CardStasisSteal => PyEffectKindCardStasisSteal as "EffectKindCardStasisSteal",
+    RewardRollCards => PyEffectKindRewardRollCards as "EffectKindRewardRollCards" { bundles: u8, trigger: PyRewardRollTrigger },
+    LibraryCardsRoll => PyEffectKindLibraryCardsRoll as "EffectKindLibraryCardsRoll",
+    NeowCardsRoll => PyEffectKindNeowCardsRoll as "EffectKindNeowCardsRoll" { colorless: bool, rare_only: bool },
+    RewardRollRelic => PyEffectKindRewardRollRelic as "EffectKindRewardRollRelic" { pool: Vec<PyRelicName> },
+    DamageDeal => PyEffectKindDamageDeal as "EffectKindDamageDeal" { amount: u16, lifesteal: bool },
+    MatchFlipSeen => PyEffectKindMatchFlipSeen as "EffectKindMatchFlipSeen",
+    MatchFlipUnseen => PyEffectKindMatchFlipUnseen as "EffectKindMatchFlipUnseen",
+    HalfDeadRebirth => PyEffectKindHalfDeadRebirth as "EffectKindHalfDeadRebirth",
+    HealthSet => PyEffectKindHealthSet as "EffectKindHealthSet" { amount: PyAmountScalar },
+    RoomEnter => PyEffectKindRoomEnter as "EffectKindRoomEnter",
+    PhilosopherStoneProc => PyEffectKindPhilosopherStoneProc as "EffectKindPhilosopherStoneProc",
 });
 
-// The pending effect as its Python object, built once per snapshot; typed as PyEffect's union
-#[derive(Debug)]
-pub struct PyEffectPendingObject(Py<PyAny>);
-
-impl<'py> IntoPyObject<'py> for PyEffectPendingObject {
-    type Target = PyAny;
-    type Output = Bound<'py, PyAny>;
-    type Error = Infallible;
-    const OUTPUT_TYPE: PyStaticExpr = <PyEffect as IntoPyObject<'py>>::OUTPUT_TYPE;
-
-    fn into_pyobject(self, py: Python<'py>) -> Result<Self::Output, Self::Error> {
-        Ok(self.0.into_bound(py))
-    }
+// An effect as content defines it: its kind and the rule its targets resolve by
+#[pyclass(
+    eq,
+    hash,
+    frozen,
+    get_all,
+    name = "EffectTemplate",
+    module = "slai._slai"
+)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct PyEffectTemplate {
+    pub effect_kind: PyEffectKind,
+    pub target_rule: Option<PyTargetRule>,
 }
 
-impl<'a, 'py> IntoPyObject<'py> for &'a PyEffectPendingObject {
-    type Target = PyAny;
-    type Output = Borrowed<'a, 'py, PyAny>;
-    type Error = Infallible;
-    const OUTPUT_TYPE: PyStaticExpr = <PyEffect as IntoPyObject<'py>>::OUTPUT_TYPE;
-
-    fn into_pyobject(self, py: Python<'py>) -> Result<Self::Output, Self::Error> {
-        Ok(self.0.bind_borrowed(py))
-    }
-}
-
-pub(crate) fn snapshot_effect_pending(
-    py: Python<'_>,
-    effect: &Effect,
-) -> PyResult<PyEffectPendingObject> {
-    Ok(PyEffectPendingObject(
-        snapshot_effect(effect).into_pyobject(py)?.unbind(),
-    ))
+// An effect an Entity holds or a selection waits on: its kind and its target
+#[pyclass(eq, hash, frozen, get_all, name = "Effect", module = "slai._slai")]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct PyEffect {
+    pub effect_kind: PyEffectKind,
+    pub target: Option<PyTarget>,
 }
 
 // A running game's Effects, Snecko Skull folded in; `card_combat` scales a Combat Card's play
@@ -268,41 +253,41 @@ pub(crate) fn snapshot_effects(
         .iter()
         .map(|effect| {
             let mut py_effect = snapshot_effect(effect);
-            match (&mut py_effect, card_combat) {
+            match (&mut py_effect.effect_kind, card_combat) {
                 // Snecko Skull: a positive Poison lands 1 higher
                 (
-                    PyEffect::ModifierDelta(PyEffectModifierDelta {
-                        kind: PyModifierKind::Poison,
+                    PyEffectKind::ModifierDelta(PyEffectKindModifierDelta {
+                        modifier_kind: PyModifierKind::Poison,
                         stacks,
-                        ..
                     }),
                     _,
                 ) if *stacks > 0 && has_relic(&state.id_relics, RelicName::SneckoSkull) => {
                     *stacks += 1
                 }
                 (
-                    PyEffect::DamagePhysical(PyEffectDamagePhysical { amount: damage, .. })
-                    | PyEffect::DamageFinisher(PyEffectDamageFinisher { damage, .. })
-                    | PyEffect::DamageFlechettes(PyEffectDamageFlechettes { damage, .. })
-                    | PyEffect::HeelHookProc(PyEffectHeelHookProc { damage, .. })
-                    | PyEffect::SkewerProc(PyEffectSkewerProc { damage, .. }),
+                    PyEffectKind::DamagePhysical(PyEffectKindDamagePhysical {
+                        amount: damage, ..
+                    })
+                    | PyEffectKind::DamageFinisher(PyEffectKindDamageFinisher { damage })
+                    | PyEffectKind::DamageFlechettes(PyEffectKindDamageFlechettes { damage })
+                    | PyEffectKind::HeelHookProc(PyEffectKindHeelHookProc { damage })
+                    | PyEffectKind::SkewerProc(PyEffectKindSkewerProc { damage }),
                     Some((card, cost, _)),
                 ) => *damage = adjusted_damage(state, card, cost, *damage, None),
                 (
-                    PyEffect::DamageMindBlast(PyEffectDamageMindBlast { damage, .. }),
+                    PyEffectKind::DamageMindBlast(PyEffectKindDamageMindBlast { damage }),
                     Some((card, cost, draw_pile_size)),
                 ) => *damage = adjusted_damage(state, card, cost, draw_pile_size, None),
                 (
-                    PyEffect::BlockGain(PyEffectBlockGain { amount: block, .. })
-                    | PyEffect::EscapePlanCheck(PyEffectEscapePlanCheck { block, .. }),
+                    PyEffectKind::BlockGain(PyEffectKindBlockGain { amount: block })
+                    | PyEffectKind::EscapePlanCheck(PyEffectKindEscapePlanCheck { block }),
                     Some(_),
                 ) => *block = adjusted_block(state, *block),
                 // Dodge and Roll's next-turn block scales like its block
                 (
-                    PyEffect::ModifierDelta(PyEffectModifierDelta {
-                        kind: PyModifierKind::NextTurnBlock,
+                    PyEffectKind::ModifierDelta(PyEffectKindModifierDelta {
+                        modifier_kind: PyModifierKind::NextTurnBlock,
                         stacks,
-                        ..
                     }),
                     Some(_),
                 ) => *stacks = adjusted_block(state, (*stacks).max(0) as u16) as i16,
@@ -410,23 +395,21 @@ fn adjusted_block(state: &GameState, base: u16) -> u16 {
     scale_block_gain(base, dex, has_modifier(mods_char, ModifierKind::Frail))
 }
 
-pub(crate) fn snapshot_effect_template(effect_template: &EffectTemplate) -> PyEffect {
-    snapshot_effect_rows(
-        effect_template.effect_kind,
-        effect_template.target_rule.map(Into::into),
-    )
+pub(crate) fn snapshot_effect_template(effect_template: &EffectTemplate) -> PyEffectTemplate {
+    PyEffectTemplate {
+        effect_kind: snapshot_effect_kind(effect_template.effect_kind),
+        target_rule: effect_template.target_rule.map(Into::into),
+    }
 }
 
-// A stored or pending Effect resolves its targets at dequeue, so it names none
 pub(crate) fn snapshot_effect(effect: &Effect) -> PyEffect {
-    let target = effect.target.map(|target| match target {
-        Target::Direct(_) => unreachable!("A stored or pending Effect names no entity"),
-        Target::Resolve(target_rule) => target_rule.into(),
-    });
-    snapshot_effect_rows(effect.effect_kind, target)
+    PyEffect {
+        effect_kind: snapshot_effect_kind(effect.effect_kind),
+        target: effect.target.map(Into::into),
+    }
 }
 
-fn snapshot_effect_rows(effect_kind: EffectKind, target: Option<PyTarget>) -> PyEffect {
+fn snapshot_effect_kind(effect_kind: EffectKind) -> PyEffectKind {
     match effect_kind {
         // A hit scaled as its play started is pushed at runtime only
         EffectKind::DamagePhysical {
@@ -436,234 +419,208 @@ fn snapshot_effect_rows(effect_kind: EffectKind, target: Option<PyTarget>) -> Py
             if_poisoned,
             block_from_hit,
             scaled_at: ScaledAt::Now,
-        } => PyEffect::DamagePhysical(PyEffectDamagePhysical {
+        } => PyEffectKind::DamagePhysical(PyEffectKindDamagePhysical {
             amount,
             instances,
             lifesteal,
             if_poisoned,
             block_from_hit,
-            target,
         }),
         EffectKind::HeelHookProc { damage } => {
-            PyEffect::HeelHookProc(PyEffectHeelHookProc { damage, target })
+            PyEffectKind::HeelHookProc(PyEffectKindHeelHookProc { damage })
         }
         EffectKind::SkewerProc { damage } => {
-            PyEffect::SkewerProc(PyEffectSkewerProc { damage, target })
+            PyEffectKind::SkewerProc(PyEffectKindSkewerProc { damage })
         }
         EffectKind::EscapePlanCheck { block } => {
-            PyEffect::EscapePlanCheck(PyEffectEscapePlanCheck { block, target })
+            PyEffectKind::EscapePlanCheck(PyEffectKindEscapePlanCheck { block })
         }
         EffectKind::GlassKnifeDecay { delta } => {
-            PyEffect::GlassKnifeDecay(PyEffectGlassKnifeDecay { delta, target })
+            PyEffectKind::GlassKnifeDecay(PyEffectKindGlassKnifeDecay { delta })
         }
         EffectKind::CardSetupSelect { free, bottom } => {
-            PyEffect::CardSetupSelect(PyEffectCardSetupSelect {
-                free,
-                bottom,
-                target,
-            })
+            PyEffectKind::CardSetupSelect(PyEffectKindCardSetupSelect { free, bottom })
         }
         EffectKind::CardNightmareSelect => {
-            PyEffect::CardNightmareSelect(PyEffectCardNightmareSelect { target })
+            PyEffectKind::CardNightmareSelect(PyEffectKindCardNightmareSelect)
         }
-        EffectKind::DistractionAdd => PyEffect::DistractionAdd(PyEffectDistractionAdd { target }),
+        EffectKind::DistractionAdd => PyEffectKind::DistractionAdd(PyEffectKindDistractionAdd),
         EffectKind::SetCostOverride {
             amount,
             only_reduce,
             random,
             scope,
-        } => PyEffect::SetCostOverride(PyEffectSetCostOverride {
+        } => PyEffectKind::SetCostOverride(PyEffectKindSetCostOverride {
             amount,
             only_reduce,
             random,
             scope: scope.into(),
-            target,
         }),
         EffectKind::DamageFinisher { damage } => {
-            PyEffect::DamageFinisher(PyEffectDamageFinisher { damage, target })
+            PyEffectKind::DamageFinisher(PyEffectKindDamageFinisher { damage })
         }
         EffectKind::DamageFlechettes { damage } => {
-            PyEffect::DamageFlechettes(PyEffectDamageFlechettes { damage, target })
+            PyEffectKind::DamageFlechettes(PyEffectKindDamageFlechettes { damage })
         }
-        EffectKind::UnloadDiscard => PyEffect::UnloadDiscard(PyEffectUnloadDiscard { target }),
+        EffectKind::UnloadDiscard => PyEffectKind::UnloadDiscard(PyEffectKindUnloadDiscard),
         EffectKind::StormOfSteelProc { upgraded } => {
-            PyEffect::StormOfSteelProc(PyEffectStormOfSteelProc { upgraded, target })
+            PyEffectKind::StormOfSteelProc(PyEffectKindStormOfSteelProc { upgraded })
         }
         EffectKind::SneakyStrikeProc { energy } => {
-            PyEffect::SneakyStrikeProc(PyEffectSneakyStrikeProc { energy, target })
+            PyEffectKind::SneakyStrikeProc(PyEffectKindSneakyStrikeProc { energy })
         }
-        EffectKind::BombArm { turns, damage } => PyEffect::BombArm(PyEffectBombArm {
-            turns,
-            damage,
-            target,
-        }),
-        EffectKind::LifestealHeal => PyEffect::LifestealHeal(PyEffectLifestealHeal { target }),
+        EffectKind::BombArm { turns, damage } => {
+            PyEffectKind::BombArm(PyEffectKindBombArm { turns, damage })
+        }
+        EffectKind::LifestealHeal => PyEffectKind::LifestealHeal(PyEffectKindLifestealHeal),
         EffectKind::BlockGain { amount } => {
-            PyEffect::BlockGain(PyEffectBlockGain { amount, target })
+            PyEffectKind::BlockGain(PyEffectKindBlockGain { amount })
         }
         EffectKind::ModifierDelta {
             modifier_kind,
             stacks,
-        } => PyEffect::ModifierDelta(PyEffectModifierDelta {
-            kind: modifier_kind.into(),
+        } => PyEffectKind::ModifierDelta(PyEffectKindModifierDelta {
+            modifier_kind: modifier_kind.into(),
             stacks,
-            target,
         }),
         EffectKind::ModifierMultiply {
             modifier_kind,
             factor,
-        } => PyEffect::ModifierMultiply(PyEffectModifierMultiply {
-            kind: modifier_kind.into(),
+        } => PyEffectKind::ModifierMultiply(PyEffectKindModifierMultiply {
+            modifier_kind: modifier_kind.into(),
             factor,
-            target,
         }),
-        EffectKind::EnergyDelta { sign, amount } => PyEffect::EnergyDelta(PyEffectEnergyDelta {
-            sign: sign.into(),
-            amount,
-            target,
-        }),
+        EffectKind::EnergyDelta { sign, amount } => {
+            PyEffectKind::EnergyDelta(PyEffectKindEnergyDelta {
+                sign: sign.into(),
+                amount,
+            })
+        }
         EffectKind::CardAdd {
             card_name,
             card_pile,
             count,
             upgraded,
-        } => PyEffect::CardAdd(PyEffectCardAdd {
+        } => PyEffectKind::CardAdd(PyEffectKindCardAdd {
             card_name: card_name.into(),
             card_pile: card_pile.into(),
             count,
             upgraded,
-            target,
         }),
-        EffectKind::CardDraw { count } => PyEffect::CardDraw(PyEffectCardDraw { count, target }),
+        EffectKind::CardDraw { count } => PyEffectKind::CardDraw(PyEffectKindCardDraw { count }),
         EffectKind::CardDrawUpTo { amount } => {
-            PyEffect::CardDrawUpTo(PyEffectCardDrawUpTo { amount, target })
+            PyEffectKind::CardDrawUpTo(PyEffectKindCardDrawUpTo { amount })
         }
-        EffectKind::CardDiscard { source: _ } => {
-            PyEffect::CardDiscard(PyEffectCardDiscard { target })
-        }
-        EffectKind::CardRetain => PyEffect::CardRetain(PyEffectCardRetain { target }),
+        EffectKind::CardDiscard { source: _ } => PyEffectKind::CardDiscard(PyEffectKindCardDiscard),
+        EffectKind::CardRetain => PyEffectKind::CardRetain(PyEffectKindCardRetain),
         // The draw pile sets the damage in combat; the Card's own base is 0
         EffectKind::DamageMindBlast => {
-            PyEffect::DamageMindBlast(PyEffectDamageMindBlast { damage: 0, target })
+            PyEffectKind::DamageMindBlast(PyEffectKindDamageMindBlast { damage: 0 })
         }
         EffectKind::ShuffleCardPileDiscardIntoCardPileDraw => {
-            PyEffect::ShuffleCardPileDiscardIntoCardPileDraw(
-                PyEffectShuffleCardPileDiscardIntoCardPileDraw { target },
+            PyEffectKind::ShuffleCardPileDiscardIntoCardPileDraw(
+                PyEffectKindShuffleCardPileDiscardIntoCardPileDraw,
             )
         }
-        EffectKind::GoldDelta { sign, amount } => PyEffect::GoldDelta(PyEffectGoldDelta {
+        EffectKind::GoldDelta { sign, amount } => PyEffectKind::GoldDelta(PyEffectKindGoldDelta {
             sign: sign.into(),
             amount: amount.into(),
-            target,
         }),
-        EffectKind::HealthDelta { sign, amount } => PyEffect::HealthDelta(PyEffectHealthDelta {
-            sign: sign.into(),
-            amount: amount.into(),
-            target,
-        }),
-        EffectKind::MaxHealthDelta { sign, amount } => {
-            PyEffect::MaxHealthDelta(PyEffectMaxHealthDelta {
+        EffectKind::HealthDelta { sign, amount } => {
+            PyEffectKind::HealthDelta(PyEffectKindHealthDelta {
                 sign: sign.into(),
                 amount: amount.into(),
-                target,
             })
         }
-        EffectKind::CardPurge => PyEffect::CardPurge(PyEffectCardPurge { target }),
-        EffectKind::CardDuplicate { card_pile } => PyEffect::CardDuplicate(PyEffectCardDuplicate {
-            card_pile: card_pile.into(),
-            target,
-        }),
+        EffectKind::MaxHealthDelta { sign, amount } => {
+            PyEffectKind::MaxHealthDelta(PyEffectKindMaxHealthDelta {
+                sign: sign.into(),
+                amount: amount.into(),
+            })
+        }
+        EffectKind::CardPurge => PyEffectKind::CardPurge(PyEffectKindCardPurge),
+        EffectKind::CardDuplicate { card_pile } => {
+            PyEffectKind::CardDuplicate(PyEffectKindCardDuplicate {
+                card_pile: card_pile.into(),
+            })
+        }
         EffectKind::CardTransform { upgraded } => {
-            PyEffect::CardTransform(PyEffectCardTransform { upgraded, target })
+            PyEffectKind::CardTransform(PyEffectKindCardTransform { upgraded })
         }
         EffectKind::RelicGrantRandom { tier, exclusion } => {
-            PyEffect::RelicGrantRandom(PyEffectRelicGrantRandom {
+            PyEffectKind::RelicGrantRandom(PyEffectKindRelicGrantRandom {
                 tier: tier.map(Into::into),
                 exclusion: exclusion.into(),
-                target,
             })
         }
-        EffectKind::RelicLose => PyEffect::RelicLose(PyEffectRelicLose { target }),
-        EffectKind::WheelSpin => PyEffect::WheelSpin(PyEffectWheelSpin { target }),
-        EffectKind::BonfireOffer => PyEffect::BonfireOffer(PyEffectBonfireOffer { target }),
-        EffectKind::CardBottle => PyEffect::CardBottle(PyEffectCardBottle { target }),
-        EffectKind::MonsterSpawn { name, .. } => PyEffect::MonsterSpawn(PyEffectMonsterSpawn {
-            name: name.into(),
-            target,
-        }),
-        EffectKind::CombatStart { .. } => PyEffect::CombatStart(PyEffectCombatStart { target }),
+        EffectKind::RelicLose => PyEffectKind::RelicLose(PyEffectKindRelicLose),
+        EffectKind::WheelSpin => PyEffectKind::WheelSpin(PyEffectKindWheelSpin),
+        EffectKind::BonfireOffer => PyEffectKind::BonfireOffer(PyEffectKindBonfireOffer),
+        EffectKind::CardBottle => PyEffectKind::CardBottle(PyEffectKindCardBottle),
+        EffectKind::MonsterSpawn { name, .. } => {
+            PyEffectKind::MonsterSpawn(PyEffectKindMonsterSpawn { name: name.into() })
+        }
+        EffectKind::CombatStart { .. } => PyEffectKind::CombatStart(PyEffectKindCombatStart),
         EffectKind::AdventurerSearch => {
-            PyEffect::AdventurerSearch(PyEffectAdventurerSearch { target })
+            PyEffectKind::AdventurerSearch(PyEffectKindAdventurerSearch)
         }
         EffectKind::RelicGrantSpecific { name } => {
-            PyEffect::RelicGrantSpecific(PyEffectRelicGrantSpecific {
-                name: name.into(),
-                target,
-            })
+            PyEffectKind::RelicGrantSpecific(PyEffectKindRelicGrantSpecific { name: name.into() })
         }
         EffectKind::EventAdvanceStage { delta } => {
-            PyEffect::EventAdvanceStage(PyEffectEventAdvanceStage { delta, target })
+            PyEffectKind::EventAdvanceStage(PyEffectKindEventAdvanceStage { delta })
         }
         EffectKind::ScrapOozeReach {
             chance,
             advance_on_miss,
-        } => PyEffect::ScrapOozeReach(PyEffectScrapOozeReach {
+        } => PyEffectKind::ScrapOozeReach(PyEffectKindScrapOozeReach {
             chance,
             advance_on_miss,
-            target,
         }),
-        EffectKind::EventConsume => PyEffect::EventConsume(PyEffectEventConsume { target }),
-        EffectKind::EventClose => PyEffect::EventClose(PyEffectEventClose { target }),
+        EffectKind::EventConsume => PyEffectKind::EventConsume(PyEffectKindEventConsume),
+        EffectKind::EventClose => PyEffectKind::EventClose(PyEffectKindEventClose),
         EffectKind::PotionAddRandom { limited, uniform } => {
-            PyEffect::PotionAddRandom(PyEffectPotionAddRandom {
-                limited,
-                uniform,
-                target,
-            })
+            PyEffectKind::PotionAddRandom(PyEffectKindPotionAddRandom { limited, uniform })
         }
-        EffectKind::PotionDiscard => PyEffect::PotionDiscard(PyEffectPotionDiscard { target }),
+        EffectKind::PotionDiscard => PyEffectKind::PotionDiscard(PyEffectKindPotionDiscard),
         EffectKind::RewardRollPotions { count, trigger } => {
-            PyEffect::RewardRollPotions(PyEffectRewardRollPotions {
+            PyEffectKind::RewardRollPotions(PyEffectKindRewardRollPotions {
                 count,
                 trigger: trigger.into(),
-                target,
             })
         }
-        EffectKind::RewardRollGold { amount } => PyEffect::RewardRollGold(PyEffectRewardRollGold {
-            amount: amount.into(),
-            target,
-        }),
+        EffectKind::RewardRollGold { amount } => {
+            PyEffectKind::RewardRollGold(PyEffectKindRewardRollGold {
+                amount: amount.into(),
+            })
+        }
         EffectKind::CardDiscoverRoll {
             card_kind,
             color,
             exclude,
             count,
-        } => PyEffect::CardDiscoverRoll(PyEffectCardDiscoverRoll {
-            kind: card_kind.map(Into::into),
+        } => PyEffectKind::CardDiscoverRoll(PyEffectKindCardDiscoverRoll {
+            card_kind: card_kind.map(Into::into),
             color: color.into(),
             exclude: exclude.iter().map(|&card_name| card_name.into()).collect(),
             count,
-            target,
         }),
-        EffectKind::CardUpgrade => PyEffect::CardUpgrade(PyEffectCardUpgrade { target }),
-        EffectKind::RestSmith => PyEffect::RestSmith(PyEffectRestSmith { target }),
-        EffectKind::RestToke => PyEffect::RestToke(PyEffectRestToke { target }),
+        EffectKind::CardUpgrade => PyEffectKind::CardUpgrade(PyEffectKindCardUpgrade),
+        EffectKind::RestSmith => PyEffectKind::RestSmith(PyEffectKindRestSmith),
+        EffectKind::RestToke => PyEffectKind::RestToke(PyEffectKindRestToke),
         EffectKind::CardDiscoverSelect {
             cost_zero,
             card_pile,
             copies,
-        } => PyEffect::CardDiscoverSelect(PyEffectCardDiscoverSelect {
+        } => PyEffectKind::CardDiscoverSelect(PyEffectKindCardDiscoverSelect {
             card_pile: card_pile.into(),
             copies,
             cost_zero: cost_zero.map(|cost_scope| cost_scope.into()),
-            target,
         }),
         // Rows and halted selections hold only the first pass; the landing pass is queued at runtime
-        EffectKind::CardAdopt { landing: false } => {
-            PyEffect::CardAdopt(PyEffectCardAdopt { target })
-        }
+        EffectKind::CardAdopt { landing: false } => PyEffectKind::CardAdopt(PyEffectKindCardAdopt),
         EffectKind::CardPileEventRollClear => {
-            PyEffect::CardPileEventRollClear(PyEffectCardPileEventRollClear { target })
+            PyEffectKind::CardPileEventRollClear(PyEffectKindCardPileEventRollClear)
         }
         EffectKind::CardAddRandom {
             color,
@@ -673,139 +630,121 @@ fn snapshot_effect_rows(effect_kind: EffectKind, target: Option<PyTarget>) -> Py
             cost_zero,
             upgraded,
             rarity,
-        } => PyEffect::CardAddRandom(PyEffectCardAddRandom {
+        } => PyEffectKind::CardAddRandom(PyEffectKindCardAddRandom {
             color: color.into(),
-            kind: card_kind.map(Into::into),
+            card_kind: card_kind.map(Into::into),
             card_pile: card_pile.into(),
             count,
             cost_zero: cost_zero.map(|cost_scope| cost_scope.into()),
             upgraded,
             rarity: rarity.map(Into::into),
-            target,
         }),
         EffectKind::CardDrawIfNoAttacks { count } => {
-            PyEffect::CardDrawIfNoAttacks(PyEffectCardDrawIfNoAttacks { count, target })
+            PyEffectKind::CardDrawIfNoAttacks(PyEffectKindCardDrawIfNoAttacks { count })
         }
         EffectKind::HandOfGreedProc { gold } => {
-            PyEffect::HandOfGreedProc(PyEffectHandOfGreedProc { gold, target })
+            PyEffectKind::HandOfGreedProc(PyEffectKindHandOfGreedProc { gold })
         }
         EffectKind::RitualDaggerProc { bump } => {
-            PyEffect::RitualDaggerProc(PyEffectRitualDaggerProc { bump, target })
+            PyEffectKind::RitualDaggerProc(PyEffectKindRitualDaggerProc { bump })
         }
-        EffectKind::CardExhaust => PyEffect::CardExhaust(PyEffectCardExhaust { target }),
+        EffectKind::CardExhaust => PyEffectKind::CardExhaust(PyEffectKindCardExhaust),
         EffectKind::CardMove {
             card_pile,
             cost_zero,
-        } => PyEffect::CardMove(PyEffectCardMove {
+        } => PyEffectKind::CardMove(PyEffectKindCardMove {
             card_pile: card_pile.into(),
             cost_zero: cost_zero.map(|cost_scope| cost_scope.into()),
-            target,
         }),
         EffectKind::CardPlayFromCardPileDrawTop => {
-            PyEffect::CardPlayFromCardPileDrawTop(PyEffectCardPlayFromCardPileDrawTop { target })
+            PyEffectKind::CardPlayFromCardPileDrawTop(PyEffectKindCardPlayFromCardPileDrawTop)
         }
-        EffectKind::Gamble { choose_discards } => PyEffect::Gamble(PyEffectGamble {
-            choose_discards,
-            target,
-        }),
-        EffectKind::CombatEnd { escaped_character } => PyEffect::CombatEnd(PyEffectCombatEnd {
-            escaped_character,
-            target,
-        }),
+        EffectKind::Gamble { choose_discards } => {
+            PyEffectKind::Gamble(PyEffectKindGamble { choose_discards })
+        }
+        EffectKind::CombatEnd { escaped_character } => {
+            PyEffectKind::CombatEnd(PyEffectKindCombatEnd { escaped_character })
+        }
         EffectKind::StrengthLoseTemp { stacks } => {
-            PyEffect::StrengthLoseTemp(PyEffectStrengthLoseTemp { stacks, target })
+            PyEffectKind::StrengthLoseTemp(PyEffectKindStrengthLoseTemp { stacks })
         }
-        EffectKind::MausoleumOpen => PyEffect::MausoleumOpen(PyEffectMausoleumOpen { target }),
+        EffectKind::MausoleumOpen => PyEffectKind::MausoleumOpen(PyEffectKindMausoleumOpen),
         EffectKind::KnowingSkullCostBump => {
-            PyEffect::KnowingSkullCostBump(PyEffectKnowingSkullCostBump { target })
+            PyEffectKind::KnowingSkullCostBump(PyEffectKindKnowingSkullCostBump)
         }
         EffectKind::JoustBet { on_owner } => {
-            PyEffect::JoustBet(PyEffectJoustBet { on_owner, target })
+            PyEffectKind::JoustBet(PyEffectKindJoustBet { on_owner })
         }
-        EffectKind::RelicGrantPool { pool } => PyEffect::RelicGrantPool(PyEffectRelicGrantPool {
-            pool: pool.iter().map(|&relic_name| relic_name.into()).collect(),
-            target,
-        }),
-        EffectKind::DebuffsClear => PyEffect::DebuffsClear(PyEffectDebuffsClear { target }),
+        EffectKind::RelicGrantPool { pool } => {
+            PyEffectKind::RelicGrantPool(PyEffectKindRelicGrantPool {
+                pool: pool.iter().map(|&relic_name| relic_name.into()).collect(),
+            })
+        }
+        EffectKind::DebuffsClear => PyEffectKind::DebuffsClear(PyEffectKindDebuffsClear),
         EffectKind::HexaghostBurnIncrease { count } => {
-            PyEffect::HexaghostBurnIncrease(PyEffectHexaghostBurnIncrease { count, target })
+            PyEffectKind::HexaghostBurnIncrease(PyEffectKindHexaghostBurnIncrease { count })
         }
         EffectKind::ModifierRemove { modifier_kind } => {
-            PyEffect::ModifierRemove(PyEffectModifierRemove {
-                kind: modifier_kind.into(),
-                target,
+            PyEffectKind::ModifierRemove(PyEffectKindModifierRemove {
+                modifier_kind: modifier_kind.into(),
             })
         }
         EffectKind::ModifierStrengthNegativeRemove => {
-            PyEffect::ModifierStrengthNegativeRemove(PyEffectModifierStrengthNegativeRemove {
-                target,
+            PyEffectKind::ModifierStrengthNegativeRemove(PyEffectKindModifierStrengthNegativeRemove)
+        }
+        EffectKind::MonsterEscape => PyEffectKind::MonsterEscape(PyEffectKindMonsterEscape),
+        EffectKind::MonsterRemove => PyEffectKind::MonsterRemove(PyEffectKindMonsterRemove),
+        EffectKind::MonsterSplit { name, .. } => {
+            PyEffectKind::MonsterSplit(PyEffectKindMonsterSplit { name: name.into() })
+        }
+        EffectKind::MonsterSummon { summon } => {
+            PyEffectKind::MonsterSummon(PyEffectKindMonsterSummon {
+                pool: summon
+                    .pool
+                    .iter()
+                    .map(|&monster_name| monster_name.into())
+                    .collect(),
             })
         }
-        EffectKind::MonsterEscape => PyEffect::MonsterEscape(PyEffectMonsterEscape { target }),
-        EffectKind::MonsterRemove => PyEffect::MonsterRemove(PyEffectMonsterRemove { target }),
-        EffectKind::MonsterSplit { name, .. } => PyEffect::MonsterSplit(PyEffectMonsterSplit {
-            name: name.into(),
-            target,
-        }),
-        EffectKind::MonsterSummon { summon } => PyEffect::MonsterSummon(PyEffectMonsterSummon {
-            pool: summon
-                .pool
-                .iter()
-                .map(|&monster_name| monster_name.into())
-                .collect(),
-            target,
-        }),
-        EffectKind::CardStasisSteal => {
-            PyEffect::CardStasisSteal(PyEffectCardStasisSteal { target })
-        }
+        EffectKind::CardStasisSteal => PyEffectKind::CardStasisSteal(PyEffectKindCardStasisSteal),
         EffectKind::RewardRollCards { bundles, trigger } => {
-            PyEffect::RewardRollCards(PyEffectRewardRollCards {
+            PyEffectKind::RewardRollCards(PyEffectKindRewardRollCards {
                 bundles,
                 trigger: trigger.into(),
-                target,
             })
         }
         EffectKind::LibraryCardsRoll => {
-            PyEffect::LibraryCardsRoll(PyEffectLibraryCardsRoll { target })
+            PyEffectKind::LibraryCardsRoll(PyEffectKindLibraryCardsRoll)
         }
         EffectKind::NeowCardsRoll {
             colorless,
             rare_only,
-        } => PyEffect::NeowCardsRoll(PyEffectNeowCardsRoll {
+        } => PyEffectKind::NeowCardsRoll(PyEffectKindNeowCardsRoll {
             colorless,
             rare_only,
-            target,
         }),
         // Static defs stage only pool rolls (Cursed Tome's book)
         EffectKind::RewardRollRelic {
             roll: RelicRoll::Pool(pool),
             ..
-        } => PyEffect::RewardRollRelic(PyEffectRewardRollRelic {
+        } => PyEffectKind::RewardRollRelic(PyEffectKindRewardRollRelic {
             pool: pool.iter().map(|&relic_name| relic_name.into()).collect(),
-            target,
         }),
-        EffectKind::DamageDeal { amount, lifesteal } => PyEffect::DamageDeal(PyEffectDamageDeal {
-            amount,
-            lifesteal,
-            target,
-        }),
-        EffectKind::MatchFlipSeen => PyEffect::MatchFlipSeen(PyEffectMatchFlipSeen { target }),
-        EffectKind::MatchFlipUnseen => {
-            PyEffect::MatchFlipUnseen(PyEffectMatchFlipUnseen { target })
+        EffectKind::DamageDeal { amount, lifesteal } => {
+            PyEffectKind::DamageDeal(PyEffectKindDamageDeal { amount, lifesteal })
         }
-        EffectKind::HalfDeadRebirth => {
-            PyEffect::HalfDeadRebirth(PyEffectHalfDeadRebirth { target })
-        }
-        EffectKind::HealthSet { amount } => PyEffect::HealthSet(PyEffectHealthSet {
+        EffectKind::MatchFlipSeen => PyEffectKind::MatchFlipSeen(PyEffectKindMatchFlipSeen),
+        EffectKind::MatchFlipUnseen => PyEffectKind::MatchFlipUnseen(PyEffectKindMatchFlipUnseen),
+        EffectKind::HalfDeadRebirth => PyEffectKind::HalfDeadRebirth(PyEffectKindHalfDeadRebirth),
+        EffectKind::HealthSet { amount } => PyEffectKind::HealthSet(PyEffectKindHealthSet {
             amount: amount.into(),
-            target,
         }),
         EffectKind::RoomEnter {
             location: Location::BossRoom,
             landing: false,
-        } => PyEffect::RoomEnter(PyEffectRoomEnter { target }),
+        } => PyEffectKind::RoomEnter(PyEffectKindRoomEnter),
         EffectKind::PhilosopherStoneProc => {
-            PyEffect::PhilosopherStoneProc(PyEffectPhilosopherStoneProc { target })
+            PyEffectKind::PhilosopherStoneProc(PyEffectKindPhilosopherStoneProc)
         }
         other => unreachable!(
             "snapshot_effect: unexpected EffectKind on static Card effect: {:?}",

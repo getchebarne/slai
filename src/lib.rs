@@ -90,6 +90,8 @@ mod _slai {
     #[pymodule_export]
     use super::ffi::PyCharacter;
     #[pymodule_export]
+    use super::ffi::PyEffect;
+    #[pymodule_export]
     use super::ffi::PyEnergy;
     #[pymodule_export]
     use super::ffi::PyEventOption;
@@ -110,7 +112,7 @@ mod _slai {
     #[pymodule_export]
     use super::ffi::PyRoom;
     #[pymodule_export]
-    use super::ffi::PyTarget;
+    use super::ffi::PyTargetRule;
     // Unit enums
     #[pymodule_export]
     use super::ffi::PyCandidateFilter;
@@ -182,187 +184,187 @@ mod _slai {
     #[pymodule_export]
     use super::ffi::PyCostScope;
     #[pymodule_export]
-    use super::ffi::PyEffectAdventurerSearch;
+    use super::ffi::PyEffectKindAdventurerSearch;
     #[pymodule_export]
-    use super::ffi::PyEffectBlockGain;
+    use super::ffi::PyEffectKindBlockGain;
     #[pymodule_export]
-    use super::ffi::PyEffectBombArm;
+    use super::ffi::PyEffectKindBombArm;
     #[pymodule_export]
-    use super::ffi::PyEffectBonfireOffer;
+    use super::ffi::PyEffectKindBonfireOffer;
     #[pymodule_export]
-    use super::ffi::PyEffectCardAdd;
+    use super::ffi::PyEffectKindCardAdd;
     #[pymodule_export]
-    use super::ffi::PyEffectCardAddRandom;
+    use super::ffi::PyEffectKindCardAddRandom;
     #[pymodule_export]
-    use super::ffi::PyEffectCardAdopt;
+    use super::ffi::PyEffectKindCardAdopt;
     #[pymodule_export]
-    use super::ffi::PyEffectCardBottle;
+    use super::ffi::PyEffectKindCardBottle;
     #[pymodule_export]
-    use super::ffi::PyEffectCardDiscard;
+    use super::ffi::PyEffectKindCardDiscard;
     #[pymodule_export]
-    use super::ffi::PyEffectCardDiscoverRoll;
+    use super::ffi::PyEffectKindCardDiscoverRoll;
     #[pymodule_export]
-    use super::ffi::PyEffectCardDiscoverSelect;
+    use super::ffi::PyEffectKindCardDiscoverSelect;
     #[pymodule_export]
-    use super::ffi::PyEffectCardDraw;
+    use super::ffi::PyEffectKindCardDraw;
     #[pymodule_export]
-    use super::ffi::PyEffectCardDrawIfNoAttacks;
+    use super::ffi::PyEffectKindCardDrawIfNoAttacks;
     #[pymodule_export]
-    use super::ffi::PyEffectCardDrawUpTo;
+    use super::ffi::PyEffectKindCardDrawUpTo;
     #[pymodule_export]
-    use super::ffi::PyEffectCardDuplicate;
+    use super::ffi::PyEffectKindCardDuplicate;
     #[pymodule_export]
-    use super::ffi::PyEffectCardExhaust;
+    use super::ffi::PyEffectKindCardExhaust;
     #[pymodule_export]
-    use super::ffi::PyEffectCardMove;
+    use super::ffi::PyEffectKindCardMove;
     #[pymodule_export]
-    use super::ffi::PyEffectCardNightmareSelect;
+    use super::ffi::PyEffectKindCardNightmareSelect;
     #[pymodule_export]
-    use super::ffi::PyEffectCardPileEventRollClear;
+    use super::ffi::PyEffectKindCardPileEventRollClear;
     #[pymodule_export]
-    use super::ffi::PyEffectCardPlayFromCardPileDrawTop;
+    use super::ffi::PyEffectKindCardPlayFromCardPileDrawTop;
     #[pymodule_export]
-    use super::ffi::PyEffectCardPurge;
+    use super::ffi::PyEffectKindCardPurge;
     #[pymodule_export]
-    use super::ffi::PyEffectCardRetain;
+    use super::ffi::PyEffectKindCardRetain;
     #[pymodule_export]
-    use super::ffi::PyEffectCardSetupSelect;
+    use super::ffi::PyEffectKindCardSetupSelect;
     #[pymodule_export]
-    use super::ffi::PyEffectCardStasisSteal;
+    use super::ffi::PyEffectKindCardStasisSteal;
     #[pymodule_export]
-    use super::ffi::PyEffectCardTransform;
+    use super::ffi::PyEffectKindCardTransform;
     #[pymodule_export]
-    use super::ffi::PyEffectCardUpgrade;
+    use super::ffi::PyEffectKindCardUpgrade;
     #[pymodule_export]
-    use super::ffi::PyEffectCombatEnd;
+    use super::ffi::PyEffectKindCombatEnd;
     #[pymodule_export]
-    use super::ffi::PyEffectCombatStart;
+    use super::ffi::PyEffectKindCombatStart;
     #[pymodule_export]
-    use super::ffi::PyEffectDamageDeal;
+    use super::ffi::PyEffectKindDamageDeal;
     #[pymodule_export]
-    use super::ffi::PyEffectDamageFinisher;
+    use super::ffi::PyEffectKindDamageFinisher;
     #[pymodule_export]
-    use super::ffi::PyEffectDamageFlechettes;
+    use super::ffi::PyEffectKindDamageFlechettes;
     #[pymodule_export]
-    use super::ffi::PyEffectDamageMindBlast;
+    use super::ffi::PyEffectKindDamageMindBlast;
     #[pymodule_export]
-    use super::ffi::PyEffectDamagePhysical;
+    use super::ffi::PyEffectKindDamagePhysical;
     #[pymodule_export]
-    use super::ffi::PyEffectDebuffsClear;
+    use super::ffi::PyEffectKindDebuffsClear;
     #[pymodule_export]
-    use super::ffi::PyEffectDistractionAdd;
+    use super::ffi::PyEffectKindDistractionAdd;
     #[pymodule_export]
-    use super::ffi::PyEffectEnergyDelta;
+    use super::ffi::PyEffectKindEnergyDelta;
     #[pymodule_export]
-    use super::ffi::PyEffectEscapePlanCheck;
+    use super::ffi::PyEffectKindEscapePlanCheck;
     #[pymodule_export]
-    use super::ffi::PyEffectEventAdvanceStage;
+    use super::ffi::PyEffectKindEventAdvanceStage;
     #[pymodule_export]
-    use super::ffi::PyEffectEventClose;
+    use super::ffi::PyEffectKindEventClose;
     #[pymodule_export]
-    use super::ffi::PyEffectEventConsume;
+    use super::ffi::PyEffectKindEventConsume;
     #[pymodule_export]
-    use super::ffi::PyEffectGamble;
+    use super::ffi::PyEffectKindGamble;
     #[pymodule_export]
-    use super::ffi::PyEffectGlassKnifeDecay;
+    use super::ffi::PyEffectKindGlassKnifeDecay;
     #[pymodule_export]
-    use super::ffi::PyEffectGoldDelta;
+    use super::ffi::PyEffectKindGoldDelta;
     #[pymodule_export]
-    use super::ffi::PyEffectHalfDeadRebirth;
+    use super::ffi::PyEffectKindHalfDeadRebirth;
     #[pymodule_export]
-    use super::ffi::PyEffectHandOfGreedProc;
+    use super::ffi::PyEffectKindHandOfGreedProc;
     #[pymodule_export]
-    use super::ffi::PyEffectHealthDelta;
+    use super::ffi::PyEffectKindHealthDelta;
     #[pymodule_export]
-    use super::ffi::PyEffectHealthSet;
+    use super::ffi::PyEffectKindHealthSet;
     #[pymodule_export]
-    use super::ffi::PyEffectHeelHookProc;
+    use super::ffi::PyEffectKindHeelHookProc;
     #[pymodule_export]
-    use super::ffi::PyEffectHexaghostBurnIncrease;
+    use super::ffi::PyEffectKindHexaghostBurnIncrease;
     #[pymodule_export]
-    use super::ffi::PyEffectJoustBet;
+    use super::ffi::PyEffectKindJoustBet;
     #[pymodule_export]
-    use super::ffi::PyEffectKnowingSkullCostBump;
+    use super::ffi::PyEffectKindKnowingSkullCostBump;
     #[pymodule_export]
-    use super::ffi::PyEffectLibraryCardsRoll;
+    use super::ffi::PyEffectKindLibraryCardsRoll;
     #[pymodule_export]
-    use super::ffi::PyEffectLifestealHeal;
+    use super::ffi::PyEffectKindLifestealHeal;
     #[pymodule_export]
-    use super::ffi::PyEffectMatchFlipSeen;
+    use super::ffi::PyEffectKindMatchFlipSeen;
     #[pymodule_export]
-    use super::ffi::PyEffectMatchFlipUnseen;
+    use super::ffi::PyEffectKindMatchFlipUnseen;
     #[pymodule_export]
-    use super::ffi::PyEffectMausoleumOpen;
+    use super::ffi::PyEffectKindMausoleumOpen;
     #[pymodule_export]
-    use super::ffi::PyEffectMaxHealthDelta;
+    use super::ffi::PyEffectKindMaxHealthDelta;
     #[pymodule_export]
-    use super::ffi::PyEffectModifierDelta;
+    use super::ffi::PyEffectKindModifierDelta;
     #[pymodule_export]
-    use super::ffi::PyEffectModifierMultiply;
+    use super::ffi::PyEffectKindModifierMultiply;
     #[pymodule_export]
-    use super::ffi::PyEffectModifierRemove;
+    use super::ffi::PyEffectKindModifierRemove;
     #[pymodule_export]
-    use super::ffi::PyEffectModifierStrengthNegativeRemove;
+    use super::ffi::PyEffectKindModifierStrengthNegativeRemove;
     #[pymodule_export]
-    use super::ffi::PyEffectMonsterEscape;
+    use super::ffi::PyEffectKindMonsterEscape;
     #[pymodule_export]
-    use super::ffi::PyEffectMonsterRemove;
+    use super::ffi::PyEffectKindMonsterRemove;
     #[pymodule_export]
-    use super::ffi::PyEffectMonsterSpawn;
+    use super::ffi::PyEffectKindMonsterSpawn;
     #[pymodule_export]
-    use super::ffi::PyEffectMonsterSplit;
+    use super::ffi::PyEffectKindMonsterSplit;
     #[pymodule_export]
-    use super::ffi::PyEffectMonsterSummon;
+    use super::ffi::PyEffectKindMonsterSummon;
     #[pymodule_export]
-    use super::ffi::PyEffectNeowCardsRoll;
+    use super::ffi::PyEffectKindNeowCardsRoll;
     #[pymodule_export]
-    use super::ffi::PyEffectPhilosopherStoneProc;
+    use super::ffi::PyEffectKindPhilosopherStoneProc;
     #[pymodule_export]
-    use super::ffi::PyEffectPotionAddRandom;
+    use super::ffi::PyEffectKindPotionAddRandom;
     #[pymodule_export]
-    use super::ffi::PyEffectPotionDiscard;
+    use super::ffi::PyEffectKindPotionDiscard;
     #[pymodule_export]
-    use super::ffi::PyEffectRelicGrantPool;
+    use super::ffi::PyEffectKindRelicGrantPool;
     #[pymodule_export]
-    use super::ffi::PyEffectRelicGrantRandom;
+    use super::ffi::PyEffectKindRelicGrantRandom;
     #[pymodule_export]
-    use super::ffi::PyEffectRelicGrantSpecific;
+    use super::ffi::PyEffectKindRelicGrantSpecific;
     #[pymodule_export]
-    use super::ffi::PyEffectRelicLose;
+    use super::ffi::PyEffectKindRelicLose;
     #[pymodule_export]
-    use super::ffi::PyEffectRestSmith;
+    use super::ffi::PyEffectKindRestSmith;
     #[pymodule_export]
-    use super::ffi::PyEffectRestToke;
+    use super::ffi::PyEffectKindRestToke;
     #[pymodule_export]
-    use super::ffi::PyEffectRewardRollCards;
+    use super::ffi::PyEffectKindRewardRollCards;
     #[pymodule_export]
-    use super::ffi::PyEffectRewardRollGold;
+    use super::ffi::PyEffectKindRewardRollGold;
     #[pymodule_export]
-    use super::ffi::PyEffectRewardRollPotions;
+    use super::ffi::PyEffectKindRewardRollPotions;
     #[pymodule_export]
-    use super::ffi::PyEffectRewardRollRelic;
+    use super::ffi::PyEffectKindRewardRollRelic;
     #[pymodule_export]
-    use super::ffi::PyEffectRitualDaggerProc;
+    use super::ffi::PyEffectKindRitualDaggerProc;
     #[pymodule_export]
-    use super::ffi::PyEffectRoomEnter;
+    use super::ffi::PyEffectKindRoomEnter;
     #[pymodule_export]
-    use super::ffi::PyEffectScrapOozeReach;
+    use super::ffi::PyEffectKindScrapOozeReach;
     #[pymodule_export]
-    use super::ffi::PyEffectSetCostOverride;
+    use super::ffi::PyEffectKindSetCostOverride;
     #[pymodule_export]
-    use super::ffi::PyEffectShuffleCardPileDiscardIntoCardPileDraw;
+    use super::ffi::PyEffectKindShuffleCardPileDiscardIntoCardPileDraw;
     #[pymodule_export]
-    use super::ffi::PyEffectSkewerProc;
+    use super::ffi::PyEffectKindSkewerProc;
     #[pymodule_export]
-    use super::ffi::PyEffectSneakyStrikeProc;
+    use super::ffi::PyEffectKindSneakyStrikeProc;
     #[pymodule_export]
-    use super::ffi::PyEffectStormOfSteelProc;
+    use super::ffi::PyEffectKindStormOfSteelProc;
     #[pymodule_export]
-    use super::ffi::PyEffectStrengthLoseTemp;
+    use super::ffi::PyEffectKindStrengthLoseTemp;
     #[pymodule_export]
-    use super::ffi::PyEffectUnloadDiscard;
+    use super::ffi::PyEffectKindUnloadDiscard;
     #[pymodule_export]
-    use super::ffi::PyEffectWheelSpin;
+    use super::ffi::PyEffectKindWheelSpin;
     #[pymodule_export]
     use super::ffi::PyEvent;
     #[pymodule_export]
@@ -393,9 +395,13 @@ mod _slai {
     use super::ffi::PySelectionKindSingle;
     #[pymodule_export]
     use super::ffi::PyShop;
+    #[pymodule_export]
+    use super::ffi::PyTargetResolve;
     // Content catalog: template classes + state-free enumeration functions
     #[pymodule_export]
     use super::ffi::PyCardTemplate;
+    #[pymodule_export]
+    use super::ffi::PyEffectTemplate;
     #[pymodule_export]
     use super::ffi::PyEventName;
     #[pymodule_export]
