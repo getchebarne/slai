@@ -17,7 +17,6 @@ use crate::effect::EFFECT_ZERO;
 use crate::effect::Effect;
 use crate::modifier::MODIFIERS_ZERO;
 use crate::modifier::Modifiers;
-use crate::monsters::MonsterMoveTemplate;
 use crate::types::CardColor;
 use crate::types::CardKind;
 use crate::types::CardName;
@@ -86,6 +85,21 @@ pub enum IntentKind {
     Unknown,
 }
 
+// A Monster's own move, made from its template's at spawn
+#[derive(Debug, Clone, Copy)]
+pub struct MonsterMove {
+    pub effects: [Effect; MAX_EFFECTS_PER_MOVE],
+    pub effects_len: u8,
+    pub intent: IntentKind,
+}
+
+// Filler for the slots of a Monster's move array past its length
+pub const MONSTER_MOVE_ZERO: MonsterMove = MonsterMove {
+    effects: [EFFECT_ZERO; MAX_EFFECTS_PER_MOVE],
+    effects_len: 0,
+    intent: IntentKind::Unknown,
+};
+
 // Fat Entity
 #[derive(Debug, Clone, Copy)]
 pub struct Entity {
@@ -107,7 +121,8 @@ pub struct Entity {
     // Monster-only
     pub monster_name: MonsterName,
     pub monster_kind: MonsterKind,
-    pub monster_moves: &'static [MonsterMoveTemplate],
+    pub monster_moves: [MonsterMove; MAX_MONSTER_MOVES],
+    pub monster_moves_len: u8,
     pub monster_move_current: Option<usize>,
     pub monster_move_effects: [Effect; MAX_EFFECTS_PER_MOVE], // The current move's effects, with the values it locked when chosen (Divider's damage, Multi-Stab's and Nom's hits, Twin Slam's Mode Shift)
     pub monster_move_effects_len: u8,
@@ -199,7 +214,8 @@ pub const ENTITY_ZERO: Entity = Entity {
     monster_half_dead: false,
     monster_name: MonsterName::Cultist,
     monster_kind: MonsterKind::Normal,
-    monster_moves: &[],
+    monster_moves: [MONSTER_MOVE_ZERO; MAX_MONSTER_MOVES],
+    monster_moves_len: 0,
     monster_move_current: None,
     monster_move_effects: [EFFECT_ZERO; MAX_EFFECTS_PER_MOVE],
     monster_move_effects_len: 0,

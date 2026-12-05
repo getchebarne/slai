@@ -75,10 +75,13 @@ use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
+use crate::effect::effects_from_templates;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
 use crate::entity::IntentKind;
+use crate::entity::MONSTER_MOVE_ZERO;
+use crate::entity::MonsterMove;
 use crate::modifier::MODIFIERS_ZERO;
 use crate::modifier::ModifierKind;
 use crate::modifier::Modifiers;
@@ -261,7 +264,7 @@ const fn assert_attacks_hit(monster_move_templates: &[MonsterMoveTemplate]) {
     }
 }
 
-// Move-use counts are indexed by move, so every move table must fit them
+// A Monster's moves and move-use counts are indexed by move, so every move table must fit them
 const _: () = {
     let mut idx = 0;
     while idx < ALL_MONSTERS.len() {
@@ -961,15 +964,27 @@ pub const fn make_entity_monster(
     monster_kind: MonsterKind,
     vitals: Vitals,
     modifiers: Modifiers,
-    moves: &'static [MonsterMoveTemplate],
+    monster_move_templates: &[MonsterMoveTemplate],
 ) -> Entity {
+    let mut monster_moves = [MONSTER_MOVE_ZERO; MAX_MONSTER_MOVES];
+    let mut idx = 0;
+    while idx < monster_move_templates.len() {
+        monster_moves[idx] = MonsterMove {
+            effects: effects_from_templates(&monster_move_templates[idx].effect_templates),
+            effects_len: monster_move_templates[idx].effect_templates_len,
+            intent: monster_move_templates[idx].intent,
+        };
+        idx += 1;
+    }
+
     Entity {
         kind: EntityKind::Monster,
         vitals,
         modifiers,
         monster_name: name,
         monster_kind,
-        monster_moves: moves,
+        monster_moves,
+        monster_moves_len: monster_move_templates.len() as u8,
         ..ENTITY_ZERO
     }
 }
