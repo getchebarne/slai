@@ -105,23 +105,27 @@ pub fn context_focus(state: &GameState) -> Focus {
 
 // Untargeted tail-queue, shared by the reward recipes
 pub fn queue_effect_untargeted(state: &mut GameState, kind: EffectKind) {
-    state.effect_queue.push_back(Effect {
-        effect_kind: kind,
-        id_source: None,
-        target: None,
-    });
+    state.effect_queue.push_back((
+        None,
+        Effect {
+            effect_kind: kind,
+            target: None,
+        },
+    ));
 }
 
 // The MaxHealthDelta handler queues the matching heal itself
 pub fn increase_max_hp(state: &mut GameState, id_character: usize, amount: u16) {
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::MaxHealthDelta {
-            sign: DeltaSign::Gain,
-            amount: Amount::Absolute(amount),
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::MaxHealthDelta {
+                sign: DeltaSign::Gain,
+                amount: Amount::Absolute(amount),
+            },
+            target: Some(Target::Direct(id_character)),
         },
-        id_source: None,
-        target: Some(Target::Direct(id_character)),
-    });
+    ));
 }
 
 // Append an Entity to the arena; returns the assigned id

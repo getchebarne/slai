@@ -16,11 +16,13 @@ pub fn process_effect_shuffle_relic_hooks(state: &mut GameState) {
 
     // Abacus: reshuffling the discard pile grants 6 block
     if has_relic(&state.id_relics, RelicName::Abacus) {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::BlockGain { amount: 6 },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::BlockGain { amount: 6 },
+                target: Some(Target::Direct(state.id_character)),
+            },
+        ));
     }
 
     // Persistent reshuffle counter
@@ -30,7 +32,7 @@ pub fn process_effect_shuffle_relic_hooks(state: &mut GameState) {
         for &effect_template in state.entities[id].relic_effect_templates_counter {
             state
                 .effect_queue
-                .push_back(effect_from_template(effect_template, None));
+                .push_back((Some(id), effect_from_template(effect_template)));
         }
     }
 }

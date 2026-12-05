@@ -92,22 +92,26 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     }
 
     // Set new block value (should be zero most of the time)
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::BlockSet { amount: new_block },
-        id_source: None,
-        target: Some(Target::Direct(state.id_character)),
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::BlockSet { amount: new_block },
+            target: Some(Target::Direct(state.id_character)),
+        },
+    ));
 
     // Phantasmal: gains double damage
     if has_modifier(modifiers, ModifierKind::Phantasmal) {
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::DoubleDamage,
-                stacks: 1,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::DoubleDamage,
+                    stacks: 1,
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        ));
     }
 
     let first_turn = *turn == 0;
@@ -180,7 +184,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 for &effect_template in relic.relic_effect_templates_combat_start {
                     state
                         .effect_buf
-                        .push(effect_from_template(effect_template, None));
+                        .push((Some(id_relic), effect_from_template(effect_template)));
                 }
             }
         }
@@ -194,13 +198,15 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
             })
             .count() as u16;
         if num_top > draw_count {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::CardDraw {
-                    count: num_top - draw_count,
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardDraw {
+                        count: num_top - draw_count,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: None,
-            });
+            ));
         }
 
         // Front-queued combat-start Relics, newest pickup first
@@ -210,17 +216,19 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 for &effect_template in relic.relic_effect_templates_combat_start {
                     state
                         .effect_buf
-                        .push(effect_from_template(effect_template, None));
+                        .push((Some(id_relic), effect_from_template(effect_template)));
                 }
             }
         }
     } else {
         // Round end: duration Modifiers tick (Character's, then Monsters')
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::ModifierTick,
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierTick,
+                target: Some(Target::Direct(state.id_character)),
+            },
+        ));
 
         // DuplicateNextCardPlay ticks down one stack at the round end; a last stack is removed, never left at 0
         if has_modifier(&modifiers, ModifierKind::DuplicateNextCardPlay) {
@@ -234,18 +242,22 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                     modifier_kind: ModifierKind::DuplicateNextCardPlay,
                 }
             };
-            state.effect_buf.push(Effect {
-                effect_kind: kind,
-                id_source: None,
-                target: Some(Target::Direct(state.id_character)),
-            });
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: kind,
+                    target: Some(Target::Direct(state.id_character)),
+                },
+            ));
         }
         for id_monster in id_monsters.iter().flatten().copied() {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::ModifierTick,
-                id_source: None,
-                target: Some(Target::Direct(id_monster)),
-            });
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::ModifierTick,
+                    target: Some(Target::Direct(id_monster)),
+                },
+            ));
         }
 
         // Turn-start Relics run before the draw; turn 1 defers them past the back-queued Relics
@@ -260,14 +272,16 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     // Next turn energy: apply and clear
     if has_modifier(&modifiers, ModifierKind::NextTurnEnergy) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::NextTurnEnergy);
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::EnergyDelta {
-                sign: DeltaSign::Gain,
-                amount: stacks.max(0) as u16,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::EnergyDelta {
+                    sign: DeltaSign::Gain,
+                    amount: stacks.max(0) as u16,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
         modifier_remove(
             &mut state.entities[state.id_character].modifiers,
             ModifierKind::NextTurnEnergy,
@@ -275,17 +289,19 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     }
 
     // The Card hooks below fire by priority, then by stamp, so the hand fills in the order they appeared
-    let mut hooks: Vec<((u8, u32), Effect)> = Vec::new();
+    let mut hooks = Vec::new();
 
     // Nightmare: each pending snapshot is its own hook and adds its copies
     for &(id_snapshot, seq) in id_card_pile_nightmare.iter() {
         hooks.push((
             (PRIORITY_DEFAULT, seq),
-            Effect {
-                effect_kind: EffectKind::CardNightmareSpawn,
-                id_source: None,
-                target: Some(Target::Direct(id_snapshot)),
-            },
+            (
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardNightmareSpawn,
+                    target: Some(Target::Direct(id_snapshot)),
+                },
+            ),
         ));
     }
 
@@ -294,16 +310,18 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::InfiniteBlades);
         hooks.push((
             hook_order(&modifiers, ModifierKind::InfiniteBlades),
-            Effect {
-                effect_kind: EffectKind::CardAdd {
-                    card_name: CardName::Shiv,
-                    card_pile: CardPile::Hand,
-                    count: stacks.max(0) as u16,
-                    upgraded: false,
+            (
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardAdd {
+                        card_name: CardName::Shiv,
+                        card_pile: CardPile::Hand,
+                        count: stacks.max(0) as u16,
+                        upgraded: false,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: None,
-            },
+            ),
         ));
     }
 
@@ -312,19 +330,21 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::Magnetism);
         hooks.push((
             hook_order(&modifiers, ModifierKind::Magnetism),
-            Effect {
-                effect_kind: EffectKind::CardAddRandom {
-                    color: CardColor::Colorless,
-                    card_kind: None,
-                    card_pile: CardPile::Hand,
-                    count: stacks.max(0) as u16,
-                    cost_zero: None,
-                    upgraded: false,
-                    rarity: None,
+            (
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardAddRandom {
+                        color: CardColor::Colorless,
+                        card_kind: None,
+                        card_pile: CardPile::Hand,
+                        count: stacks.max(0) as u16,
+                        cost_zero: None,
+                        upgraded: false,
+                        rarity: None,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: None,
-            },
+            ),
         ));
     }
 
@@ -334,11 +354,13 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         for _ in 0..stacks.max(0) {
             hooks.push((
                 hook_order(&modifiers, ModifierKind::Mayhem),
-                Effect {
-                    effect_kind: EffectKind::MayhemProc,
-                    id_source: None,
-                    target: None,
-                },
+                (
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::MayhemProc,
+                        target: None,
+                    },
+                ),
             ));
         }
     }
@@ -364,18 +386,20 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 for &effect_template in relic.relic_effect_templates_combat_start {
                     state
                         .effect_buf
-                        .push(effect_from_template(effect_template, None));
+                        .push((Some(id_relic), effect_from_template(effect_template)));
                 }
             }
         }
     }
 
     // Organic Card draw
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::CardDraw { count: draw_count },
-        id_source: None,
-        target: None,
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::CardDraw { count: draw_count },
+            target: None,
+        },
+    ));
 
     if first_turn {
         // Turn 1: back-queued combat-start Relics, pickup order
@@ -390,7 +414,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
                 for &effect_template in relic.relic_effect_templates_combat_start {
                     state
                         .effect_buf
-                        .push(effect_from_template(effect_template, None));
+                        .push((Some(id_relic), effect_from_template(effect_template)));
                 }
             }
         }
@@ -399,14 +423,16 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         if let Some(id) = state.id_relics[RelicName::PenNib as usize]
             && state.entities[id].relic_counter == 9
         {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::ModifierDelta {
-                    modifier_kind: ModifierKind::PenNib,
-                    stacks: 1,
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::PenNib,
+                        stacks: 1,
+                    },
+                    target: Some(Target::Direct(state.id_character)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(state.id_character)),
-            });
+            ));
         }
 
         // Turn 1: turn-start Relics follow the back-queued combat-start Relics and Pen Nib
@@ -424,23 +450,25 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
 
         // Pocketwatch: 3 or fewer Cards played last turn draws 3 more
         if relic.relic_name == RelicName::Pocketwatch && pocketwatch_draw {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::CardDraw { count: 3 },
-                id_source: None,
-                target: None,
-            });
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardDraw { count: 3 },
+                    target: None,
+                },
+            ));
         }
         if RELICS_TURN_START_POST_DRAW.contains(&relic.relic_name) {
             for &effect_template in relic.relic_effect_templates_turn_start {
                 state
                     .effect_buf
-                    .push(effect_from_template(effect_template, None));
+                    .push((Some(id_relic), effect_from_template(effect_template)));
             }
             if first_turn {
                 for &effect_template in relic.relic_effect_templates_combat_start {
                     state
                         .effect_buf
-                        .push(effect_from_template(effect_template, None));
+                        .push((Some(id_relic), effect_from_template(effect_template)));
                 }
             }
         }
@@ -451,58 +479,68 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     // Noxius Fumes: the Character gives Monsters `stacks` poison stacks
     if has_modifier(&modifiers, ModifierKind::NoxiousFumes) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::NoxiousFumes);
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Poison,
-                stacks,
+        state.effect_buf.push((
+            Some(state.id_character),
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Poison,
+                    stacks,
+                },
+                target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
             },
-            id_source: Some(state.id_character),
-            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
-        });
+        ));
     }
 
     // Draw Cards next turn (Predator, Doppelganger): apply and clear
     if has_modifier(&modifiers, ModifierKind::DrawCardNextTurn) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::DrawCardNextTurn);
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::CardDraw {
-                count: stacks.max(0) as u16,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDraw {
+                    count: stacks.max(0) as u16,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::ModifierRemove {
-                modifier_kind: ModifierKind::DrawCardNextTurn,
+        ));
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::DrawCardNextTurn,
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        ));
     }
 
     // Tools of the trade: draw `stacks`, discard `stacks`
     if has_modifier(&modifiers, ModifierKind::ToolsOfTheTrade) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::ToolsOfTheTrade);
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::CardDraw {
-                count: stacks.max(0) as u16,
-            },
-            id_source: None,
-            target: None,
-        });
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::CardDiscard {
-                source: DiscardSource::Explicit, // Triggers on-discard synergies
-            },
-            id_source: None,
-            target: Some(Target::Resolve(TargetRule {
-                candidate_pool: CandidatePool::CardPileHand,
-                filters: &[],
-                selection_kind: SelectionKind::Input {
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDraw {
                     count: stacks.max(0) as u16,
                 },
-            })),
-        });
+                target: None,
+            },
+        ));
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDiscard {
+                    source: DiscardSource::Explicit, // Triggers on-discard synergies
+                },
+                target: Some(Target::Resolve(TargetRule {
+                    candidate_pool: CandidatePool::CardPileHand,
+                    filters: &[],
+                    selection_kind: SelectionKind::Input {
+                        count: stacks.max(0) as u16,
+                    },
+                })),
+            },
+        ));
     }
 
     flush_effects_from_buf_to_queue_front(state);
@@ -512,7 +550,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
 fn push_relics_turn_start(
     id_relics_by_seq: &[usize],
     entities: &mut [Entity],
-    effect_buf: &mut Vec<Effect>,
+    effect_buf: &mut Vec<(Option<usize>, Effect)>,
     art_of_war_energy: bool,
 ) {
     for &id_relic in id_relics_by_seq {
@@ -522,7 +560,7 @@ fn push_relics_turn_start(
             RelicName::HappyFlower | RelicName::IncenseBurner => {
                 if trigger_relic_counter(relic) {
                     for &effect_template in relic.relic_effect_templates_counter {
-                        effect_buf.push(effect_from_template(effect_template, None));
+                        effect_buf.push((Some(id_relic), effect_from_template(effect_template)));
                     }
                 }
             }
@@ -536,28 +574,31 @@ fn push_relics_turn_start(
                     relic.relic_counter += 1;
                     if relic.relic_counter == relic.relic_counter_reset {
                         for &effect_template in relic.relic_effect_templates_counter {
-                            effect_buf.push(effect_from_template(effect_template, None));
+                            effect_buf
+                                .push((Some(id_relic), effect_from_template(effect_template)));
                         }
                     }
                 }
             }
 
             // Art of War: a turn with no Attack used gives 1 energy
-            RelicName::ArtOfWar if art_of_war_energy => effect_buf.push(Effect {
-                effect_kind: EffectKind::EnergyDelta {
-                    sign: DeltaSign::Gain,
-                    amount: 1,
+            RelicName::ArtOfWar if art_of_war_energy => effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::EnergyDelta {
+                        sign: DeltaSign::Gain,
+                        amount: 1,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: None,
-            }),
+            )),
             _ => {}
         }
 
         // Turn-start Relic effects (Mercury Hourglass)
         if !RELICS_TURN_START_POST_DRAW.contains(&relic.relic_name) {
             for &effect_template in relic.relic_effect_templates_turn_start {
-                effect_buf.push(effect_from_template(effect_template, None));
+                effect_buf.push((Some(id_relic), effect_from_template(effect_template)));
             }
         }
     }

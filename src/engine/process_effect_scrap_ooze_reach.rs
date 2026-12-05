@@ -12,25 +12,31 @@ pub fn process_effect_scrap_ooze_reach(state: &mut GameState, chance: u8, advanc
     // Success is (chance+1)-in-100; the 105 rung cannot fail
     let roll = state.rng.random_range(0..100) as u8;
     if roll as u16 + chance as u16 >= 99 {
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::RelicGrantRandom {
-                tier: None,
-                exclusion: RelicExclusion::Screenless,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::RelicGrantRandom {
+                    tier: None,
+                    exclusion: RelicExclusion::Screenless,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::EventConsume,
-            id_source: None,
-            target: None,
-        });
+        ));
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::EventConsume,
+                target: None,
+            },
+        ));
     } else if advance_on_miss {
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::EventAdvanceStage { delta: 1 },
-            id_source: None,
-            target: None,
-        });
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::EventAdvanceStage { delta: 1 },
+                target: None,
+            },
+        ));
     }
     flush_effects_from_buf_to_queue_front(state);
 }

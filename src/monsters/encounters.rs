@@ -387,16 +387,18 @@ fn roll_shape(rng: &mut impl Rng) -> MonsterName {
     }
 }
 
-fn push_monster_spawn(effects: &mut Vec<Effect>, name: MonsterName, slot: usize) {
-    effects.push(Effect {
-        effect_kind: EffectKind::MonsterSpawn {
-            name,
-            minion: false,
-            slot,
+fn push_monster_spawn(effects: &mut Vec<(Option<usize>, Effect)>, name: MonsterName, slot: usize) {
+    effects.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::MonsterSpawn {
+                name,
+                minion: false,
+                slot,
+            },
+            target: None,
         },
-        id_source: None,
-        target: None,
-    });
+    ));
 }
 
 // Queues the encounter's spawns, each into its roster slot, followed by `EffectKind::CombatStart`
@@ -502,11 +504,13 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
                     modifier_kind: ModifierKind::Metallicize,
                 },
             ] {
-                effects.push(Effect {
-                    effect_kind: kind,
-                    id_source: None,
-                    target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
-                });
+                effects.push((
+                    None,
+                    Effect {
+                        effect_kind: kind,
+                        target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
+                    },
+                ));
             }
         }
         MonsterEncounter::SphericGuardian => {
@@ -555,7 +559,7 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
         MonsterEncounter::GremlinLeader => {
             // Two weighted gremlins take the first two posts as Minions, then the leader
             for _ in 0..2 {
-                effects.push(effect_from_template(EFFECT_GREMLIN_SUMMON, None));
+                effects.push((None, effect_from_template(EFFECT_GREMLIN_SUMMON)));
             }
             push_monster_spawn(effects, MonsterName::GremlinLeader, 3);
         }
@@ -633,22 +637,26 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
             push_monster_spawn(effects, MonsterName::SpireSpear, 1);
 
             // The Character opens between the pair; the Shield behind it spawns holding Back Attack
-            effects.push(Effect {
-                effect_kind: EffectKind::ModifierDelta {
-                    modifier_kind: ModifierKind::Surrounded,
-                    stacks: 1,
+            effects.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::Surrounded,
+                        stacks: 1,
+                    },
+                    target: Some(Target::Resolve(TARGET_CHARACTER)),
                 },
-                id_source: None,
-                target: Some(Target::Resolve(TARGET_CHARACTER)),
-            });
+            ));
         }
         MonsterEncounter::CorruptHeart => push_monster_spawn(effects, MonsterName::CorruptHeart, 0),
     }
 
-    effects.push(Effect {
-        effect_kind: EffectKind::CombatStart { elite },
-        id_source: None,
-        target: None,
-    });
+    effects.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::CombatStart { elite },
+            target: None,
+        },
+    ));
     flush_effects_from_buf_to_queue_front(state);
 }

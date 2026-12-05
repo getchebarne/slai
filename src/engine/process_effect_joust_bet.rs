@@ -21,21 +21,25 @@ pub fn process_effect_joust_bet(state: &mut GameState, on_owner: bool) {
         } else {
             JOUST_PAYOUT_MURDERER
         };
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::GoldDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(payout),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::GoldDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(payout),
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
     }
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::GoldDelta {
-            sign: DeltaSign::Loss,
-            amount: Amount::Absolute(JOUST_STAKE),
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::GoldDelta {
+                sign: DeltaSign::Loss,
+                amount: Amount::Absolute(JOUST_STAKE),
+            },
+            target: None,
         },
-        id_source: None,
-        target: None,
-    });
+    ));
 }

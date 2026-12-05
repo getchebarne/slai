@@ -16,10 +16,12 @@ pub fn process_effect_card_draw_if_no_attacks(state: &mut GameState, count: u16)
         .iter()
         .any(|&id| state.entities[id].card_kind == CardKind::Attack);
     if !any_attack {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::CardDraw { count },
-            id_source: None,
-            target: None,
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDraw { count },
+                target: None,
+            },
+        ));
     }
 }

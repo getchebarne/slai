@@ -25,9 +25,11 @@ pub fn process_effect_escape_plan_check(
     if state.entities[id_card].card_kind != CardKind::Skill {
         return;
     }
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::BlockGain { amount: block },
+    state.effect_queue.push_front((
         id_source, // Dex and Frail apply
-        target: Some(Target::Direct(state.id_character)),
-    });
+        Effect {
+            effect_kind: EffectKind::BlockGain { amount: block },
+            target: Some(Target::Direct(state.id_character)),
+        },
+    ));
 }

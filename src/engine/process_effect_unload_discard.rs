@@ -18,13 +18,15 @@ pub fn process_effect_unload_discard(state: &mut GameState) {
     for idx in 0..id_card_pile_hand.len() {
         let id_card = id_card_pile_hand[idx];
         if state.entities[id_card].card_kind != CardKind::Attack {
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::CardDiscard {
-                    source: DiscardSource::ExplicitRelicsFirst, // Triggers on-discard synergies
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardDiscard {
+                        source: DiscardSource::ExplicitRelicsFirst, // Triggers on-discard synergies
+                    },
+                    target: Some(Target::Direct(id_card)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id_card)),
-            });
+            ));
         }
     }
 }

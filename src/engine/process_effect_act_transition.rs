@@ -26,14 +26,16 @@ pub fn process_effect_act_transition(state: &mut GameState) {
     } else {
         missing
     };
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::HealthDelta {
-            sign: DeltaSign::Gain,
-            amount: Amount::Absolute(amount),
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::HealthDelta {
+                sign: DeltaSign::Gain,
+                amount: Amount::Absolute(amount),
+            },
+            target: Some(Target::Direct(state.id_character)),
         },
-        id_source: None,
-        target: Some(Target::Direct(state.id_character)),
-    });
+    ));
 
     // Fresh map, with a burning elite while the Emerald Key isn't held; stale Room entities stay in the arena, unreachable via `id_rooms`
     state.map = generate_map(

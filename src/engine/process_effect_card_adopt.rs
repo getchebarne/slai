@@ -29,11 +29,13 @@ pub fn process_effect_card_adopt(id_target: Option<usize>, state: &mut GameState
         }
 
         // The Card lands once the queued work settles, so a Relic granted beside it sees it land
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::CardAdopt { landing: true },
-            id_source: None,
-            target: Some(Target::Direct(id_card)),
-        });
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardAdopt { landing: true },
+                target: Some(Target::Direct(id_card)),
+            },
+        ));
         return;
     }
 
@@ -42,28 +44,34 @@ pub fn process_effect_card_adopt(id_target: Option<usize>, state: &mut GameState
 
     // Du-Vu Doll: a Card landing in the deck recounts its Curses
     if has_relic(&state.id_relics, RelicName::DuVuDoll) {
-        state.effect_queue.push_front(EFFECT_DU_VU_DOLL_RECOUNT);
+        state
+            .effect_queue
+            .push_front((None, EFFECT_DU_VU_DOLL_RECOUNT));
     }
 
     // Frozen / Molten / Toxic Egg: matching kinds are upgraded in place, keeping what the Card grew
     if !card.card_upgraded && egg_upgrades_kind(card.card_kind, &state.id_relics) {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::CardUpgrade,
-            id_source: None,
-            target: Some(Target::Direct(id_card)),
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardUpgrade,
+                target: Some(Target::Direct(id_card)),
+            },
+        ));
     }
 
     // Ceramic Fish: 9 gold per Card that actually joins the deck
     if has_relic(&state.id_relics, RelicName::CeramicFish) {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::GoldDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(9),
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::GoldDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(9),
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        ));
     }
 
     // Darkstone Periapt: obtaining a Curse raises max HP by 6 (healed)

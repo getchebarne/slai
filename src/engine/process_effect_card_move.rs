@@ -41,16 +41,18 @@ pub fn process_effect_card_move(
 
     // Only a placed Card takes the cost break; one a full hand reroutes to discard takes none
     if placed && let Some(scope) = cost_zero {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::SetCostOverride {
-                amount: 0,
-                only_reduce: false,
-                random: false,
-                scope,
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::SetCostOverride {
+                    amount: 0,
+                    only_reduce: false,
+                    random: false,
+                    scope,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_target)),
-        });
+        ));
     }
 
     // Accuracy: a Card landing in the discard pile resets every Shiv in the hand
@@ -60,6 +62,8 @@ pub fn process_effect_card_move(
             ModifierKind::Accuracy,
         )
     {
-        state.effect_queue.push_front(EFFECT_ACCURACY_RESYNC_HAND);
+        state
+            .effect_queue
+            .push_front((None, EFFECT_ACCURACY_RESYNC_HAND));
     }
 }

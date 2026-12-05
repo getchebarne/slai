@@ -23,11 +23,13 @@ pub fn process_effect_card_add(
         for _ in 0..count {
             let card = get_card(card_name, upgraded);
             let id_card = push_entity(&mut state.entities, card);
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::CardAdopt { landing: false },
-                id_source: None,
-                target: Some(Target::Direct(id_card)),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardAdopt { landing: false },
+                    target: Some(Target::Direct(id_card)),
+                },
+            ));
         }
         return;
     }
@@ -41,28 +43,34 @@ pub fn process_effect_card_add(
     for _ in 0..count {
         let card = get_card(card_name, upgraded);
         let id_card = push_entity(&mut state.entities, card);
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::CardPlace { pile },
-            id_source: None,
-            target: Some(Target::Direct(id_card)),
-        });
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardPlace { pile },
+                target: Some(Target::Direct(id_card)),
+            },
+        ));
 
         // Accuracy: a new Shiv starts at its printed damage plus Accuracy, wherever it lands
         if has_accuracy && card_name == CardName::Shiv {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::AccuracyResync,
-                id_source: None,
-                target: Some(Target::Direct(id_card)),
-            });
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::AccuracyResync,
+                    target: Some(Target::Direct(id_card)),
+                },
+            ));
         }
 
         // A created Eviscerate starts its cost this turn at its combat cost less this turn's discards
         if card.card_cost_kind == CardCostKind::MinusDiscardsThisTurn {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::CardCostMinusDiscards,
-                id_source: None,
-                target: Some(Target::Direct(id_card)),
-            });
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardCostMinusDiscards,
+                    target: Some(Target::Direct(id_card)),
+                },
+            ));
         }
     }
     flush_effects_from_buf_to_queue_front(state);

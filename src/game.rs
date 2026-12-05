@@ -63,22 +63,22 @@ pub struct GameState {
     pub floor: u8,
 
     // Engine state
-    pub effect_queue: VecDeque<Effect>,
+    pub effect_queue: VecDeque<(Option<usize>, Effect)>,
 
     // Plays waiting their turn; the next one starts once effect_queue is empty
     pub card_play_queue: VecDeque<CardPlay>,
 
     // Turn phases, the CombatEnd of the last kill, the last escape or a Smoke Bomb, and the final boss's GameOver, waiting their turn; the next one starts once effect_queue and card_play_queue are empty
-    pub phase_queue: VecDeque<Effect>,
+    pub phase_queue: VecDeque<(Option<usize>, Effect)>,
 
     // Per-handler effect builder; drained back-to-front into queue front
-    pub effect_buf: Vec<Effect>,
+    pub effect_buf: Vec<(Option<usize>, Effect)>,
 
     // Per-resolve candidate buffer; cleared before each use
     pub effect_candidate_buf: Vec<usize>,
 
     // Halt overlay; cleared by the action handler that supplies the selection
-    pub effect_pending: Option<Effect>,
+    pub effect_pending: Option<(Option<usize>, Effect)>,
 
     // A pick's ids until the pick ends, from any pool; only a pick of several Cards leaves any at a halt
     pub id_selected: Vec<usize>,

@@ -28,38 +28,46 @@ pub fn process_effect_time_warp_proc(id_target: Option<usize>, state: &mut GameS
     // Each waiting draw-top play goes to its pile untriggered with its free play spent; every other waiting play is dropped
     for card_play in state.card_play_queue.drain(..) {
         if card_play.play_source == PlaySource::DrawTop {
-            state.effect_queue.push_back(Effect {
-                effect_kind: EffectKind::CardPlayRelocate,
-                id_source: None,
-                target: Some(Target::Direct(card_play.id_card)),
-            });
-            state.effect_queue.push_back(Effect {
-                effect_kind: EffectKind::CardFreePlaySpend,
-                id_source: None,
-                target: Some(Target::Direct(card_play.id_card)),
-            });
+            state.effect_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardPlayRelocate,
+                    target: Some(Target::Direct(card_play.id_card)),
+                },
+            ));
+            state.effect_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardFreePlaySpend,
+                    target: Some(Target::Direct(card_play.id_card)),
+                },
+            ));
         }
     }
 
     // The turn end waits for everything queued and every play still to come, ahead of a landing already waiting
     state.combat.turn_end_pending = true;
-    state.phase_queue.push_front(Effect {
-        effect_kind: EffectKind::TurnEndCharacter {
-            stage: TurnEndCharacterStage::FirstPass,
+    state.phase_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::TurnEndCharacter {
+                stage: TurnEndCharacterStage::FirstPass,
+            },
+            target: None,
         },
-        id_source: None,
-        target: None,
-    });
+    ));
 
     // Every living Monster gains Strength behind the relocations
     for id_monster in state.combat.id_monsters.iter().flatten().copied() {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Strength,
-                stacks: TIME_WARP_STRENGTH,
+        state.effect_queue.push_back((
+            Some(id_monster),
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
+                    stacks: TIME_WARP_STRENGTH,
+                },
+                target: Some(Target::Direct(id_monster)),
             },
-            id_source: Some(id_monster),
-            target: Some(Target::Direct(id_monster)),
-        });
+        ));
     }
 }

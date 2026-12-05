@@ -84,19 +84,21 @@ pub fn process_effect_chest_open(state: &mut GameState) {
 
     // Cursed Key: opening a chest adds a random Curse to the deck
     if has_relic(&state.id_relics, RelicName::CursedKey) {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::CardAddRandom {
-                color: CardColor::Curse,
-                card_kind: None,
-                card_pile: CardPile::Deck,
-                count: 1,
-                cost_zero: None,
-                upgraded: false,
-                rarity: Some(CardRarity::Curse),
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardAddRandom {
+                    color: CardColor::Curse,
+                    card_kind: None,
+                    card_pile: CardPile::Deck,
+                    count: 1,
+                    cost_zero: None,
+                    upgraded: false,
+                    rarity: Some(CardRarity::Curse),
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
     }
 
     // One d100 serves the gold chance and the Relic tier, keeping them correlated

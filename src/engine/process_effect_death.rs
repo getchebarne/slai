@@ -102,31 +102,39 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
 
         // The Awakened One's first form falls: at once the waiting Card plays are dropped, its debuffs, Curiosity and Unawakened go, and Rebirth is its move; Rebirth is set again behind everything queued
         if state.entities[id_target].monster_name == MonsterName::AwakenedOne {
-            let effect_move_update_rebirth = Effect {
-                effect_kind: EffectKind::MoveUpdate {
-                    move_override: Some(awakened_one::IDX_MOVE_REBIRTH),
-                },
-                id_source: None,
-                target: Some(Target::Direct(id_target)),
-            };
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::CardPlayQueueClear,
-                id_source: None,
-                target: None,
-            });
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::DebuffsClear,
-                id_source: None,
-                target: Some(Target::Direct(id_target)),
-            });
-            for kind in [ModifierKind::Curiosity, ModifierKind::Unawakened] {
-                state.effect_buf.push(Effect {
-                    effect_kind: EffectKind::ModifierRemove {
-                        modifier_kind: kind,
+            let effect_move_update_rebirth = (
+                None,
+                Effect {
+                    effect_kind: EffectKind::MoveUpdate {
+                        move_override: Some(awakened_one::IDX_MOVE_REBIRTH),
                     },
-                    id_source: None,
                     target: Some(Target::Direct(id_target)),
-                });
+                },
+            );
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardPlayQueueClear,
+                    target: None,
+                },
+            ));
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::DebuffsClear,
+                    target: Some(Target::Direct(id_target)),
+                },
+            ));
+            for kind in [ModifierKind::Curiosity, ModifierKind::Unawakened] {
+                state.effect_buf.push((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::ModifierRemove {
+                            modifier_kind: kind,
+                        },
+                        target: Some(Target::Direct(id_target)),
+                    },
+                ));
             }
             state.effect_buf.push(effect_move_update_rebirth);
             flush_effects_from_buf_to_queue_front(state);
@@ -136,13 +144,15 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         // A Darkling falls: every Modifier goes and Count is its move at once; Count is set again behind everything queued, over the roll its own attack queued
         if state.entities[id_target].monster_name == MonsterName::Darkling {
             modifier_clear(&mut state.entities[id_target].modifiers);
-            let effect_move_update_count = Effect {
-                effect_kind: EffectKind::MoveUpdate {
-                    move_override: Some(darkling::IDX_MOVE_COUNT),
+            let effect_move_update_count = (
+                None,
+                Effect {
+                    effect_kind: EffectKind::MoveUpdate {
+                        move_override: Some(darkling::IDX_MOVE_COUNT),
+                    },
+                    target: Some(Target::Direct(id_target)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id_target)),
-            };
+            );
             state.effect_queue.push_front(effect_move_update_count);
             state.effect_queue.push_back(effect_move_update_count);
         }
@@ -183,7 +193,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
 
         // The last kill ends the combat: no turn phase starts, and only the queued heals, block and damage resolve, Hand of Greed, Ritual Dagger and Beat of Death with them, and every queued routing still puts its Card in its pile
         state.phase_queue.clear();
-        state.effect_queue.retain(|e| {
+        state.effect_queue.retain(|(_, e)| {
             matches!(
                 e.effect_kind,
                 EffectKind::HealthDelta { .. }
@@ -202,13 +212,15 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         });
 
         // The combat closes once that work and all it sets off have resolved
-        state.phase_queue.push_back(Effect {
-            effect_kind: EffectKind::CombatEnd {
-                escaped_character: false,
+        state.phase_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::CombatEnd {
+                    escaped_character: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
         return;
     }
 
@@ -227,11 +239,13 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
     if minions_fall {
         for id_monster in id_monsters.iter() {
             if let Some(id) = *id_monster {
-                state.effect_queue.push_front(Effect {
-                    effect_kind: EffectKind::Death { with_leader: true },
-                    id_source: None,
-                    target: Some(Target::Direct(id)),
-                });
+                state.effect_queue.push_front((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::Death { with_leader: true },
+                        target: Some(Target::Direct(id)),
+                    },
+                ));
             }
         }
     }
@@ -239,11 +253,13 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
     // The last Darkling standing takes the half-dead ones down with it at once, in slot order; their on-death triggers wait at the back, where the last kill drops them
     if target.monster_name == MonsterName::Darkling && !was_half_dead {
         for &id_monster in id_monsters.iter().flatten().rev() {
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::Death { with_leader: false },
-                id_source: None,
-                target: Some(Target::Direct(id_monster)),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::Death { with_leader: false },
+                    target: Some(Target::Direct(id_monster)),
+                },
+            ));
         }
     }
 
@@ -254,13 +270,15 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
     if let Some(slot) = slot
         && let Some(id_card) = id_card_pile_stasis[slot].take()
     {
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::CardStasisReturn {
-                hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardStasisReturn {
+                    hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
+                },
+                target: Some(Target::Direct(id_card)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_card)),
-        });
+        ));
     }
 
     // Corpse Explosion, then the on-death Relics
@@ -270,11 +288,13 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
     if gremlins_flee {
         for id_monster in state.combat.id_monsters.iter() {
             if let Some(id) = *id_monster {
-                state.effect_buf.push(Effect {
-                    effect_kind: EffectKind::MonsterEscape,
-                    id_source: None,
-                    target: Some(Target::Direct(id)),
-                });
+                state.effect_buf.push((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::MonsterEscape,
+                        target: Some(Target::Direct(id)),
+                    },
+                ));
             }
         }
     }
@@ -285,19 +305,23 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
             if let Some(id) = *id_monster
                 && state.entities[id].monster_name == MonsterName::Cultist
             {
-                state.effect_buf.push(Effect {
-                    effect_kind: EffectKind::MonsterEscape,
-                    id_source: None,
-                    target: Some(Target::Direct(id)),
-                });
+                state.effect_buf.push((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::MonsterEscape,
+                        target: Some(Target::Direct(id)),
+                    },
+                ));
             }
         }
         push_on_death_triggers(state, id_target);
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::CardPlayQueueClear,
-            id_source: None,
-            target: None,
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardPlayQueueClear,
+                target: None,
+            },
+        ));
     }
 
     // The survivor's Back Attack ends at once, and Surrounded ends behind the staged effects
@@ -305,20 +329,24 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         &state.entities[id_character].modifiers,
         ModifierKind::Surrounded,
     ) {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::ModifierRemove {
-                modifier_kind: ModifierKind::BackAttack,
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::BackAttack,
+                },
+                target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
             },
-            id_source: None,
-            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
-        });
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::ModifierRemove {
-                modifier_kind: ModifierKind::Surrounded,
+        ));
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::Surrounded,
+                },
+                target: Some(Target::Direct(id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_character)),
-        });
+        ));
     }
 
     // The staged effects land behind everything queued; while minions fall with their leader, its death and theirs land them at once
@@ -331,14 +359,16 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
     // Spore Cloud: the Character gains Vulnerable at once
     let modifiers = &state.entities[id_target].modifiers;
     if has_modifier(modifiers, ModifierKind::SporeCloud) {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Vulnerable,
-                stacks: modifier_stacks(modifiers, ModifierKind::SporeCloud),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Vulnerable,
+                    stacks: modifier_stacks(modifiers, ModifierKind::SporeCloud),
+                },
+                target: Some(Target::Direct(id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_character)),
-        });
+        ));
     }
 }
 
@@ -351,14 +381,16 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
         let damage = target.vitals.health_max.saturating_mul(
             modifier_stacks(&target.modifiers, ModifierKind::CorpseExplosion).max(0) as u16,
         );
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::DamageDeal {
-                amount: damage,
-                lifesteal: false,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::DamageDeal {
+                    amount: damage,
+                    lifesteal: false,
+                },
+                target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
             },
-            id_source: None,
-            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
-        });
+        ));
     }
 
     // The on-death Relics fire in pickup order
@@ -368,35 +400,41 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
         match state.entities[id_relic].relic_name {
             // Gremlin Horn: a Monster's death or half-death grants 1 energy and draws 1
             RelicName::GremlinHorn => {
-                state.effect_buf.push(Effect {
-                    effect_kind: EffectKind::EnergyDelta {
-                        sign: DeltaSign::Gain,
-                        amount: 1,
+                state.effect_buf.push((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::EnergyDelta {
+                            sign: DeltaSign::Gain,
+                            amount: 1,
+                        },
+                        target: None,
                     },
-                    id_source: None,
-                    target: None,
-                });
-                state.effect_buf.push(Effect {
-                    effect_kind: EffectKind::CardDraw { count: 1 },
-                    id_source: None,
-                    target: None,
-                });
+                ));
+                state.effect_buf.push((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::CardDraw { count: 1 },
+                        target: None,
+                    },
+                ));
             }
 
             // The Specimen: the Character moves the dying Monster's Poison to a random Monster that isn't half-dead
             RelicName::TheSpecimen if has_modifier(&target.modifiers, ModifierKind::Poison) => {
-                state.effect_buf.push(Effect {
-                    effect_kind: EffectKind::ModifierDelta {
-                        modifier_kind: ModifierKind::Poison,
-                        stacks: modifier_stacks(&target.modifiers, ModifierKind::Poison),
+                state.effect_buf.push((
+                    Some(state.id_character),
+                    Effect {
+                        effect_kind: EffectKind::ModifierDelta {
+                            modifier_kind: ModifierKind::Poison,
+                            stacks: modifier_stacks(&target.modifiers, ModifierKind::Poison),
+                        },
+                        target: Some(Target::Resolve(TargetRule {
+                            candidate_pool: CandidatePool::Monsters,
+                            filters: &[],
+                            selection_kind: SelectionKind::Random { count: 1 },
+                        })),
                     },
-                    id_source: Some(state.id_character),
-                    target: Some(Target::Resolve(TargetRule {
-                        candidate_pool: CandidatePool::Monsters,
-                        filters: &[],
-                        selection_kind: SelectionKind::Random { count: 1 },
-                    })),
-                });
+                ));
             }
             _ => {}
         }

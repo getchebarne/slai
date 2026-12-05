@@ -47,7 +47,7 @@ pub fn process_effect_potion_use(
     // In combat a drink waits behind the work in progress, such as a selection's chain; out of combat, and Fruit Juice anywhere, it lands at once
     let at_once = !state.combat.active || potion.potion_name == PotionName::FruitJuice;
     for &effect_template in potion.potion_effect_templates.iter() {
-        let mut effect = effect_from_template(effect_template, Some(id_potion));
+        let mut effect = effect_from_template(effect_template);
 
         // Distilled Chaos rolls its targets in play order, all before any Card resolves, among the living Monsters; with none, the play goes ahead targetless
         if matches!(effect.effect_kind, EffectKind::CardPlayFromCardPileDrawTop) {
@@ -69,12 +69,12 @@ pub fn process_effect_potion_use(
             continue;
         }
         if at_once {
-            state.effect_buf.push(effect);
+            state.effect_buf.push((Some(id_potion), effect));
         } else if matches!(effect.effect_kind, EffectKind::CombatEnd { .. }) {
             // Smoke Bomb's escape waits as a phase, so the work the drink sets off resolves first
-            state.phase_queue.push_back(effect);
+            state.phase_queue.push_back((Some(id_potion), effect));
         } else {
-            state.effect_queue.push_back(effect);
+            state.effect_queue.push_back((Some(id_potion), effect));
         }
     }
 
@@ -83,14 +83,16 @@ pub fn process_effect_potion_use(
     if has_relic(&state.id_relics, RelicName::ToyOrnithopter)
         && !(at_selection && potion.potion_name == PotionName::SmokeBomb)
     {
-        let heal = Effect {
-            effect_kind: EffectKind::HealthDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(5),
+        let heal = (
+            None,
+            Effect {
+                effect_kind: EffectKind::HealthDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(5),
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        };
+        );
         if state.combat.active {
             state.effect_queue.push_back(heal);
         } else {

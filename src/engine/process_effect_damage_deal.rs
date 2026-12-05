@@ -97,14 +97,16 @@ pub fn process_effect_damage_deal(
         && has_relic(&state.id_relics, RelicName::HandDrill)
     {
         // The Character applies it behind everything queued, the rest of a Card included
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Vulnerable,
-                stacks: 2,
+        state.effect_queue.push_back((
+            Some(id_character),
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Vulnerable,
+                    stacks: 2,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: Some(id_character),
-            target: Some(Target::Direct(id_target)),
-        });
+        ));
     }
 
     // Executes in reverse:
@@ -114,36 +116,42 @@ pub fn process_effect_damage_deal(
     //     4. HealthDelta Gain (lifesteal)
     if damage_over_block > 0 {
         if lifesteal && let Some(id_source) = id_source {
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::LifestealHeal,
-                id_source: None,
-                target: Some(Target::Direct(id_source)),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::LifestealHeal,
+                    target: Some(Target::Direct(id_source)),
+                },
+            ));
         }
 
         // Envenom: Card-played unblocked damage applies Poison; modifier-damage excluded
         let mods_char = state.entities[state.id_character].modifiers;
         if from_card && has_modifier(&mods_char, ModifierKind::Envenom) {
             let stacks = modifier_stacks(&mods_char, ModifierKind::Envenom);
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::ModifierDelta {
-                    modifier_kind: ModifierKind::Poison,
-                    stacks,
+            state.effect_queue.push_front((
+                Some(id_character),
+                Effect {
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::Poison,
+                        stacks,
+                    },
+                    target: Some(Target::Direct(id_target)),
                 },
-                id_source: Some(id_character),
-                target: Some(Target::Direct(id_target)),
-            });
+            ));
         }
 
         // The attacker's ID rides along: the HP loss reads it
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::HealthDelta {
-                sign: DeltaSign::Loss,
-                amount: Amount::Absolute(damage_over_block),
-            },
+        state.effect_queue.push_front((
             id_source,
-            target: Some(Target::Direct(id_target)),
-        });
+            Effect {
+                effect_kind: EffectKind::HealthDelta {
+                    sign: DeltaSign::Loss,
+                    amount: Amount::Absolute(damage_over_block),
+                },
+                target: Some(Target::Direct(id_target)),
+            },
+        ));
 
         // Curl Up, Angry, Flight, Malleable and Reactive answer attack damage only
         if (from_card || from_monster) && id_source != Some(id_target) {
@@ -162,7 +170,7 @@ fn fire_on_damage_taken(
     target: &mut Entity,
     id_target: usize,
     damage_over_block: u16,
-    effect_queue: &mut VecDeque<Effect>,
+    effect_queue: &mut VecDeque<(Option<usize>, Effect)>,
 ) {
     // CurlUp, Flight, Malleable and Reactive skip a killing blow
     let lives = damage_over_block < target.vitals.health;
@@ -174,68 +182,80 @@ fn fire_on_damage_taken(
     {
         target.monster_curl_up_triggered = true;
         let stacks = modifier_stacks(&target.modifiers, ModifierKind::CurlUp);
-        effect_queue.push_back(Effect {
-            effect_kind: EffectKind::BlockGain {
-                amount: stacks as u16,
+        effect_queue.push_back((
+            Some(id_target),
+            Effect {
+                effect_kind: EffectKind::BlockGain {
+                    amount: stacks as u16,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: Some(id_target),
-            target: Some(Target::Direct(id_target)),
-        });
-        effect_queue.push_back(Effect {
-            effect_kind: EffectKind::ModifierRemove {
-                modifier_kind: ModifierKind::CurlUp,
+        ));
+        effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::CurlUp,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_target)),
-        });
+        ));
     }
 
     // Angry: gain Strength = stacks every time it takes damage
     if has_modifier(&target.modifiers, ModifierKind::Angry) {
         let stacks = modifier_stacks(&target.modifiers, ModifierKind::Angry);
-        effect_queue.push_front(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Strength,
-                stacks,
+        effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
+                    stacks,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_target)),
-        });
+        ));
     }
 
     // Flight: a landing hit queues the stack loss behind the rest of the attack
     if lives && has_modifier(&target.modifiers, ModifierKind::Flight) {
-        effect_queue.push_back(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Flight,
-                stacks: -1,
+        effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Flight,
+                    stacks: -1,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_target)),
-        });
+        ));
     }
 
     // Malleable: gain `stacks` block per hit taken, then escalate by one
     if lives && has_modifier(&target.modifiers, ModifierKind::Malleable) {
         let stacks = modifier_stacks(&target.modifiers, ModifierKind::Malleable);
         modifier_apply(&mut target.modifiers, ModifierKind::Malleable, 1);
-        effect_queue.push_back(Effect {
-            effect_kind: EffectKind::BlockGain {
-                amount: stacks as u16,
+        effect_queue.push_back((
+            Some(id_target),
+            Effect {
+                effect_kind: EffectKind::BlockGain {
+                    amount: stacks as u16,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: Some(id_target),
-            target: Some(Target::Direct(id_target)),
-        });
+        ));
     }
 
     // Reactive: a landing hit re-rolls the owner's move behind the rest of the attack, after Malleable's block
     if lives && has_modifier(&target.modifiers, ModifierKind::Reactive) {
-        effect_queue.push_back(Effect {
-            effect_kind: EffectKind::MoveUpdate {
-                move_override: None,
+        effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::MoveUpdate {
+                    move_override: None,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_target)),
-        });
+        ));
     }
 }

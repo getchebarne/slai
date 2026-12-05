@@ -27,13 +27,15 @@ pub fn process_effect_monster_remove(id_target: Option<usize>, state: &mut GameS
     if let Some(slot) = id_monsters.iter().position(|slot| *slot == Some(id_target)) {
         id_monsters[slot] = None;
         if let Some(id_card) = id_card_pile_stasis[slot].take() {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::CardStasisReturn {
-                    hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardStasisReturn {
+                        hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
+                    },
+                    target: Some(Target::Direct(id_card)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id_card)),
-            });
+            ));
         }
     }
 
@@ -42,12 +44,14 @@ pub fn process_effect_monster_remove(id_target: Option<usize>, state: &mut GameS
     flush_effects_from_buf_to_queue_front(state);
     if !any_left {
         state.effect_queue.clear();
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::CombatEnd {
-                escaped_character: false,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::CombatEnd {
+                    escaped_character: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
     }
 }

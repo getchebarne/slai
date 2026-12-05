@@ -27,12 +27,14 @@ pub fn process_effect_modifier_multiply(
     }
 
     // Enqueue `ModifierDelta` so that Snecko Skull, Sadistic Nature, etc. also proc
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::ModifierDelta {
-            modifier_kind: kind,
-            stacks: delta.min(i16::MAX as i32) as i16,
+    state.effect_queue.push_front((
+        Some(state.id_character),
+        Effect {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: kind,
+                stacks: delta.min(i16::MAX as i32) as i16,
+            },
+            target: Some(Target::Direct(id_target)),
         },
-        id_source: Some(state.id_character),
-        target: Some(Target::Direct(id_target)),
-    });
+    ));
 }

@@ -17,15 +17,17 @@ pub fn process_effect_rest_dig(state: &mut GameState) {
 
     // The tier roll is always drawn; Act 4's cuts make it always Uncommon
     let (th_common, th_uncommon) = relic_dig_cuts(state.act);
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::RewardRollRelic {
-            roll: RelicRoll::Thresholds {
-                th_common,
-                th_uncommon,
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::RewardRollRelic {
+                roll: RelicRoll::Thresholds {
+                    th_common,
+                    th_uncommon,
+                },
+                exclusion: RelicExclusion::Unfiltered,
             },
-            exclusion: RelicExclusion::Unfiltered,
+            target: None,
         },
-        id_source: None,
-        target: None,
-    });
+    ));
 }

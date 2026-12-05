@@ -36,19 +36,23 @@ pub fn process_effect_monster_spawn(
 
     // The opening roster rolls together at CombatStart; arrivals into a running fight roll at once
     if state.combat.turn > 0 {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::MoveUpdate {
-                move_override: None,
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::MoveUpdate {
+                    move_override: None,
+                },
+                target: Some(Target::Direct(id_monster)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_monster)),
-        });
+        ));
     }
 
     // Philosopher's Stone: every Monster (including mid-combat spawns) gains 1 Strength
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::PhilosopherStoneProc,
-        id_source: None,
-        target: Some(Target::Direct(id_monster)),
-    });
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::PhilosopherStoneProc,
+            target: Some(Target::Direct(id_monster)),
+        },
+    ));
 }

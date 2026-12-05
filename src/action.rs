@@ -231,7 +231,7 @@ pub fn recompute_legal_actions(state: &mut GameState) {
     }
 
     // `state.effect_pending` takes precedence over the context focus
-    if let Some(effect_pending) = state.effect_pending {
+    if let Some((_, effect_pending)) = state.effect_pending {
         let Some(Target::Resolve(TargetRule {
             candidate_pool,
             filters,
@@ -295,7 +295,7 @@ fn selection_action(kind: EffectKind, id: usize) -> Action {
 // Stages the selected id; at the last pick the effect resolves to every staged id
 fn handle_selection(state: &mut GameState, id_selected: usize) {
     // Validate there's a pending `Effect` and, if so, take it
-    let effect_pending = state
+    let (id_source, effect_pending) = state
         .effect_pending
         .take()
         .expect("A selection requires a pending effect");
@@ -321,18 +321,21 @@ fn handle_selection(state: &mut GameState, id_selected: usize) {
         SelectionKind::Input { .. } => SelectionKind::Input { count: remaining },
         _ => SelectionKind::InputUpTo { count: remaining },
     };
-    state.effect_buf.push(Effect {
-        target: Some(Target::Resolve(TargetRule {
-            selection_kind,
-            ..target_rule
-        })),
-        ..effect_pending
-    });
+    state.effect_buf.push((
+        id_source,
+        Effect {
+            target: Some(Target::Resolve(TargetRule {
+                selection_kind,
+                ..target_rule
+            })),
+            ..effect_pending
+        },
+    ));
 }
 
 // Ends an InputUpTo halt early; staged selections apply, the remainder is forfeited
 fn handle_selection_skip(state: &mut GameState) {
-    let effect_pending = state
+    let (id_source, effect_pending) = state
         .effect_pending
         .take()
         .expect("SelectionSkip requires a pending effect");
@@ -342,10 +345,13 @@ fn handle_selection_skip(state: &mut GameState) {
         effect_pending.effect_kind,
         EffectKind::CardDiscoverSelect { .. }
     ) {
-        state.effect_buf.push(Effect {
-            target: None,
-            ..effect_pending
-        });
+        state.effect_buf.push((
+            id_source,
+            Effect {
+                target: None,
+                ..effect_pending
+            },
+        ));
         return;
     }
 
@@ -353,13 +359,16 @@ fn handle_selection_skip(state: &mut GameState) {
     let Some(Target::Resolve(target_rule)) = effect_pending.target else {
         unreachable!("effect_pending carries a Resolve target")
     };
-    state.effect_buf.push(Effect {
-        target: Some(Target::Resolve(TargetRule {
-            selection_kind: SelectionKind::Input { count: 0 },
-            ..target_rule
-        })),
-        ..effect_pending
-    });
+    state.effect_buf.push((
+        id_source,
+        Effect {
+            target: Some(Target::Resolve(TargetRule {
+                selection_kind: SelectionKind::Input { count: 0 },
+                ..target_rule
+            })),
+            ..effect_pending
+        },
+    ));
 }
 
 fn handle_card_play(state: &mut GameState, id_card: usize, id_monster: Option<usize>) {
@@ -388,20 +397,24 @@ fn push_face_monster_if_surrounded(state: &mut GameState, id_monster: Option<usi
             ModifierKind::Surrounded,
         )
     {
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::FaceMonster,
-            id_source: None,
-            target: Some(Target::Direct(id_monster)),
-        });
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::FaceMonster,
+                target: Some(Target::Direct(id_monster)),
+            },
+        ));
     }
 }
 
 fn handle_chest_open(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::ChestOpen,
-        id_source: None,
-        target: None,
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::ChestOpen,
+            target: None,
+        },
+    ));
 }
 
 fn handle_event_option_select(state: &mut GameState, id_option: usize) {
@@ -414,16 +427,18 @@ fn handle_event_option_select(state: &mut GameState, id_option: usize) {
     for &effect_template in &effect_templates[..effect_templates_len] {
         state
             .effect_buf
-            .push(effect_from_template(effect_template, Some(id_option)));
+            .push((Some(id_option), effect_from_template(effect_template)));
     }
 }
 
 fn handle_potion_discard(state: &mut GameState, id_potion: usize) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::PotionDiscard,
-        id_source: Some(id_potion),
-        target: Some(Target::Direct(id_potion)),
-    });
+    state.effect_buf.push((
+        Some(id_potion),
+        Effect {
+            effect_kind: EffectKind::PotionDiscard,
+            target: Some(Target::Direct(id_potion)),
+        },
+    ));
 
     // At a selection, the selection halts again behind the Potion
     if let Some(effect_pending) = state.effect_pending.take() {
@@ -436,13 +451,15 @@ fn handle_potion_use(state: &mut GameState, id_potion: usize, id_monster: Option
     push_face_monster_if_surrounded(state, id_monster);
 
     // The use carries its own target: the selected Monster, if the Potion needs one
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::PotionUse {
-            at_selection: state.effect_pending.is_some(),
+    state.effect_buf.push((
+        Some(id_potion),
+        Effect {
+            effect_kind: EffectKind::PotionUse {
+                at_selection: state.effect_pending.is_some(),
+            },
+            target: id_monster.map(Target::Direct),
         },
-        id_source: Some(id_potion),
-        target: id_monster.map(Target::Direct),
-    });
+    ));
 
     // At a selection, the selection halts again behind the Potion
     if let Some(effect_pending) = state.effect_pending.take() {
@@ -451,30 +468,34 @@ fn handle_potion_use(state: &mut GameState, id_potion: usize, id_monster: Option
 }
 
 fn push_rest_site_consume(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::RestSiteConsume,
-        id_source: None,
-        target: None,
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::RestSiteConsume,
+            target: None,
+        },
+    ));
 }
 
 fn handle_rest(state: &mut GameState) {
     let id_character = state.id_character;
 
     // Heal, then RestSiteConsume marks the site used; the explicit RoomExit leaves it
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::HealthDelta {
-            sign: DeltaSign::Gain,
-            amount: Amount::Relative {
-                numerator: 3,
-                denominator: 10,
-                rounding: Rounding::Truncate,
-                read_at: ReadAt::Now,
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::HealthDelta {
+                sign: DeltaSign::Gain,
+                amount: Amount::Relative {
+                    numerator: 3,
+                    denominator: 10,
+                    rounding: Rounding::Truncate,
+                    read_at: ReadAt::Now,
+                },
             },
+            target: Some(Target::Direct(id_character)),
         },
-        id_source: None,
-        target: Some(Target::Direct(id_character)),
-    });
+    ));
 
     push_rest_site_consume(state);
 
@@ -486,110 +507,130 @@ fn handle_rest(state: &mut GameState) {
         for &effect_template in state.entities[id_relic].relic_effect_templates_on_rest {
             state
                 .effect_buf
-                .push(effect_from_template(effect_template, None));
+                .push((Some(id_relic), effect_from_template(effect_template)));
         }
     }
 }
 
 // Girya: spend the rest on +1 combat-start Strength
 fn handle_rest_lift(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::GiryaLift,
-        id_source: None,
-        target: None,
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::GiryaLift,
+            target: None,
+        },
+    ));
     push_rest_site_consume(state);
 }
 
 // Recall: spend the rest on the Ruby Key
 fn handle_rest_recall(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::KeyObtain { key: Key::Ruby },
-        id_source: None,
-        target: None,
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::KeyObtain { key: Key::Ruby },
+            target: None,
+        },
+    ));
     push_rest_site_consume(state);
 }
 
 // Peace Pipe: spend the rest on purging a Card; the deck selection can't be skipped
 fn handle_rest_toke(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::RestToke,
-        id_source: None,
-        target: Some(Target::Resolve(TargetRule {
-            candidate_pool: CandidatePool::CardPileDeck,
-            filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
-            selection_kind: SelectionKind::Input { count: 1 },
-        })),
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::RestToke,
+            target: Some(Target::Resolve(TargetRule {
+                candidate_pool: CandidatePool::CardPileDeck,
+                filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
+                selection_kind: SelectionKind::Input { count: 1 },
+            })),
+        },
+    ));
 }
 
 // Smith: the selected Card is upgraded; the deck selection can't be skipped
 fn handle_rest_smith(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::RestSmith,
-        id_source: None,
-        target: Some(Target::Resolve(TargetRule {
-            candidate_pool: CandidatePool::CardPileDeck,
-            filters: &[CandidateFilter::Upgradeable],
-            selection_kind: SelectionKind::Input { count: 1 },
-        })),
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::RestSmith,
+            target: Some(Target::Resolve(TargetRule {
+                candidate_pool: CandidatePool::CardPileDeck,
+                filters: &[CandidateFilter::Upgradeable],
+                selection_kind: SelectionKind::Input { count: 1 },
+            })),
+        },
+    ));
 }
 
 // Shovel: spend the rest on a random Relic, staged as a reward the player may leave
 fn handle_rest_dig(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::RestDig,
-        id_source: None,
-        target: None,
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::RestDig,
+            target: None,
+        },
+    ));
 }
 
 // Singing Bowl: forfeit one Card bundle for +2 max HP
 fn handle_reward_singing_bowl(state: &mut GameState, id_card: usize) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::SingingBowlProc,
-        id_source: None,
-        target: Some(Target::Direct(id_card)),
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::SingingBowlProc,
+            target: Some(Target::Direct(id_card)),
+        },
+    ));
 }
 
 // One processor handles every kind
 fn handle_reward_take(state: &mut GameState, kind: RewardKind, id_taken: Option<usize>) {
     assert!(state.reward.active, "RewardTake outside the Reward context");
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::RewardTake { reward_kind: kind },
-        id_source: None,
-        target: id_taken.map(Target::Direct),
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::RewardTake { reward_kind: kind },
+            target: id_taken.map(Target::Direct),
+        },
+    ));
 }
 
 fn handle_room_exit(state: &mut GameState) {
     // RoomExit's processor does the per-context cleanup and the transition to Map (or boss)
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::RoomExit,
-        id_source: None,
-        target: None,
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::RoomExit,
+            target: None,
+        },
+    ));
 }
 
 fn handle_room_select(state: &mut GameState, id_room: usize) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::RoomSelect,
-        id_source: None,
-        target: Some(Target::Direct(id_room)),
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::RoomSelect,
+            target: Some(Target::Direct(id_room)),
+        },
+    ));
 }
 
 fn handle_turn_end(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::TurnEndCharacter {
-            stage: TurnEndCharacterStage::FirstPass,
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::TurnEndCharacter {
+                stage: TurnEndCharacterStage::FirstPass,
+            },
+            target: None,
         },
-        id_source: None,
-        target: None,
-    });
+    ));
 }
 
 fn handle_shop_buy(state: &mut GameState, slot: ShopSlot, id_bought: usize) {
@@ -597,19 +638,23 @@ fn handle_shop_buy(state: &mut GameState, slot: ShopSlot, id_bought: usize) {
         context_focus(state) == Focus::Shop,
         "ShopBuy outside the Shop context"
     );
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::ShopBuy { slot },
-        id_source: None,
-        target: Some(Target::Direct(id_bought)),
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::ShopBuy { slot },
+            target: Some(Target::Direct(id_bought)),
+        },
+    ));
 }
 
 fn handle_shop_purge(state: &mut GameState) {
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::ShopPurge,
-        id_source: None,
-        target: None,
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::ShopPurge,
+            target: None,
+        },
+    ));
 }
 
 // Every filtered, unstaged candidate of the pending pool, as the pending kind's operation

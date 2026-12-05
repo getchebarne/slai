@@ -17,6 +17,8 @@ pub fn process_effect_card_place(id_target: Option<usize>, state: &mut GameState
             ModifierKind::Accuracy,
         )
     {
-        state.effect_queue.push_front(EFFECT_ACCURACY_RESYNC_HAND);
+        state
+            .effect_queue
+            .push_front((None, EFFECT_ACCURACY_RESYNC_HAND));
     }
 }

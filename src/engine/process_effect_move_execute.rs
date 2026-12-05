@@ -46,30 +46,34 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
         state.entities[id_monster].monster_move_effect_templates_len as usize;
     state.effect_buf.clear();
     for &effect_template in effect_templates[..effect_templates_len].iter() {
-        let effect = effect_from_template(effect_template, Some(id_monster));
+        let effect = effect_from_template(effect_template);
 
         // The gold goes ahead of the hit, so a Thorns kill banks it with the rest of the purse
         if let Some(amount) = stacks_thievery
             && let EffectKind::DamagePhysical { instances, .. } = effect.effect_kind
         {
             assert_eq!(instances, 1, "a thief's attack is a single hit");
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::GoldSteal { amount },
-                id_source: Some(id_monster),
-                target: Some(Target::Direct(state.id_character)),
-            });
+            state.effect_buf.push((
+                Some(id_monster),
+                Effect {
+                    effect_kind: EffectKind::GoldSteal { amount },
+                    target: Some(Target::Direct(state.id_character)),
+                },
+            ));
         }
-        state.effect_buf.push(effect);
+        state.effect_buf.push((Some(id_monster), effect));
     }
 
     // The next move is rolled right behind this one, ahead of what the move sets off at the back
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::MoveUpdate {
-            move_override: None,
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::MoveUpdate {
+                move_override: None,
+            },
+            target: Some(Target::Direct(id_monster)),
         },
-        id_source: None,
-        target: Some(Target::Direct(id_monster)),
-    });
+    ));
 
     // Explosive and Fading count down behind the roll, read as the move starts: a stack off per move, and at 1 the owner dies
     let modifiers = &state.entities[id_monster].modifiers;
@@ -78,31 +82,37 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
             continue;
         }
         if modifier_stacks(modifiers, kind) > 1 {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::ModifierDelta {
-                    modifier_kind: kind,
-                    stacks: -1,
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: kind,
+                        stacks: -1,
+                    },
+                    target: Some(Target::Direct(id_monster)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id_monster)),
-            });
+            ));
         } else {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::Death { with_leader: false },
-                id_source: None,
-                target: Some(Target::Direct(id_monster)),
-            });
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::Death { with_leader: false },
+                    target: Some(Target::Direct(id_monster)),
+                },
+            ));
 
             // Explosive's blast follows the death: an unscaled 30 with no source, so Torii and Plated Armor ignore it
             if kind == ModifierKind::Explosive {
-                state.effect_buf.push(Effect {
-                    effect_kind: EffectKind::DamageDeal {
-                        amount: EXPLOSIVE_DAMAGE,
-                        lifesteal: false,
+                state.effect_buf.push((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::DamageDeal {
+                            amount: EXPLOSIVE_DAMAGE,
+                            lifesteal: false,
+                        },
+                        target: Some(Target::Direct(state.id_character)),
                     },
-                    id_source: None,
-                    target: Some(Target::Direct(state.id_character)),
-                });
+                ));
             }
         }
     }

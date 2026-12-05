@@ -13,10 +13,12 @@ pub fn process_effect_gamble_draw(state: &mut GameState, discards_before: u16) {
         .this_turn_discards
         .saturating_sub(discards_before);
     if count > 0 {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::CardDraw { count },
-            id_source: None,
-            target: None,
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDraw { count },
+                target: None,
+            },
+        ));
     }
 }

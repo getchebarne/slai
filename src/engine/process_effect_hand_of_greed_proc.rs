@@ -16,13 +16,15 @@ pub fn process_effect_hand_of_greed_proc(
     // Queued right after the Card's damage: the kill has fully resolved by the time this runs
     let target = &state.entities[id_target];
     if target.dead && !has_modifier(&target.modifiers, ModifierKind::Minion) {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::GoldDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(gold),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::GoldDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(gold),
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
     }
 }

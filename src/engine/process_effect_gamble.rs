@@ -25,42 +25,48 @@ pub fn process_effect_gamble(state: &mut GameState, choose_discards: bool) {
     }
 
     // Draw phase runs after the discards; push_front reverses, so push it first
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::GambleDraw {
-            discards_before: *this_turn_discards,
-        },
-        id_source: None,
-        target: None,
-    });
-    if choose_discards {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::CardDiscard {
-                source: DiscardSource::ExplicitRelicsFirst, // Triggers on-discard synergies
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::GambleDraw {
+                discards_before: *this_turn_discards,
             },
-            id_source: None,
-            target: Some(Target::Resolve(TargetRule {
-                candidate_pool: CandidatePool::CardPileHand,
-                filters: &[],
-                selection_kind: SelectionKind::InputUpTo {
-                    count: MAX_SIZE_CARD_PILE_HAND as u16,
+            target: None,
+        },
+    ));
+    if choose_discards {
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDiscard {
+                    source: DiscardSource::ExplicitRelicsFirst, // Triggers on-discard synergies
                 },
-            })),
-        });
+                target: Some(Target::Resolve(TargetRule {
+                    candidate_pool: CandidatePool::CardPileHand,
+                    filters: &[],
+                    selection_kind: SelectionKind::InputUpTo {
+                        count: MAX_SIZE_CARD_PILE_HAND as u16,
+                    },
+                })),
+            },
+        ));
         return;
     }
 
     // The whole hand leaves from the right, so the leftmost Card ends on top of the discard pile
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::CardDiscard {
-            source: DiscardSource::Explicit, // Triggers on-discard synergies
-        },
-        id_source: None,
-        target: Some(Target::Resolve(TargetRule {
-            candidate_pool: CandidatePool::CardPileHand,
-            filters: &[],
-            selection_kind: SelectionKind::Input {
-                count: MAX_SIZE_CARD_PILE_HAND as u16,
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::CardDiscard {
+                source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
-        })),
-    });
+            target: Some(Target::Resolve(TargetRule {
+                candidate_pool: CandidatePool::CardPileHand,
+                filters: &[],
+                selection_kind: SelectionKind::Input {
+                    count: MAX_SIZE_CARD_PILE_HAND as u16,
+                },
+            })),
+        },
+    ));
 }

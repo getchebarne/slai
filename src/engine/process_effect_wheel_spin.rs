@@ -25,77 +25,89 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
 
     // Uniform 1/6 across gold / Relic / full heal / decay / purge / health loss
     let effect = match state.rng.random_range(0..6) {
-        0 => Effect {
-            effect_kind: EffectKind::GoldDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(WHEEL_GOLD_PER_ACT * state.act as u16),
+        0 => (
+            None,
+            Effect {
+                effect_kind: EffectKind::GoldDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(WHEEL_GOLD_PER_ACT * state.act as u16),
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        },
+        ),
         // The Relic is staged as a reward the player may leave
-        1 => Effect {
-            effect_kind: EffectKind::RewardRollRelic {
-                roll: RelicRoll::Thresholds {
-                    th_common: RELIC_GRANT_TH_COMMON,
-                    th_uncommon: RELIC_GRANT_TH_UNCOMMON,
+        1 => (
+            None,
+            Effect {
+                effect_kind: EffectKind::RewardRollRelic {
+                    roll: RelicRoll::Thresholds {
+                        th_common: RELIC_GRANT_TH_COMMON,
+                        th_uncommon: RELIC_GRANT_TH_UNCOMMON,
+                    },
+                    exclusion: RelicExclusion::Screenless,
                 },
-                exclusion: RelicExclusion::Screenless,
+                target: None,
             },
-            id_source: None,
-            target: None,
-        },
-        2 => Effect {
-            effect_kind: EffectKind::HealthDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Relative {
-                    numerator: 1,
-                    denominator: 1,
-                    rounding: Rounding::Truncate,
-                    read_at: ReadAt::Now,
+        ),
+        2 => (
+            None,
+            Effect {
+                effect_kind: EffectKind::HealthDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Relative {
+                        numerator: 1,
+                        denominator: 1,
+                        rounding: Rounding::Truncate,
+                        read_at: ReadAt::Now,
+                    },
                 },
+                target: Some(Target::Direct(id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_character)),
-        },
-        3 => Effect {
-            effect_kind: EffectKind::CardAdd {
-                card_name: CardName::Decay,
-                card_pile: CardPile::Deck,
-                count: 1,
-                upgraded: false,
+        ),
+        3 => (
+            None,
+            Effect {
+                effect_kind: EffectKind::CardAdd {
+                    card_name: CardName::Decay,
+                    card_pile: CardPile::Deck,
+                    count: 1,
+                    upgraded: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        },
-        4 => Effect {
-            effect_kind: EffectKind::CardPurge,
-            id_source: None,
-            target: Some(Target::Resolve(TargetRule {
-                candidate_pool: CandidatePool::CardPileDeck,
-                filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
-                selection_kind: SelectionKind::Input { count: 1 },
-            })),
-        },
+        ),
+        4 => (
+            None,
+            Effect {
+                effect_kind: EffectKind::CardPurge,
+                target: Some(Target::Resolve(TargetRule {
+                    candidate_pool: CandidatePool::CardPileDeck,
+                    filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
+                    selection_kind: SelectionKind::Input { count: 1 },
+                })),
+            },
+        ),
         _ => {
             let (numerator, denominator) = if state.ascension < 15 {
                 (1, 10)
             } else {
                 (3, 20)
             };
-            Effect {
-                effect_kind: EffectKind::HealthDelta {
-                    sign: DeltaSign::Loss,
-                    amount: Amount::Relative {
-                        numerator,
-                        denominator,
-                        rounding: Rounding::Truncate,
-                        read_at: ReadAt::Now,
+            (
+                None,
+                Effect {
+                    effect_kind: EffectKind::HealthDelta {
+                        sign: DeltaSign::Loss,
+                        amount: Amount::Relative {
+                            numerator,
+                            denominator,
+                            rounding: Rounding::Truncate,
+                            read_at: ReadAt::Now,
+                        },
                     },
+                    target: Some(Target::Direct(id_character)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id_character)),
-            }
+            )
         }
     };
 

@@ -579,15 +579,13 @@ pub struct EffectTemplate {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Effect {
     pub effect_kind: EffectKind,
-    pub id_source: Option<usize>,
     pub target: Option<Target>, // None still dispatches, with no targets; a Resolve that finds none dispatches nothing
 }
 
-// A stored effect as a unit of work: the caller names its source, and its targets resolve at dequeue
-pub fn effect_from_template(effect_template: EffectTemplate, id_source: Option<usize>) -> Effect {
+// A stored effect as a unit of work; its targets resolve at dequeue
+pub fn effect_from_template(effect_template: EffectTemplate) -> Effect {
     Effect {
         effect_kind: effect_template.effect_kind,
-        id_source,
         target: effect_template.target_rule.map(Target::Resolve),
     }
 }
@@ -609,7 +607,6 @@ pub const TARGET_CHARACTER: TargetRule = TargetRule {
 pub const fn effect_accuracy_resync(candidate_pool: CandidatePool) -> Effect {
     Effect {
         effect_kind: EffectKind::AccuracyResync,
-        id_source: None,
         target: Some(Target::Resolve(TargetRule {
             candidate_pool,
             filters: &[],
@@ -623,7 +620,6 @@ pub const EFFECT_ACCURACY_RESYNC_HAND: Effect = effect_accuracy_resync(Candidate
 // Du-Vu Doll's recount, queued by its pickup and by every Card landing in or purged from the deck
 pub const EFFECT_DU_VU_DOLL_RECOUNT: Effect = Effect {
     effect_kind: EffectKind::DuVuDollRecount,
-    id_source: None,
     target: None,
 };
 

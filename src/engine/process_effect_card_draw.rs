@@ -54,30 +54,38 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
         //     2. CardDraw (the draw pile)
         //     3. ShuffleCardPileDiscardIntoCardPileDraw
         //     4. CardDraw (remaining)
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::CardDraw { count: remaining },
-            id_source: None,
-            target: None,
-        });
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::ShuffleCardPileDiscardIntoCardPileDraw,
-            id_source: None,
-            target: None,
-        });
-        if draw_pile_size > 0 {
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::CardDraw {
-                    count: draw_pile_size,
-                },
-                id_source: None,
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDraw { count: remaining },
                 target: None,
-            });
+            },
+        ));
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ShuffleCardPileDiscardIntoCardPileDraw,
+                target: None,
+            },
+        ));
+        if draw_pile_size > 0 {
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardDraw {
+                        count: draw_pile_size,
+                    },
+                    target: None,
+                },
+            ));
         }
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::ShuffleRelicHooks,
-            id_source: None,
-            target: None,
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ShuffleRelicHooks,
+                target: None,
+            },
+        ));
         return;
     }
 
@@ -119,24 +127,28 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
             let new_cost: u16 = state.rng.random_range(0..=3);
 
             // Free-to-play-once is spent whether or not the roll changed anything, once the on-draw hooks have seen it
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::CardFreePlaySpend,
-                id_source: None,
-                target: Some(Target::Direct(id_card)),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardFreePlaySpend,
+                    target: Some(Target::Direct(id_card)),
+                },
+            ));
 
             // Only push it if it's different from the original
             if new_cost != card_cost {
-                state.effect_queue.push_front(Effect {
-                    effect_kind: EffectKind::SetCostOverride {
-                        amount: new_cost,
-                        only_reduce: false,
-                        random: false,
-                        scope: CostScope::Combat, // Combat-scope ensures redraws re-roll
+                state.effect_queue.push_front((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::SetCostOverride {
+                            amount: new_cost,
+                            only_reduce: false,
+                            random: false,
+                            scope: CostScope::Combat, // Combat-scope ensures redraws re-roll
+                        },
+                        target: Some(Target::Direct(id_card)),
                     },
-                    id_source: None,
-                    target: Some(Target::Direct(id_card)),
-                });
+                ));
             }
         }
     }
@@ -144,11 +156,13 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
     // A drawn Eviscerate restarts its cost this turn, ahead of the re-roll
     for &id_card in &id_drawn[..id_drawn_num] {
         if state.entities[id_card].card_cost_kind == CardCostKind::MinusDiscardsThisTurn {
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::CardCostMinusDiscards,
-                id_source: None,
-                target: Some(Target::Direct(id_card)),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardCostMinusDiscards,
+                    target: Some(Target::Direct(id_card)),
+                },
+            ));
         }
     }
 
@@ -156,11 +170,11 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
     for &id_card in &id_drawn[..id_drawn_num] {
         let effect_templates = state.entities[id_card].card_effect_templates_draw;
         for &effect_template in effect_templates.iter().rev() {
-            let effect = effect_from_template(effect_template, Some(id_card));
+            let effect = effect_from_template(effect_template);
             if matches!(effect.effect_kind, EffectKind::EnergyDelta { .. }) {
-                state.effect_queue.push_back(effect);
+                state.effect_queue.push_back((Some(id_card), effect));
             } else {
-                state.effect_queue.push_front(effect);
+                state.effect_queue.push_front((Some(id_card), effect));
             }
         }
     }
@@ -172,6 +186,8 @@ pub fn process_effect_card_draw(state: &mut GameState, count: u16) {
             ModifierKind::Accuracy,
         )
     {
-        state.effect_queue.push_front(EFFECT_ACCURACY_RESYNC_HAND);
+        state
+            .effect_queue
+            .push_front((None, EFFECT_ACCURACY_RESYNC_HAND));
     }
 }

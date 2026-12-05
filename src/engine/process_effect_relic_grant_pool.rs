@@ -14,9 +14,11 @@ pub fn process_effect_relic_grant_pool(state: &mut GameState, pool: &'static [Re
 
     // The roll is unowned, or a Circlet the adopt counts on one already held
     let id_relic = push_entity(&mut state.entities, get_relic(relic_name));
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::RelicAdopt,
-        id_source: None,
-        target: Some(Target::Direct(id_relic)),
-    });
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::RelicAdopt,
+            target: Some(Target::Direct(id_relic)),
+        },
+    ));
 }

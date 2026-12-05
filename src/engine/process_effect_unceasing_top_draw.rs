@@ -10,10 +10,12 @@ pub fn process_effect_unceasing_top_draw(state: &mut GameState) {
         "process_effect_unceasing_top_draw outside the Combat frame"
     );
     if unceasing_top_fires(state) {
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::CardDraw { count: 1 },
-            id_source: None,
-            target: None,
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDraw { count: 1 },
+                target: None,
+            },
+        ));
     }
 }

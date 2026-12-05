@@ -16,11 +16,13 @@ pub fn process_effect_card_duplicate(
     // A combat copy keeps every stat of the original
     if pile != CardPile::Deck {
         let id_card_copy = push_entity(&mut state.entities, card_copy);
-        state.effect_queue.push_front(Effect {
-            effect_kind: EffectKind::CardPlace { pile },
-            id_source: None,
-            target: Some(Target::Direct(id_card_copy)),
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardPlace { pile },
+                target: Some(Target::Direct(id_card_copy)),
+            },
+        ));
         return;
     }
 
@@ -31,9 +33,11 @@ pub fn process_effect_card_duplicate(
     let id_card_copy = push_entity(&mut state.entities, card_copy);
 
     // Push `CardAdopt` so that on-card-add Effects trigger (e.g., Ceramic Fish)
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::CardAdopt { landing: false },
-        id_source: None,
-        target: Some(Target::Direct(id_card_copy)),
-    });
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::CardAdopt { landing: false },
+            target: Some(Target::Direct(id_card_copy)),
+        },
+    ));
 }

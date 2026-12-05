@@ -99,18 +99,22 @@ pub fn process_effect_shop_buy(id_target: Option<usize>, state: &mut GameState, 
         ShopSlot::Potion => EffectKind::PotionAdopt,
     };
     state.effect_buf.clear();
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::GoldDelta {
-            sign: DeltaSign::Loss,
-            amount: Amount::Absolute(price_bought),
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::GoldDelta {
+                sign: DeltaSign::Loss,
+                amount: Amount::Absolute(price_bought),
+            },
+            target: None,
         },
-        id_source: None,
-        target: None,
-    });
-    state.effect_buf.push(Effect {
-        effect_kind: kind_adopt,
-        id_source: None,
-        target: Some(Target::Direct(id_bought)),
-    });
+    ));
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: kind_adopt,
+            target: Some(Target::Direct(id_bought)),
+        },
+    ));
     flush_effects_from_buf_to_queue_front(state);
 }

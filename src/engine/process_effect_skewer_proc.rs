@@ -42,16 +42,18 @@ pub fn process_effect_skewer_proc(
         vuln_factor(has_modifier(mods_target, ModifierKind::Vulnerable), false),
         has_modifier(mods_target, ModifierKind::Flight),
     ) as u16;
-    state.effect_queue.push_back(Effect {
-        effect_kind: EffectKind::DamagePhysical {
-            amount,
-            instances: 1,
-            lifesteal: false,
-            if_poisoned: false,
-            block_from_hit: false,
-            scaled_at: ScaledAt::PlayStart,
-        },
+    state.effect_queue.push_back((
         id_source,
-        target: Some(Target::Direct(id_target)),
-    });
+        Effect {
+            effect_kind: EffectKind::DamagePhysical {
+                amount,
+                instances: 1,
+                lifesteal: false,
+                if_poisoned: false,
+                block_from_hit: false,
+                scaled_at: ScaledAt::PlayStart,
+            },
+            target: Some(Target::Direct(id_target)),
+        },
+    ));
 }

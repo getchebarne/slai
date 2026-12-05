@@ -323,11 +323,13 @@ fn enqueue_rest_of_targets(
     id_targets: &[usize],
 ) {
     for &id_target in id_targets.iter().skip(1).rev() {
-        state.effect_queue.push_front(Effect {
-            effect_kind: kind,
+        state.effect_queue.push_front((
             id_source,
-            target: Some(Target::Direct(id_target)),
-        });
+            Effect {
+                effect_kind: kind,
+                target: Some(Target::Direct(id_target)),
+            },
+        ));
     }
 }
 
@@ -425,14 +427,14 @@ fn resolve_selection_kind(
 }
 
 // Returns true on success; false on halt (unresolved Effect stashed in effect_pending)
-pub fn process_effect(state: &mut GameState, effect: Effect) -> bool {
+pub fn process_effect(state: &mut GameState, id_source: Option<usize>, effect: Effect) -> bool {
     match effect.target {
         None => {
-            dispatch_by_kind(state, effect.effect_kind, effect.id_source, &[]);
+            dispatch_by_kind(state, effect.effect_kind, id_source, &[]);
             true
         }
         Some(Target::Direct(id_target)) => {
-            dispatch_by_kind(state, effect.effect_kind, effect.id_source, &[id_target]);
+            dispatch_by_kind(state, effect.effect_kind, id_source, &[id_target]);
             true
         }
         Some(Target::Resolve(TargetRule {
@@ -440,13 +442,8 @@ pub fn process_effect(state: &mut GameState, effect: Effect) -> bool {
             filters,
             selection_kind,
         })) => {
-            let resolved = resolve_or_halt(
-                state,
-                effect.id_source,
-                candidate_pool,
-                filters,
-                selection_kind,
-            );
+            let resolved =
+                resolve_or_halt(state, id_source, candidate_pool, filters, selection_kind);
             if !resolved {
                 // A hand selection drops the waiting plays of Cards still in the hand; a replay is kept wherever its Card lies
                 if candidate_pool == CandidatePool::CardPileHand {
@@ -460,7 +457,7 @@ pub fn process_effect(state: &mut GameState, effect: Effect) -> bool {
                 }
 
                 // Effect needs player input to be resolved
-                state.effect_pending = Some(effect);
+                state.effect_pending = Some((id_source, effect));
                 return false;
             }
 
@@ -470,7 +467,7 @@ pub fn process_effect(state: &mut GameState, effect: Effect) -> bool {
             }
 
             let id_targets = state.effect_candidate_buf.clone();
-            dispatch_by_kind(state, effect.effect_kind, effect.id_source, &id_targets);
+            dispatch_by_kind(state, effect.effect_kind, id_source, &id_targets);
             true
         }
     }
@@ -1044,7 +1041,7 @@ fn dispatch_by_kind(
 
 pub fn process_effect_queue(state: &mut GameState) {
     while !state.game_over {
-        let Some(effect) = state.effect_queue.pop_front() else {
+        let Some((id_source, effect)) = state.effect_queue.pop_front() else {
             // The next waiting Card play starts once every queued effect has resolved
             if let Some(card_play) = state.card_play_queue.pop_front() {
                 process_card_play(state, card_play);
@@ -1059,17 +1056,19 @@ pub fn process_effect_queue(state: &mut GameState) {
 
             // Unceasing Top: an empty hand at queue rest draws 1 and keeps going
             if unceasing_top_fires(state) {
-                state.effect_queue.push_back(Effect {
-                    effect_kind: EffectKind::CardDraw { count: 1 },
-                    id_source: None,
-                    target: None,
-                });
+                state.effect_queue.push_back((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::CardDraw { count: 1 },
+                        target: None,
+                    },
+                ));
                 continue;
             }
             ensure_context_validity(state);
             return; // Every queue drained
         };
-        if !process_effect(state, effect) {
+        if !process_effect(state, id_source, effect) {
             ensure_context_validity(state);
             return; // Queue halted
         }

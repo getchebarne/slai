@@ -234,7 +234,7 @@ pub fn snapshot_state(py: Python<'_>, state: &GameState) -> PyResult<PyGameState
         effect_pending: state
             .effect_pending
             .as_ref()
-            .map(|effect| snapshot_effect_pending(py, effect))
+            .map(|(_, effect)| snapshot_effect_pending(py, effect))
             .transpose()?,
 
         card_play_queue: state

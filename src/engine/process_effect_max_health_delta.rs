@@ -28,14 +28,16 @@ pub fn process_effect_max_health_delta(
             vitals.health_max = vitals.health_max.saturating_add(amount);
 
             // Also heal by the same amount
-            state.effect_queue.push_front(Effect {
-                effect_kind: EffectKind::HealthDelta {
-                    sign: DeltaSign::Gain,
-                    amount: Amount::Absolute(amount),
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::HealthDelta {
+                        sign: DeltaSign::Gain,
+                        amount: Amount::Absolute(amount),
+                    },
+                    target: Some(Target::Direct(id_target)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id_target)),
-            });
+            ));
         }
         DeltaSign::Loss => {
             let vitals = &mut state.entities[id_target].vitals;

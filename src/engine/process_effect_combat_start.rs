@@ -95,13 +95,15 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
     id_card_pile_draw.extend_from_slice(&ids_innate);
 
     // The whole opening roster stands now: its first moves roll ahead of everything
-    state.effect_queue.push_front(Effect {
-        effect_kind: EffectKind::MoveUpdate {
-            move_override: None,
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::MoveUpdate {
+                move_override: None,
+            },
+            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
         },
-        id_source: None,
-        target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
-    });
+    ));
 
     // The burning Room: one roll buffs the opening roster, behind its spawn kits and ahead of the battle-start Relics
     if get_active_room_burning(&state.map, &state.entities) {
@@ -130,23 +132,27 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
             },
             roll => unreachable!("Burning buff roll out of range: {roll}"),
         };
-        state.effect_queue.push_back(Effect {
-            effect_kind: kind,
-            id_source: None,
-            target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
-        });
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: kind,
+                target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
+            },
+        ));
     }
 
     // Pantograph: a fight a boss Monster opened starts with a 25 HP heal
     if has_relic(&state.id_relics, RelicName::Pantograph) && *boss_fight {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::HealthDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(25),
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::HealthDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(25),
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        ));
     }
 
     // Ancient Tea Set: primed by the last rest site (counter 1), spends it for 2 energy
@@ -154,31 +160,35 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
         && state.entities[id].relic_counter == 1
     {
         state.entities[id].relic_counter = 0;
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::EnergyDelta {
-                sign: DeltaSign::Gain,
-                amount: 2,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::EnergyDelta {
+                    sign: DeltaSign::Gain,
+                    amount: 2,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
     }
 
     // Preserved Insect: elite Monsters above 3/4 HP drop to it
     if has_relic(&state.id_relics, RelicName::PreservedInsect) && elite {
         for id in id_monsters.iter().flatten().copied() {
-            state.effect_queue.push_back(Effect {
-                effect_kind: EffectKind::HealthSet {
-                    amount: Amount::Relative {
-                        numerator: 3,
-                        denominator: 4,
-                        rounding: Rounding::Truncate,
-                        read_at: ReadAt::Now,
+            state.effect_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::HealthSet {
+                        amount: Amount::Relative {
+                            numerator: 3,
+                            denominator: 4,
+                            rounding: Rounding::Truncate,
+                            read_at: ReadAt::Now,
+                        },
                     },
+                    target: Some(Target::Direct(id)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id)),
-            });
+            ));
         }
     }
 
@@ -194,13 +204,15 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
 
         // One effect for every spawned Monster
         for id_monster in id_monsters.iter().flatten().copied() {
-            state.effect_queue.push_back(Effect {
-                effect_kind: EffectKind::HealthSet {
-                    amount: Amount::Absolute(1),
+            state.effect_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::HealthSet {
+                        amount: Amount::Absolute(1),
+                    },
+                    target: Some(Target::Direct(id_monster)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id_monster)),
-            });
+            ));
         }
     }
 
@@ -208,46 +220,54 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
     if let Some(id) = state.id_relics[RelicName::Girya as usize]
         && state.entities[id].relic_counter > 0
     {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Strength,
-                stacks: state.entities[id].relic_counter,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
+                    stacks: state.entities[id].relic_counter,
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        ));
     }
 
     // Du-Vu Doll: combat starts with 1 Strength per Curse its counter holds
     if let Some(id) = state.id_relics[RelicName::DuVuDoll as usize]
         && state.entities[id].relic_counter > 0
     {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Strength,
-                stacks: state.entities[id].relic_counter,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
+                    stacks: state.entities[id].relic_counter,
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        ));
     }
 
     // Sling of Courage: Elite fights open with 2 Strength
     if has_relic(&state.id_relics, RelicName::SlingOfCourage) && elite {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::ModifierDelta {
-                modifier_kind: ModifierKind::Strength,
-                stacks: 2,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
+                    stacks: 2,
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        ));
     }
 
     // The first TurnStartCharacter waits for everything already queued for the combat start
-    state.effect_queue.push_back(Effect {
-        effect_kind: EffectKind::TurnStartCharacter,
-        id_source: None,
-        target: None,
-    });
+    state.effect_queue.push_back((
+        None,
+        Effect {
+            effect_kind: EffectKind::TurnStartCharacter,
+            target: None,
+        },
+    ));
 }

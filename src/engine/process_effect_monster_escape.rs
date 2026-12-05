@@ -28,13 +28,15 @@ pub fn process_effect_monster_escape(id_target: Option<usize>, state: &mut GameS
 
         // An escaping Stasis holder relinquishes its hostage (unreachable today)
         if let Some(id_card) = id_card_pile_stasis[slot].take() {
-            state.effect_buf.push(Effect {
-                effect_kind: EffectKind::CardStasisReturn {
-                    hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardStasisReturn {
+                        hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
+                    },
+                    target: Some(Target::Direct(id_card)),
                 },
-                id_source: None,
-                target: Some(Target::Direct(id_card)),
-            });
+            ));
         }
     }
     let any_left = id_monsters.iter().any(|slot| slot.is_some());
@@ -53,12 +55,14 @@ pub fn process_effect_monster_escape(id_target: Option<usize>, state: &mut GameS
     // The last escape closes the combat behind every queued effect and waiting Card play; no turn phase starts
     if !any_left {
         state.phase_queue.clear();
-        state.phase_queue.push_back(Effect {
-            effect_kind: EffectKind::CombatEnd {
-                escaped_character: false,
+        state.phase_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::CombatEnd {
+                    escaped_character: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
     }
 }

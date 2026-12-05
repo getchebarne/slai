@@ -31,13 +31,15 @@ pub fn process_effect_card_nightmare_spawn(id_target: Option<usize>, state: &mut
     let card_template = state.entities[id_target];
     for _ in 0..NIGHTMARE_COPIES {
         let id_card = push_entity(&mut state.entities, card_template);
-        state.effect_buf.push(Effect {
-            effect_kind: EffectKind::CardPlace {
-                pile: CardPile::Hand,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardPlace {
+                    pile: CardPile::Hand,
+                },
+                target: Some(Target::Direct(id_card)),
             },
-            id_source: None,
-            target: Some(Target::Direct(id_card)),
-        });
+        ));
     }
     flush_effects_from_buf_to_queue_front(state);
 }

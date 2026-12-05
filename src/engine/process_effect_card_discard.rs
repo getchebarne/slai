@@ -78,7 +78,9 @@ pub fn process_effect_card_discard(
         &state.entities[state.id_character].modifiers,
         ModifierKind::Accuracy,
     ) {
-        state.effect_queue.push_front(EFFECT_ACCURACY_RESYNC_HAND);
+        state
+            .effect_queue
+            .push_front((None, EFFECT_ACCURACY_RESYNC_HAND));
     }
 }
 
@@ -112,28 +114,32 @@ fn fire_discard_hooks(state: &mut GameState) {
 
     // Tingsha: each discard deals 3 thorns-type damage (unscaled, no Envenom)
     if has_relic(&state.id_relics, RelicName::Tingsha) {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::DamageDeal {
-                amount: 3,
-                lifesteal: false,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::DamageDeal {
+                    amount: 3,
+                    lifesteal: false,
+                },
+                target: Some(Target::Resolve(TargetRule {
+                    candidate_pool: CandidatePool::Monsters,
+                    filters: &[],
+                    selection_kind: SelectionKind::Random { count: 1 },
+                })),
             },
-            id_source: None,
-            target: Some(Target::Resolve(TargetRule {
-                candidate_pool: CandidatePool::Monsters,
-                filters: &[],
-                selection_kind: SelectionKind::Random { count: 1 },
-            })),
-        });
+        ));
     }
 
     // Tough Bandages: each discard grants 3 block
     // Relic-sourced block: id_source None skips Dex/Frail scaling
     if has_relic(&state.id_relics, RelicName::ToughBandages) {
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::BlockGain { amount: 3 },
-            id_source: None,
-            target: Some(Target::Direct(state.id_character)),
-        });
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::BlockGain { amount: 3 },
+                target: Some(Target::Direct(state.id_character)),
+            },
+        ));
     }
 
     // Hovering Kite: the first discard each turn grants 1 energy (counter resets per turn)
@@ -141,14 +147,16 @@ fn fire_discard_hooks(state: &mut GameState) {
         && state.entities[id].relic_counter == 0
     {
         state.entities[id].relic_counter = 1;
-        state.effect_queue.push_back(Effect {
-            effect_kind: EffectKind::EnergyDelta {
-                sign: DeltaSign::Gain,
-                amount: 1,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::EnergyDelta {
+                    sign: DeltaSign::Gain,
+                    amount: 1,
+                },
+                target: None,
             },
-            id_source: None,
-            target: None,
-        });
+        ));
     }
 }
 
@@ -156,12 +164,12 @@ fn fire_discard_hooks(state: &mut GameState) {
 fn queue_card_effects_discard(state: &mut GameState, id_card: usize) {
     let card = &state.entities[id_card];
     for &effect_template in card.card_effect_templates_discard {
-        let effect = effect_from_template(effect_template, Some(id_card));
+        let effect = effect_from_template(effect_template);
         if card.card_name == CardName::Tactician {
-            state.effect_queue.push_front(effect);
+            state.effect_queue.push_front((Some(id_card), effect));
         } else {
             // Queued behind the rest so a batch's discards all land before any trigger
-            state.effect_queue.push_back(effect);
+            state.effect_queue.push_back((Some(id_card), effect));
         }
     }
 }

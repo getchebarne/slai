@@ -22,23 +22,27 @@ pub fn process_effect_shop_purge(state: &mut GameState) {
     let cost = state.shop.purge_cost;
 
     state.effect_buf.clear();
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::GoldDelta {
-            sign: DeltaSign::Loss,
-            amount: Amount::Absolute(cost),
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::GoldDelta {
+                sign: DeltaSign::Loss,
+                amount: Amount::Absolute(cost),
+            },
+            target: None,
         },
-        id_source: None,
-        target: None,
-    });
-    state.effect_buf.push(Effect {
-        effect_kind: EffectKind::CardPurge,
-        id_source: None,
-        target: Some(Target::Resolve(TargetRule {
-            candidate_pool: CandidatePool::CardPileDeck,
-            filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
-            selection_kind: SelectionKind::Input { count: 1 },
-        })),
-    });
+    ));
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::CardPurge,
+            target: Some(Target::Resolve(TargetRule {
+                candidate_pool: CandidatePool::CardPileDeck,
+                filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
+                selection_kind: SelectionKind::Input { count: 1 },
+            })),
+        },
+    ));
     flush_effects_from_buf_to_queue_front(state);
 
     // Ramps for the rest of the run; the next shop build reads the new value
