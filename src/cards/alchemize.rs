@@ -21,11 +21,11 @@ pub static ALCHEMIZE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::PotionAddRandom {
+        effect_kind: EffectKind::PotionAddRandom {
             limited: true,
             uniform: false,
         },
-        target: None,
+        target_rule: None,
     }],
     &[],
     &[],

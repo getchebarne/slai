@@ -24,18 +24,18 @@ pub static WRAITH_FORM: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Intangible,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Intangible,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::WraithForm,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::WraithForm,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],
@@ -47,8 +47,8 @@ pub static WRAITH_FORM_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = WRAITH_FORM.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Intangible,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Intangible,
             stacks: 3, // +1 stack
         };
         effect_templates

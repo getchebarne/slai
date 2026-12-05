@@ -44,7 +44,7 @@ pub fn process_effect_distraction_add(state: &mut GameState) {
     let id_card = push_entity(&mut state.entities, get_card(card_name, false));
     state.effect_buf.clear();
     state.effect_buf.push(Effect {
-        kind: EffectKind::CardPlace {
+        effect_kind: EffectKind::CardPlace {
             pile: CardPile::Hand,
         },
         id_source: None,
@@ -53,7 +53,7 @@ pub fn process_effect_distraction_add(state: &mut GameState) {
 
     // Costs 0 this turn
     state.effect_buf.push(Effect {
-        kind: EffectKind::SetCostOverride {
+        effect_kind: EffectKind::SetCostOverride {
             amount: 0,
             only_reduce: false,
             random: false,

@@ -22,8 +22,8 @@ pub static FLECHETTES: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::DamageFlechettes { damage: 4 },
-        target: Some(TARGET_MONSTER_SELECTED),
+        effect_kind: EffectKind::DamageFlechettes { damage: 4 },
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -34,7 +34,7 @@ pub static FLECHETTES_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = FLECHETTES.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamageFlechettes { damage: 6 }; // +2 damage
+        effect_templates[0].effect_kind = EffectKind::DamageFlechettes { damage: 6 }; // +2 damage
         effect_templates
     },
     ..FLECHETTES

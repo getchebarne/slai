@@ -2,8 +2,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -17,13 +17,13 @@ use crate::utils::card_name_bound_curse;
 // J.A.X.: gain the Card
 const OPTION_JAX: [EffectTemplate; 2] = [
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Jax,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -33,8 +33,8 @@ const OPTION_TRANSFORM: [EffectTemplate; 2] = [
     // Consume first, so the selection lands over the spent event
     EFFECT_EVENT_CONSUME,
     EffectTemplate {
-        kind: EffectKind::CardTransform { upgraded: false },
-        target: Some(Resolve {
+        effect_kind: EffectKind::CardTransform { upgraded: false },
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::NotBoundCurse],
             selection_kind: SelectionKind::Input { count: 2 },
@@ -45,10 +45,10 @@ const OPTION_TRANSFORM: [EffectTemplate; 2] = [
 // Mutagens: gain Mutagenic Strength
 const OPTION_MUTAGENS: [EffectTemplate; 2] = [
     EffectTemplate {
-        kind: EffectKind::RelicGrantSpecific {
+        effect_kind: EffectKind::RelicGrantSpecific {
             name: RelicName::MutagenicStrength,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

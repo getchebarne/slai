@@ -10,9 +10,9 @@ pub static GAMBLERS_BREW: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::Gamble {
+        effect_kind: EffectKind::Gamble {
             choose_discards: true,
         },
-        target: None,
+        target_rule: None,
     }],
 };

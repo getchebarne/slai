@@ -138,7 +138,7 @@ pub fn process_effect_modifier_delta(
         && state.entities[id_target].monster_name == MonsterName::ShelledParasite
     {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::MoveUpdate {
+            effect_kind: EffectKind::MoveUpdate {
                 move_override: Some(shelled_parasite::IDX_MOVE_STUNNED),
             },
             id_source: None,
@@ -153,7 +153,7 @@ pub fn process_effect_modifier_delta(
         && state.entities[id_target].monster_name == MonsterName::Byrd
     {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::MoveUpdate {
+            effect_kind: EffectKind::MoveUpdate {
                 move_override: Some(byrd::IDX_MOVE_STUNNED),
             },
             id_source: None,
@@ -173,7 +173,7 @@ pub fn process_effect_modifier_delta(
 
             // The hit waits behind everything queued
             state.effect_queue.push_back(Effect {
-                kind: EffectKind::DamageDeal {
+                effect_kind: EffectKind::DamageDeal {
                     amount: dmg.max(0) as u16,
                     lifesteal: false,
                 },

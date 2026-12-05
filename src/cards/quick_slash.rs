@@ -24,7 +24,7 @@ pub static QUICK_SLASH: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 8,
                 instances: 1,
                 lifesteal: false,
@@ -32,11 +32,11 @@ pub static QUICK_SLASH: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::CardDraw { count: 1 },
-            target: None,
+            effect_kind: EffectKind::CardDraw { count: 1 },
+            target_rule: None,
         },
     ],
     &[],
@@ -48,7 +48,7 @@ pub static QUICK_SLASH_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = QUICK_SLASH.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 12,
             instances: 1,
             lifesteal: false,

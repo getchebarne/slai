@@ -12,22 +12,22 @@ pub static FEAR: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Vulnerable,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Vulnerable,
             stacks: 3,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
 };
 // Doubled
 pub static FEAR_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Vulnerable,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Vulnerable,
             stacks: 6,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     ..FEAR
 };

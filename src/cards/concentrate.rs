@@ -4,8 +4,8 @@ use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -27,21 +27,21 @@ pub static CONCENTRATE: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::CardDiscard {
+            effect_kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
-            target: Some(Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Input { count: 3 },
             }),
         },
         EffectTemplate {
-            kind: EffectKind::EnergyDelta {
+            effect_kind: EffectKind::EnergyDelta {
                 sign: DeltaSign::Gain,
                 amount: 2,
             },
-            target: None,
+            target_rule: None,
         },
     ],
     &[],
@@ -53,7 +53,7 @@ pub static CONCENTRATE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = CONCENTRATE.effect_templates_play;
-        effect_templates[0].target = Some(Resolve {
+        effect_templates[0].target_rule = Some(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 2 }, // -1 discard

@@ -24,18 +24,18 @@ pub static CRIPPLING_POISON: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Poison,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Poison,
                 stacks: 4,
             },
-            target: Some(TARGET_MONSTERS_ALL),
+            target_rule: Some(TARGET_MONSTERS_ALL),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            target: Some(TARGET_MONSTERS_ALL),
+            target_rule: Some(TARGET_MONSTERS_ALL),
         },
     ],
     &[],
@@ -47,8 +47,8 @@ pub static CRIPPLING_POISON_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = CRIPPLING_POISON.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 7, // +3 poison
         };
         effect_templates

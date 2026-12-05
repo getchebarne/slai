@@ -11,10 +11,10 @@ pub static ENTROPIC_BREW: PotionTemplate = PotionTemplate {
     combat_only: false,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::PotionAddRandom {
+        effect_kind: EffectKind::PotionAddRandom {
             limited: true,
             uniform: false,
         },
-        target: None,
+        target_rule: None,
     }; POTION_SLOTS_MAX],
 };

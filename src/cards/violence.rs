@@ -4,8 +4,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -26,11 +26,11 @@ pub static VIOLENCE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::CardMove {
+        effect_kind: EffectKind::CardMove {
             card_pile: CardPile::Hand,
             cost_zero: None,
         },
-        target: Some(Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDraw,
             filters: &[CandidateFilter::CardKindAttack],
             selection_kind: SelectionKind::Random { count: 3 },
@@ -45,7 +45,7 @@ pub static VIOLENCE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = VIOLENCE.effect_templates_play;
-        effect_templates[0].target = Some(Resolve {
+        effect_templates[0].target_rule = Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDraw,
             filters: &[CandidateFilter::CardKindAttack],
             selection_kind: SelectionKind::Random { count: 4 }, // +1 Card

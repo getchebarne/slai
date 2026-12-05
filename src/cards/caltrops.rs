@@ -23,11 +23,11 @@ pub static CALTROPS: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Thorns,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Thorns,
             stacks: 3,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -38,8 +38,8 @@ pub static CALTROPS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = CALTROPS.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Thorns,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Thorns,
             stacks: 5, // +2 stacks
         };
         effect_templates

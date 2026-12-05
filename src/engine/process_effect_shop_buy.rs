@@ -100,7 +100,7 @@ pub fn process_effect_shop_buy(id_target: Option<usize>, state: &mut GameState, 
     };
     state.effect_buf.clear();
     state.effect_buf.push(Effect {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(price_bought),
         },
@@ -108,7 +108,7 @@ pub fn process_effect_shop_buy(id_target: Option<usize>, state: &mut GameState, 
         target: None,
     });
     state.effect_buf.push(Effect {
-        kind: kind_adopt,
+        effect_kind: kind_adopt,
         id_source: None,
         target: Some(Target::Direct(id_bought)),
     });

@@ -21,8 +21,8 @@ pub static STORM_OF_STEEL: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::StormOfSteelProc { upgraded: false },
-        target: None,
+        effect_kind: EffectKind::StormOfSteelProc { upgraded: false },
+        target_rule: None,
     }],
     &[],
     &[],
@@ -33,7 +33,7 @@ pub static STORM_OF_STEEL_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = STORM_OF_STEEL.effect_templates_play;
-        effect_templates[0].kind = EffectKind::StormOfSteelProc { upgraded: true }; // Shivs are upgraded
+        effect_templates[0].effect_kind = EffectKind::StormOfSteelProc { upgraded: true }; // Shivs are upgraded
         effect_templates
     },
     ..STORM_OF_STEEL

@@ -15,20 +15,20 @@ use crate::types::DeltaSign;
 const fn buy(cost: u16, count: u8) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(cost),
             },
-            target: None,
+            target_rule: None,
         },
         // Consume first: the staged Reward overlays this frame until RoomExit
         EFFECT_EVENT_CONSUME,
         EffectTemplate {
-            kind: EffectKind::RewardRollPotions {
+            effect_kind: EffectKind::RewardRollPotions {
                 count,
                 trigger: RewardRollTrigger::WomanInBlue,
             },
-            target: None,
+            target_rule: None,
         },
     ]
 }
@@ -48,7 +48,7 @@ const OPTION_LEAVE_BASE: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME];
 // Leave at A15+: costs 5% of the max HP when chosen, not at the open
 const OPTION_LEAVE_A15: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Relative {
                 numerator: 1,
@@ -57,7 +57,7 @@ const OPTION_LEAVE_A15: &[EffectTemplate] = &[
                 read_at: ReadAt::Now,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];

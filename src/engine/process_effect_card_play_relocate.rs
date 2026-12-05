@@ -29,7 +29,7 @@ pub fn process_effect_card_play_relocate(id_target: Option<usize>, state: &mut G
         }
     };
     state.effect_queue.push_front(Effect {
-        kind: effect_kind,
+        effect_kind,
         id_source: None,
         target: Some(Target::Direct(id_card)),
     });

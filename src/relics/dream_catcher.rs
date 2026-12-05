@@ -20,11 +20,11 @@ pub static DREAM_CATCHER: RelicTemplate = RelicTemplate {
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[],
     effect_templates_rest: &[EffectTemplate {
-        kind: EffectKind::RewardRollCards {
+        effect_kind: EffectKind::RewardRollCards {
             bundles: 1,
             trigger: RewardRollTrigger::DreamCatcher,
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_counter: &[],
 };

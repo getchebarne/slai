@@ -39,7 +39,7 @@ pub fn process_effect_card_exhaust(id_target: Option<usize>, state: &mut GameSta
         let card_name =
             get_random_card_names(CardColor::Green, None, None, &[], true, 1, &mut state.rng)[0];
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name,
                 card_pile: CardPile::Hand,
                 count: 1,
@@ -53,7 +53,7 @@ pub fn process_effect_card_exhaust(id_target: Option<usize>, state: &mut GameSta
     // Necronomicurse: exhausting it returns a copy to hand, behind Dead Branch's Card
     if state.entities[id_card].card_name == CardName::Necronomicurse {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Necronomicurse,
                 card_pile: CardPile::Hand,
                 count: 1,

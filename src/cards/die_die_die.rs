@@ -23,7 +23,7 @@ pub static DIE_DIE_DIE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::DamagePhysical {
+        effect_kind: EffectKind::DamagePhysical {
             amount: 13,
             instances: 1,
             lifesteal: false,
@@ -31,7 +31,7 @@ pub static DIE_DIE_DIE: CardTemplate = make_card_template(
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     &[],
     &[],
@@ -42,7 +42,7 @@ pub static DIE_DIE_DIE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = DIE_DIE_DIE.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 17,
             instances: 1,
             lifesteal: false,

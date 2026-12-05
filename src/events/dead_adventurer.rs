@@ -12,8 +12,8 @@ use crate::types::MonsterEncounter;
 // Search: escalating elite-return chance; the AdventurerSearch processor draws
 // the loot, advances the search count, and consumes after the third find
 const OPTION_SEARCH: &[EffectTemplate] = &[EffectTemplate {
-    kind: EffectKind::AdventurerSearch,
-    target: None,
+    effect_kind: EffectKind::AdventurerSearch,
+    target_rule: None,
 }];
 
 // Escape

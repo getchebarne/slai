@@ -37,11 +37,11 @@ const fn take_book(damage: u16) -> [EffectTemplate; 3] {
         health_delta(damage),
         EFFECT_EVENT_CONSUME,
         EffectTemplate {
-            kind: EffectKind::RewardRollRelic {
+            effect_kind: EffectKind::RewardRollRelic {
                 roll: RelicRoll::Pool(BOOK_POOL),
                 exclusion: RelicExclusion::Unfiltered,
             },
-            target: None,
+            target_rule: None,
         },
     ]
 }

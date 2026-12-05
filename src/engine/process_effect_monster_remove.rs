@@ -28,7 +28,7 @@ pub fn process_effect_monster_remove(id_target: Option<usize>, state: &mut GameS
         id_monsters[slot] = None;
         if let Some(id_card) = id_card_pile_stasis[slot].take() {
             state.effect_buf.push(Effect {
-                kind: EffectKind::CardStasisReturn {
+                effect_kind: EffectKind::CardStasisReturn {
                     hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
                 },
                 id_source: None,
@@ -43,7 +43,7 @@ pub fn process_effect_monster_remove(id_target: Option<usize>, state: &mut GameS
     if !any_left {
         state.effect_queue.clear();
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::CombatEnd {
+            effect_kind: EffectKind::CombatEnd {
                 escaped_character: false,
             },
             id_source: None,

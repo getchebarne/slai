@@ -11,8 +11,8 @@ pub fn process_effect_philosopher_stone_proc(id_target: Option<usize>, state: &m
     let id_monster = id_target.expect("PhilosopherStoneProc requires id_target");
     if has_relic(&state.id_relics, RelicName::PhilosopherStone) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 1,
             },
             id_source: None,

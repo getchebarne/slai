@@ -17,14 +17,14 @@ use crate::types::RelicName;
 const fn touch(gold: u16) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(gold),
             },
-            target: None,
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -33,7 +33,7 @@ const fn touch(gold: u16) -> [EffectTemplate; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
@@ -57,8 +57,8 @@ const FACE_POOL: &[RelicName] = &[
 // Trade: one of the face Relics
 const OPTION_TRADE: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::RelicGrantPool { pool: FACE_POOL },
-        target: None,
+        effect_kind: EffectKind::RelicGrantPool { pool: FACE_POOL },
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

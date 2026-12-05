@@ -17,7 +17,7 @@ pub fn process_effect_sneaky_strike_proc(state: &mut GameState, energy: u8) {
         return;
     }
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::EnergyDelta {
+        effect_kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: energy as u16,
         },

@@ -25,11 +25,11 @@ pub static TERROR: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Vulnerable,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Vulnerable,
             stacks: STACKS_TERROR,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],

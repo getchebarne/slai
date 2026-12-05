@@ -20,18 +20,18 @@ const fn move_siphon_soul(stacks: i16) -> Move {
         "Siphon Soul",
         &[
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Dexterity,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Dexterity,
                     stacks,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
                     stacks,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::DebuffPowerful,
@@ -46,17 +46,17 @@ static MOVE_WAKE_UP: Move = make_move(
     "Wake up",
     &[
         EffectTemplate {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::Asleep,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::Asleep,
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Metallicize,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Metallicize,
                 stacks: -METALLICIZE_SLEEP,
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Sleep,

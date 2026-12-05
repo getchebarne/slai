@@ -20,7 +20,7 @@ const fn move_smash(damage: u16) -> Move {
     make_move(
         "Smash",
         &[EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: damage,
                 instances: 1,
                 lifesteal: false,
@@ -28,7 +28,7 @@ const fn move_smash(damage: u16) -> Move {
                 block_from_hit: true,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         }],
         IntentKind::AttackBlock,
     )
@@ -39,7 +39,7 @@ static MOVE_SMASH_38_BLOCK_99: Move = make_move(
     "Smash",
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 38,
                 instances: 1,
                 lifesteal: false,
@@ -47,11 +47,11 @@ static MOVE_SMASH_38_BLOCK_99: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 99 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::BlockGain { amount: 99 },
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::AttackBlock,
@@ -61,8 +61,8 @@ static MOVE_SMASH_38_BLOCK_99: Move = make_move(
 static MOVE_FORTIFY: Move = make_move(
     "Fortify",
     &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 30 },
-        target: Some(TARGET_MONSTERS_ALL),
+        effect_kind: EffectKind::BlockGain { amount: 30 },
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Block,
 );

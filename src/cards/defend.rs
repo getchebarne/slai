@@ -22,8 +22,8 @@ pub static DEFEND: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 5 },
-        target: Some(TARGET_CHARACTER),
+        effect_kind: EffectKind::BlockGain { amount: 5 },
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -34,7 +34,7 @@ pub static DEFEND_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = DEFEND.effect_templates_play;
-        effect_templates[0].kind = EffectKind::BlockGain { amount: 8 }; // +3 block
+        effect_templates[0].effect_kind = EffectKind::BlockGain { amount: 8 }; // +3 block
         effect_templates
     },
     ..DEFEND

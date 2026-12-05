@@ -18,13 +18,13 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
         TurnMonstersStage::TurnStarts => {
             for id_monster in id_monsters.iter().flatten().copied() {
                 state.effect_queue.push_back(Effect {
-                    kind: EffectKind::TurnStartMonster,
+                    effect_kind: EffectKind::TurnStartMonster,
                     id_source: None,
                     target: Some(Target::Direct(id_monster)),
                 });
             }
             state.phase_queue.push_back(Effect {
-                kind: EffectKind::TurnMonsters {
+                effect_kind: EffectKind::TurnMonsters {
                     stage: TurnMonstersStage::Moves,
                 },
                 id_source: None,
@@ -36,13 +36,13 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
         TurnMonstersStage::Moves => {
             for id_monster in id_monsters.iter().flatten().copied() {
                 state.phase_queue.push_back(Effect {
-                    kind: EffectKind::MoveExecute,
+                    effect_kind: EffectKind::MoveExecute,
                     id_source: None,
                     target: Some(Target::Direct(id_monster)),
                 });
             }
             state.phase_queue.push_back(Effect {
-                kind: EffectKind::TurnMonsters {
+                effect_kind: EffectKind::TurnMonsters {
                     stage: TurnMonstersStage::RoundEnd,
                 },
                 id_source: None,
@@ -54,13 +54,13 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
         TurnMonstersStage::RoundEnd => {
             for id_monster in id_monsters.iter().flatten().copied() {
                 state.effect_queue.push_back(Effect {
-                    kind: EffectKind::TurnEndMonster,
+                    effect_kind: EffectKind::TurnEndMonster,
                     id_source: None,
                     target: Some(Target::Direct(id_monster)),
                 });
             }
             state.effect_queue.push_back(Effect {
-                kind: EffectKind::TurnStartCharacter,
+                effect_kind: EffectKind::TurnStartCharacter,
                 id_source: None,
                 target: None,
             });

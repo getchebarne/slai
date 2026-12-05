@@ -9,21 +9,21 @@ use crate::monsters::the_guardian;
 pub fn process_effect_defensive_mode(id_target: Option<usize>, state: &mut GameState) {
     let id_target = id_target.expect("DefensiveMode requires id_target");
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::MoveUpdate {
+        effect_kind: EffectKind::MoveUpdate {
             move_override: Some(the_guardian::IDX_MOVE_DEFENSIVE_MODE),
         },
         id_source: None,
         target: Some(Target::Direct(id_target)),
     });
     state.effect_queue.push_back(Effect {
-        kind: EffectKind::ModifierRemove {
-            kind: ModifierKind::ModeShift,
+        effect_kind: EffectKind::ModifierRemove {
+            modifier_kind: ModifierKind::ModeShift,
         },
         id_source: None,
         target: Some(Target::Direct(id_target)),
     });
     state.effect_queue.push_back(Effect {
-        kind: EffectKind::BlockGain {
+        effect_kind: EffectKind::BlockGain {
             amount: the_guardian::DEFENSIVE_MODE_BLOCK,
         },
         id_source: Some(id_target),

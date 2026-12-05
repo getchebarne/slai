@@ -23,7 +23,7 @@ const fn move_inferno(damage: u16) -> Move {
         "Inferno",
         &[
             EffectTemplate {
-                kind: EffectKind::DamagePhysical {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: INFERNO_HITS as u16,
                     lifesteal: false,
@@ -31,11 +31,11 @@ const fn move_inferno(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::HexaghostBurnIncrease { count: 3 },
-                target: None,
+                effect_kind: EffectKind::HexaghostBurnIncrease { count: 3 },
+                target_rule: None,
             },
         ],
         IntentKind::AttackDebuff,
@@ -60,15 +60,15 @@ static MOVE_INFLAME_2: Move = make_move(
     "Inflame",
     &[
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 12 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::BlockGain { amount: 12 },
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 2,
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::BlockBuff,
@@ -77,15 +77,15 @@ static MOVE_INFLAME_3: Move = make_move(
     "Inflame",
     &[
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 12 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::BlockGain { amount: 12 },
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 3,
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::BlockBuff,

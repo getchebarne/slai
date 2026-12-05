@@ -253,12 +253,12 @@ pub(crate) fn snapshot_effect_pending(
     py: Python<'_>,
     effect: &Effect,
 ) -> PyResult<PyEffectPendingObject> {
-    let Some(Target::Resolve(resolve)) = effect.target else {
+    let Some(Target::Resolve(target_rule)) = effect.target else {
         unreachable!("effect_pending carries a Resolve target")
     };
     let effect_template = EffectTemplate {
-        kind: effect.kind,
-        target: Some(resolve),
+        effect_kind: effect.effect_kind,
+        target_rule: Some(target_rule),
     };
     Ok(PyEffectPendingObject(
         snapshot_effect(&effect_template)
@@ -387,7 +387,7 @@ pub(crate) fn snapshot_damage_card(
     // The raw hit `snapshot_effects` scales, which every attack Effect of a Card shares
     let base = card.card_effect_templates_play[..card.card_effect_templates_play_len as usize]
         .iter()
-        .find_map(|effect_template| match effect_template.kind {
+        .find_map(|effect_template| match effect_template.effect_kind {
             EffectKind::DamagePhysical { amount, .. } => Some(amount),
             EffectKind::DamageFinisher { damage }
             | EffectKind::DamageFlechettes { damage }
@@ -420,20 +420,20 @@ fn adjusted_block(state: &GameState, base: u16) -> u16 {
 }
 
 pub(crate) fn snapshot_effect(effect_template: &EffectTemplate) -> PyEffect {
-    let target = effect_template.target.map(|resolve| PyTarget {
-        candidate_pool: resolve.candidate_pool.into(),
-        filters: resolve
+    let target = effect_template.target_rule.map(|target_rule| PyTarget {
+        candidate_pool: target_rule.candidate_pool.into(),
+        filters: target_rule
             .filters
             .iter()
             .map(|&filter| filter.into())
             .collect(),
-        selection_kind: resolve.selection_kind.into(),
+        selection_kind: target_rule.selection_kind.into(),
     });
     snapshot_effect_rows(effect_template, target)
 }
 
 fn snapshot_effect_rows(effect_template: &EffectTemplate, target: Option<PyTarget>) -> PyEffect {
-    match effect_template.kind {
+    match effect_template.effect_kind {
         // A hit scaled as its play started is pushed at runtime only
         EffectKind::DamagePhysical {
             amount,
@@ -507,20 +507,22 @@ fn snapshot_effect_rows(effect_template: &EffectTemplate, target: Option<PyTarge
         EffectKind::BlockGain { amount } => {
             PyEffect::BlockGain(PyEffectBlockGain { amount, target })
         }
-        EffectKind::ModifierDelta { kind, stacks } => {
-            PyEffect::ModifierDelta(PyEffectModifierDelta {
-                kind: kind.into(),
-                stacks,
-                target,
-            })
-        }
-        EffectKind::ModifierMultiply { kind, factor } => {
-            PyEffect::ModifierMultiply(PyEffectModifierMultiply {
-                kind: kind.into(),
-                factor,
-                target,
-            })
-        }
+        EffectKind::ModifierDelta {
+            modifier_kind,
+            stacks,
+        } => PyEffect::ModifierDelta(PyEffectModifierDelta {
+            kind: modifier_kind.into(),
+            stacks,
+            target,
+        }),
+        EffectKind::ModifierMultiply {
+            modifier_kind,
+            factor,
+        } => PyEffect::ModifierMultiply(PyEffectModifierMultiply {
+            kind: modifier_kind.into(),
+            factor,
+            target,
+        }),
         EffectKind::EnergyDelta { sign, amount } => PyEffect::EnergyDelta(PyEffectEnergyDelta {
             sign: sign.into(),
             amount,
@@ -638,12 +640,12 @@ fn snapshot_effect_rows(effect_template: &EffectTemplate, target: Option<PyTarge
             target,
         }),
         EffectKind::CardDiscoverRoll {
-            kind,
+            card_kind,
             color,
             exclude,
             count,
         } => PyEffect::CardDiscoverRoll(PyEffectCardDiscoverRoll {
-            kind: kind.map(|card_kind| card_kind.into()),
+            kind: card_kind.map(Into::into),
             color: color.into(),
             exclude: exclude.iter().map(|&card_name| card_name.into()).collect(),
             count,
@@ -671,7 +673,7 @@ fn snapshot_effect_rows(effect_template: &EffectTemplate, target: Option<PyTarge
         }
         EffectKind::CardAddRandom {
             color,
-            kind,
+            card_kind,
             card_pile,
             count,
             cost_zero,
@@ -679,7 +681,7 @@ fn snapshot_effect_rows(effect_template: &EffectTemplate, target: Option<PyTarge
             rarity,
         } => PyEffect::CardAddRandom(PyEffectCardAddRandom {
             color: color.into(),
-            kind: kind.map(|card_kind| card_kind.into()),
+            kind: card_kind.map(Into::into),
             card_pile: card_pile.into(),
             count,
             cost_zero: cost_zero.map(|cost_scope| cost_scope.into()),
@@ -734,10 +736,12 @@ fn snapshot_effect_rows(effect_template: &EffectTemplate, target: Option<PyTarge
         EffectKind::HexaghostBurnIncrease { count } => {
             PyEffect::HexaghostBurnIncrease(PyEffectHexaghostBurnIncrease { count, target })
         }
-        EffectKind::ModifierRemove { kind } => PyEffect::ModifierRemove(PyEffectModifierRemove {
-            kind: kind.into(),
-            target,
-        }),
+        EffectKind::ModifierRemove { modifier_kind } => {
+            PyEffect::ModifierRemove(PyEffectModifierRemove {
+                kind: modifier_kind.into(),
+                target,
+            })
+        }
         EffectKind::ModifierStrengthNegativeRemove => {
             PyEffect::ModifierStrengthNegativeRemove(PyEffectModifierStrengthNegativeRemove {
                 target,

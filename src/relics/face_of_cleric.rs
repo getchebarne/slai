@@ -18,11 +18,11 @@ pub static FACE_OF_CLERIC: RelicTemplate = RelicTemplate {
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[EffectTemplate {
-        kind: EffectKind::MaxHealthDelta {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(1),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     effect_templates_pickup: &[],
     effect_templates_rest: &[],

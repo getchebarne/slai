@@ -81,7 +81,7 @@ pub fn process_effect_move_update(
     for effect_template in
         entity.monster_move_effect_templates[..move_chosen.effect_templates_len as usize].iter_mut()
     {
-        match &mut effect_template.kind {
+        match &mut effect_template.effect_kind {
             EffectKind::DamagePhysical {
                 amount, instances, ..
             } => {
@@ -89,7 +89,7 @@ pub fn process_effect_move_update(
                 *instances = instances_locked.map_or(*instances, u16::from);
             }
             EffectKind::ModifierDelta {
-                kind: ModifierKind::ModeShift,
+                modifier_kind: ModifierKind::ModeShift,
                 stacks,
             } => *stacks += mode_shift_bonus,
             _ => {}

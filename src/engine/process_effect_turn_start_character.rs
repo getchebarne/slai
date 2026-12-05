@@ -6,10 +6,10 @@ use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::CostOverride;
@@ -93,7 +93,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
 
     // Set new block value (should be zero most of the time)
     state.effect_buf.push(Effect {
-        kind: EffectKind::BlockSet { amount: new_block },
+        effect_kind: EffectKind::BlockSet { amount: new_block },
         id_source: None,
         target: Some(Target::Direct(state.id_character)),
     });
@@ -101,8 +101,8 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     // Phantasmal: gains double damage
     if has_modifier(modifiers, ModifierKind::Phantasmal) {
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::DoubleDamage,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::DoubleDamage,
                 stacks: 1,
             },
             id_source: None,
@@ -195,7 +195,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
             .count() as u16;
         if num_top > draw_count {
             state.effect_buf.push(Effect {
-                kind: EffectKind::CardDraw {
+                effect_kind: EffectKind::CardDraw {
                     count: num_top - draw_count,
                 },
                 id_source: None,
@@ -217,7 +217,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     } else {
         // Round end: duration Modifiers tick (Character's, then Monsters')
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierTick,
+            effect_kind: EffectKind::ModifierTick,
             id_source: None,
             target: Some(Target::Direct(state.id_character)),
         });
@@ -226,23 +226,23 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         if has_modifier(&modifiers, ModifierKind::DuplicateNextCardPlay) {
             let kind = if modifier_stacks(&modifiers, ModifierKind::DuplicateNextCardPlay) > 1 {
                 EffectKind::ModifierDelta {
-                    kind: ModifierKind::DuplicateNextCardPlay,
+                    modifier_kind: ModifierKind::DuplicateNextCardPlay,
                     stacks: -1,
                 }
             } else {
                 EffectKind::ModifierRemove {
-                    kind: ModifierKind::DuplicateNextCardPlay,
+                    modifier_kind: ModifierKind::DuplicateNextCardPlay,
                 }
             };
             state.effect_buf.push(Effect {
-                kind,
+                effect_kind: kind,
                 id_source: None,
                 target: Some(Target::Direct(state.id_character)),
             });
         }
         for id_monster in id_monsters.iter().flatten().copied() {
             state.effect_buf.push(Effect {
-                kind: EffectKind::ModifierTick,
+                effect_kind: EffectKind::ModifierTick,
                 id_source: None,
                 target: Some(Target::Direct(id_monster)),
             });
@@ -261,7 +261,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     if has_modifier(&modifiers, ModifierKind::NextTurnEnergy) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::NextTurnEnergy);
         state.effect_buf.push(Effect {
-            kind: EffectKind::EnergyDelta {
+            effect_kind: EffectKind::EnergyDelta {
                 sign: DeltaSign::Gain,
                 amount: stacks.max(0) as u16,
             },
@@ -282,7 +282,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         hooks.push((
             (PRIORITY_DEFAULT, seq),
             Effect {
-                kind: EffectKind::CardNightmareSpawn,
+                effect_kind: EffectKind::CardNightmareSpawn,
                 id_source: None,
                 target: Some(Target::Direct(id_snapshot)),
             },
@@ -295,7 +295,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         hooks.push((
             hook_order(&modifiers, ModifierKind::InfiniteBlades),
             Effect {
-                kind: EffectKind::CardAdd {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::Shiv,
                     card_pile: CardPile::Hand,
                     count: stacks.max(0) as u16,
@@ -313,9 +313,9 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         hooks.push((
             hook_order(&modifiers, ModifierKind::Magnetism),
             Effect {
-                kind: EffectKind::CardAddRandom {
+                effect_kind: EffectKind::CardAddRandom {
                     color: CardColor::Colorless,
-                    kind: None,
+                    card_kind: None,
                     card_pile: CardPile::Hand,
                     count: stacks.max(0) as u16,
                     cost_zero: None,
@@ -335,7 +335,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
             hooks.push((
                 hook_order(&modifiers, ModifierKind::Mayhem),
                 Effect {
-                    kind: EffectKind::MayhemProc,
+                    effect_kind: EffectKind::MayhemProc,
                     id_source: None,
                     target: None,
                 },
@@ -372,7 +372,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
 
     // Organic Card draw
     state.effect_buf.push(Effect {
-        kind: EffectKind::CardDraw { count: draw_count },
+        effect_kind: EffectKind::CardDraw { count: draw_count },
         id_source: None,
         target: None,
     });
@@ -400,8 +400,8 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
             && state.entities[id].relic_counter == 9
         {
             state.effect_buf.push(Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::PenNib,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::PenNib,
                     stacks: 1,
                 },
                 id_source: None,
@@ -425,7 +425,7 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
         // Pocketwatch: 3 or fewer Cards played last turn draws 3 more
         if relic.relic_name == RelicName::Pocketwatch && pocketwatch_draw {
             state.effect_buf.push(Effect {
-                kind: EffectKind::CardDraw { count: 3 },
+                effect_kind: EffectKind::CardDraw { count: 3 },
                 id_source: None,
                 target: None,
             });
@@ -452,8 +452,8 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     if has_modifier(&modifiers, ModifierKind::NoxiousFumes) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::NoxiousFumes);
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Poison,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Poison,
                 stacks,
             },
             id_source: Some(state.id_character),
@@ -465,15 +465,15 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     if has_modifier(&modifiers, ModifierKind::DrawCardNextTurn) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::DrawCardNextTurn);
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardDraw {
+            effect_kind: EffectKind::CardDraw {
                 count: stacks.max(0) as u16,
             },
             id_source: None,
             target: None,
         });
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::DrawCardNextTurn,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::DrawCardNextTurn,
             },
             id_source: None,
             target: Some(Target::Direct(state.id_character)),
@@ -484,18 +484,18 @@ pub fn process_effect_turn_start_character(state: &mut GameState) {
     if has_modifier(&modifiers, ModifierKind::ToolsOfTheTrade) {
         let stacks = modifier_stacks(&modifiers, ModifierKind::ToolsOfTheTrade);
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardDraw {
+            effect_kind: EffectKind::CardDraw {
                 count: stacks.max(0) as u16,
             },
             id_source: None,
             target: None,
         });
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardDiscard {
+            effect_kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
             id_source: None,
-            target: Some(Target::Resolve(Resolve {
+            target: Some(Target::Resolve(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Input {
@@ -544,7 +544,7 @@ fn push_relics_turn_start(
 
             // Art of War: a turn with no Attack used gives 1 energy
             RelicName::ArtOfWar if art_of_war_energy => effect_buf.push(Effect {
-                kind: EffectKind::EnergyDelta {
+                effect_kind: EffectKind::EnergyDelta {
                     sign: DeltaSign::Gain,
                     amount: 1,
                 },

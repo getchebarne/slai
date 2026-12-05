@@ -15,11 +15,11 @@ pub static MERCURY_HOURGLASS: RelicTemplate = RelicTemplate {
     counter_reset: 0,
     effect_templates_combat_start: &[],
     effect_templates_turn_start: &[EffectTemplate {
-        kind: EffectKind::DamageDeal {
+        effect_kind: EffectKind::DamageDeal {
             amount: 3,
             lifesteal: false,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],

@@ -13,18 +13,18 @@ pub static SPEED: PotionTemplate = PotionTemplate {
     doubled: false,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Dexterity,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Dexterity,
                 stacks: 5,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::LoseDexterity,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::LoseDexterity,
                 stacks: 5,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
 };
@@ -33,18 +33,18 @@ pub static SPEED_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Dexterity,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Dexterity,
                 stacks: 10,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::LoseDexterity,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::LoseDexterity,
                 stacks: 10,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     ..SPEED

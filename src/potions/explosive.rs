@@ -11,22 +11,22 @@ pub static EXPLOSIVE: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::DamageDeal {
+        effect_kind: EffectKind::DamageDeal {
             amount: 10,
             lifesteal: false,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
 };
 // Doubled
 pub static EXPLOSIVE_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::DamageDeal {
+        effect_kind: EffectKind::DamageDeal {
             amount: 20,
             lifesteal: false,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     ..EXPLOSIVE
 };

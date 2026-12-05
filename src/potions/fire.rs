@@ -11,22 +11,22 @@ pub static FIRE: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::DamageDeal {
+        effect_kind: EffectKind::DamageDeal {
             amount: 20,
             lifesteal: false,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
 };
 // Doubled
 pub static FIRE_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::DamageDeal {
+        effect_kind: EffectKind::DamageDeal {
             amount: 40,
             lifesteal: false,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     ..FIRE
 };

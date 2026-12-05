@@ -15,11 +15,11 @@ use crate::types::MonsterName;
 static MOVE_CIRCLE_OF_POWER: Move = make_move(
     "Circle of Power",
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: 3,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Buff,
 );

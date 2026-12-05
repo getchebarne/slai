@@ -13,7 +13,7 @@ pub fn process_effect_scrap_ooze_reach(state: &mut GameState, chance: u8, advanc
     let roll = state.rng.random_range(0..100) as u8;
     if roll as u16 + chance as u16 >= 99 {
         state.effect_buf.push(Effect {
-            kind: EffectKind::RelicGrantRandom {
+            effect_kind: EffectKind::RelicGrantRandom {
                 tier: None,
                 exclusion: RelicExclusion::Screenless,
             },
@@ -21,13 +21,13 @@ pub fn process_effect_scrap_ooze_reach(state: &mut GameState, chance: u8, advanc
             target: None,
         });
         state.effect_buf.push(Effect {
-            kind: EffectKind::EventConsume,
+            effect_kind: EffectKind::EventConsume,
             id_source: None,
             target: None,
         });
     } else if advance_on_miss {
         state.effect_buf.push(Effect {
-            kind: EffectKind::EventAdvanceStage { delta: 1 },
+            effect_kind: EffectKind::EventAdvanceStage { delta: 1 },
             id_source: None,
             target: None,
         });

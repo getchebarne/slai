@@ -19,18 +19,18 @@ const fn move_roar(stacks: i16) -> Move {
         "Roar",
         &[
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Weak,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Weak,
                     stacks,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Frail,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Frail,
                     stacks,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::DebuffPowerful,

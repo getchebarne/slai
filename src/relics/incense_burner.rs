@@ -21,10 +21,10 @@ pub static INCENSE_BURNER: RelicTemplate = RelicTemplate {
     effect_templates_pickup: &[],
     effect_templates_rest: &[],
     effect_templates_counter: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Intangible,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Intangible,
             stacks: 1,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };

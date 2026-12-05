@@ -23,11 +23,11 @@ pub static WELL_LAID_PLANS: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Retain,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Retain,
             stacks: 1,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -38,8 +38,8 @@ pub static WELL_LAID_PLANS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = WELL_LAID_PLANS.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Retain,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Retain,
             stacks: 2, // +1 stack
         };
         effect_templates

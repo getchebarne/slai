@@ -25,7 +25,7 @@ pub static GLASS_KNIFE: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 8,
                 instances: 2,
                 lifesteal: false,
@@ -33,11 +33,11 @@ pub static GLASS_KNIFE: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::GlassKnifeDecay { delta: -2 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::GlassKnifeDecay { delta: -2 },
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     &[],
@@ -49,7 +49,7 @@ pub static GLASS_KNIFE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = GLASS_KNIFE.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 12,
             instances: 2,
             lifesteal: false,

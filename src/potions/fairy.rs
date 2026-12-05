@@ -16,7 +16,7 @@ pub static FAIRY: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 30,
@@ -25,14 +25,14 @@ pub static FAIRY: PotionTemplate = PotionTemplate {
                 read_at: ReadAt::Now,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static FAIRY_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 60,
@@ -41,7 +41,7 @@ pub static FAIRY_DOUBLED: PotionTemplate = PotionTemplate {
                 read_at: ReadAt::Now,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     ..FAIRY
 };

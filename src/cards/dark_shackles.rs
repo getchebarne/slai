@@ -22,8 +22,8 @@ pub static DARK_SHACKLES: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::StrengthLoseTemp { stacks: 9 },
-        target: Some(TARGET_MONSTER_SELECTED),
+        effect_kind: EffectKind::StrengthLoseTemp { stacks: 9 },
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -34,7 +34,7 @@ pub static DARK_SHACKLES_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = DARK_SHACKLES.effect_templates_play;
-        effect_templates[0].kind = EffectKind::StrengthLoseTemp { stacks: 15 };
+        effect_templates[0].effect_kind = EffectKind::StrengthLoseTemp { stacks: 15 };
         effect_templates
     },
     ..DARK_SHACKLES

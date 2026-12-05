@@ -21,8 +21,8 @@ pub static EXPERTISE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::CardDrawUpTo { amount: 6 },
-        target: None,
+        effect_kind: EffectKind::CardDrawUpTo { amount: 6 },
+        target_rule: None,
     }],
     &[],
     &[],
@@ -33,7 +33,7 @@ pub static EXPERTISE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = EXPERTISE.effect_templates_play;
-        effect_templates[0].kind = EffectKind::CardDrawUpTo { amount: 7 }; // +1 draw
+        effect_templates[0].effect_kind = EffectKind::CardDrawUpTo { amount: 7 }; // +1 draw
         effect_templates
     },
     ..EXPERTISE

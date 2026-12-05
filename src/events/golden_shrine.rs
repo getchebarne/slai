@@ -15,11 +15,11 @@ use crate::types::DeltaSign;
 const fn pray(amount: u16) -> [EffectTemplate; 2] {
     [
         EffectTemplate {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(amount),
             },
-            target: None,
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
     ]
@@ -34,20 +34,20 @@ const OPTION_PRAY_A15: [EffectTemplate; 2] = pray(50);
 // Desecrate
 const OPTION_DESECRATE: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(275),
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Regret,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

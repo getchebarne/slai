@@ -2,8 +2,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::monsters::MonsterTemplate;
@@ -17,8 +17,8 @@ const fn move_protect(block: u16) -> Move {
     make_move(
         "Protect",
         &[EffectTemplate {
-            kind: EffectKind::BlockGain { amount: block },
-            target: Some(Resolve {
+            effect_kind: EffectKind::BlockGain { amount: block },
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::Monsters,
                 filters: &[CandidateFilter::NotSourceUnlessAlone],
                 selection_kind: SelectionKind::Random { count: 1 },

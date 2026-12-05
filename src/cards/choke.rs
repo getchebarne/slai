@@ -25,7 +25,7 @@ pub static CHOKE: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 12,
                 instances: 1,
                 lifesteal: false,
@@ -33,14 +33,14 @@ pub static CHOKE: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Choke,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Choke,
                 stacks: 3,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
     ],
     &[],
@@ -52,8 +52,8 @@ pub static CHOKE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = CHOKE.effect_templates_play;
-        effect_templates[1].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Choke,
+        effect_templates[1].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Choke,
             stacks: 5, // +2 stacks
         };
         effect_templates

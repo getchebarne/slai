@@ -4,10 +4,10 @@ use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
-use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -22,8 +22,8 @@ use crate::utils::has_relic;
 
 // Every Strike leaves the deck, five Bites enter it
 const EFFECT_PURGE_STRIKES: EffectTemplate = EffectTemplate {
-    kind: EffectKind::CardPurge,
-    target: Some(Resolve {
+    effect_kind: EffectKind::CardPurge,
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::Starter, CandidateFilter::CardKindAttack],
         selection_kind: SelectionKind::All,
@@ -31,19 +31,19 @@ const EFFECT_PURGE_STRIKES: EffectTemplate = EffectTemplate {
 };
 
 const EFFECT_GAIN_BITES: EffectTemplate = EffectTemplate {
-    kind: EffectKind::CardAdd {
+    effect_kind: EffectKind::CardAdd {
         card_name: CardName::Bite,
         card_pile: CardPile::Deck,
         count: 5,
         upgraded: false,
     },
-    target: None,
+    target_rule: None,
 };
 
 // Accept: 30% max HP for five Bites
 const OPTION_ACCEPT: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::MaxHealthDelta {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Relative {
                 numerator: 3,
@@ -52,7 +52,7 @@ const OPTION_ACCEPT: &[EffectTemplate] = &[
                 read_at: ReadAt::EventOpen,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_PURGE_STRIKES,
     EFFECT_GAIN_BITES,
@@ -62,8 +62,8 @@ const OPTION_ACCEPT: &[EffectTemplate] = &[
 // Accept with Blood Vial: it is consumed instead
 const OPTION_VIAL: [EffectTemplate; 4] = [
     EffectTemplate {
-        kind: EffectKind::RelicLose,
-        target: Some(Resolve {
+        effect_kind: EffectKind::RelicLose,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::RelicEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,

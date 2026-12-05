@@ -20,10 +20,10 @@ pub static SHURIKEN: RelicTemplate = RelicTemplate {
     effect_templates_pickup: &[],
     effect_templates_rest: &[],
     effect_templates_counter: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: 1,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };

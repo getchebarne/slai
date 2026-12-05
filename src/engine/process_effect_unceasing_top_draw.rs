@@ -11,7 +11,7 @@ pub fn process_effect_unceasing_top_draw(state: &mut GameState) {
     );
     if unceasing_top_fires(state) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardDraw { count: 1 },
+            effect_kind: EffectKind::CardDraw { count: 1 },
             id_source: None,
             target: None,
         });

@@ -20,11 +20,11 @@ pub static STRAWBERRY: RelicTemplate = RelicTemplate {
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[EffectTemplate {
-        kind: EffectKind::MaxHealthDelta {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(7),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     effect_templates_rest: &[],
     effect_templates_counter: &[],

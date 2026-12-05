@@ -23,12 +23,12 @@ pub static ESCAPE_PLAN: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::CardDraw { count: 1 },
-            target: None,
+            effect_kind: EffectKind::CardDraw { count: 1 },
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::EscapePlanCheck { block: 3 },
-            target: Some(TARGET_CHARACTER),
+            effect_kind: EffectKind::EscapePlanCheck { block: 3 },
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],
@@ -40,7 +40,7 @@ pub static ESCAPE_PLAN_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = ESCAPE_PLAN.effect_templates_play;
-        effect_templates[1].kind = EffectKind::EscapePlanCheck { block: 5 }; // +2 block
+        effect_templates[1].effect_kind = EffectKind::EscapePlanCheck { block: 5 }; // +2 block
         effect_templates
     },
     ..ESCAPE_PLAN

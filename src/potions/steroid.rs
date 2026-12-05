@@ -13,18 +13,18 @@ pub static STEROID: PotionTemplate = PotionTemplate {
     doubled: false,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 5,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::LoseStrength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::LoseStrength,
                 stacks: 5,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
 };
@@ -33,18 +33,18 @@ pub static STEROID_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 10,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::LoseStrength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::LoseStrength,
                 stacks: 10,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     ..STEROID

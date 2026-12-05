@@ -10,8 +10,8 @@ use crate::game::GameState;
 const OPTION_SPIN: &[EffectTemplate] = &[
     EFFECT_EVENT_CONSUME,
     EffectTemplate {
-        kind: EffectKind::WheelSpin,
-        target: None,
+        effect_kind: EffectKind::WheelSpin,
+        target_rule: None,
     },
 ];
 

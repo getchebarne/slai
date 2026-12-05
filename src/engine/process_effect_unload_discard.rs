@@ -19,7 +19,7 @@ pub fn process_effect_unload_discard(state: &mut GameState) {
         let id_card = id_card_pile_hand[idx];
         if state.entities[id_card].card_kind != CardKind::Attack {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::CardDiscard {
+                effect_kind: EffectKind::CardDiscard {
                     source: DiscardSource::ExplicitRelicsFirst, // Triggers on-discard synergies
                 },
                 id_source: None,

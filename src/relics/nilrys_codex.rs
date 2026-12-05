@@ -20,13 +20,13 @@ pub static NILRYS_CODEX: RelicTemplate = RelicTemplate {
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: None,
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: None,
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(None, CardPile::Draw, 1, true),
     ],

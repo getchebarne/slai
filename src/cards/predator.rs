@@ -26,7 +26,7 @@ pub static PREDATOR: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 15,
                 instances: 1,
                 lifesteal: false,
@@ -34,14 +34,14 @@ pub static PREDATOR: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::DrawCardNextTurn,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::DrawCardNextTurn,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],
@@ -53,7 +53,7 @@ pub static PREDATOR_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = PREDATOR.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 20,
             instances: 1,
             lifesteal: false,

@@ -3,10 +3,10 @@ use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
-use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -21,7 +21,7 @@ use crate::utils::has_relic;
 const fn jump_inside(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::MaxHealthDelta {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator,
@@ -30,10 +30,10 @@ const fn jump_inside(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -42,7 +42,7 @@ const fn jump_inside(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
                     read_at: ReadAt::Now,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
@@ -57,19 +57,19 @@ const OPTION_JUMP_INSIDE_A15: [EffectTemplate; 3] = jump_inside(18, 100);
 // Offer the Idol: lose it, then gain 333 gold
 const OPTION_IDOL: [EffectTemplate; 3] = [
     EffectTemplate {
-        kind: EffectKind::RelicLose,
-        target: Some(Resolve {
+        effect_kind: EffectKind::RelicLose,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::RelicEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
         }),
     },
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(333),
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

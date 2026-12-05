@@ -12,22 +12,22 @@ pub static POISON: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 6,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
 };
 // Doubled
 pub static POISON_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 12,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     ..POISON
 };

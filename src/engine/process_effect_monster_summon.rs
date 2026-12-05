@@ -16,7 +16,7 @@ pub fn process_effect_monster_summon(state: &mut GameState, summon: &Summon) {
 
     // The spawn goes first, so a second summon in the same move finds this post taken
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::MonsterSpawn {
+        effect_kind: EffectKind::MonsterSpawn {
             name: summon.pool[state.rng.random_range(0..summon.pool.len())],
             minion: summon.minion,
             slot,

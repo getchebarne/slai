@@ -14,11 +14,11 @@ const fn search(count: u8) -> [EffectTemplate; 2] {
         // Close first: leaving the staged Reward leaves the Room
         EFFECT_EVENT_CLOSE,
         EffectTemplate {
-            kind: EffectKind::RewardRollPotions {
+            effect_kind: EffectKind::RewardRollPotions {
                 count,
                 trigger: RewardRollTrigger::Lab,
             },
-            target: None,
+            target_rule: None,
         },
     ]
 }

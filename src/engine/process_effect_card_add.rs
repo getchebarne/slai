@@ -24,7 +24,7 @@ pub fn process_effect_card_add(
             let card = get_card(card_name, upgraded);
             let id_card = push_entity(&mut state.entities, card);
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::CardAdopt { landing: false },
+                effect_kind: EffectKind::CardAdopt { landing: false },
                 id_source: None,
                 target: Some(Target::Direct(id_card)),
             });
@@ -42,7 +42,7 @@ pub fn process_effect_card_add(
         let card = get_card(card_name, upgraded);
         let id_card = push_entity(&mut state.entities, card);
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardPlace { pile },
+            effect_kind: EffectKind::CardPlace { pile },
             id_source: None,
             target: Some(Target::Direct(id_card)),
         });
@@ -50,7 +50,7 @@ pub fn process_effect_card_add(
         // Accuracy: a new Shiv starts at its printed damage plus Accuracy, wherever it lands
         if has_accuracy && card_name == CardName::Shiv {
             state.effect_buf.push(Effect {
-                kind: EffectKind::AccuracyResync,
+                effect_kind: EffectKind::AccuracyResync,
                 id_source: None,
                 target: Some(Target::Direct(id_card)),
             });
@@ -59,7 +59,7 @@ pub fn process_effect_card_add(
         // A created Eviscerate starts its cost this turn at its combat cost less this turn's discards
         if card.card_cost_kind == CardCostKind::MinusDiscardsThisTurn {
             state.effect_buf.push(Effect {
-                kind: EffectKind::CardCostMinusDiscards,
+                effect_kind: EffectKind::CardCostMinusDiscards,
                 id_source: None,
                 target: Some(Target::Direct(id_card)),
             });

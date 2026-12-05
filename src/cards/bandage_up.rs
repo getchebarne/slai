@@ -24,11 +24,11 @@ pub static BANDAGE_UP: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(4),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -39,7 +39,7 @@ pub static BANDAGE_UP_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = BANDAGE_UP.effect_templates_play;
-        effect_templates[0].kind = EffectKind::HealthDelta {
+        effect_templates[0].effect_kind = EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(6),
         }; // +2 heal

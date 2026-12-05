@@ -22,8 +22,8 @@ pub static HEEL_HOOK: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::HeelHookProc { damage: 5 },
-        target: Some(TARGET_MONSTER_SELECTED),
+        effect_kind: EffectKind::HeelHookProc { damage: 5 },
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -34,7 +34,7 @@ pub static HEEL_HOOK_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = HEEL_HOOK.effect_templates_play;
-        effect_templates[0].kind = EffectKind::HeelHookProc { damage: 8 }; // +3 damage
+        effect_templates[0].effect_kind = EffectKind::HeelHookProc { damage: 8 }; // +3 damage
         effect_templates
     },
     ..HEEL_HOOK

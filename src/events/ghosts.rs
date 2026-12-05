@@ -18,7 +18,7 @@ use crate::types::DeltaSign;
 const fn accept(count: u16) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::MaxHealthDelta {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -27,16 +27,16 @@ const fn accept(count: u16) -> [EffectTemplate; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Apparition,
                 card_pile: CardPile::Deck,
                 count,
                 upgraded: false,
             },
-            target: None,
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
     ]

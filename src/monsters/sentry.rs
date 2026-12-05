@@ -18,26 +18,26 @@ static MOVE_BEAM_10: Move = move_attack("Beam", 10, 1);
 static MOVE_BOLT_2: Move = make_move(
     "Bolt",
     &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Dazed,
             card_pile: CardPile::Discard,
             count: 2,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     }],
     IntentKind::Debuff,
 );
 static MOVE_BOLT_3: Move = make_move(
     "Bolt",
     &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Dazed,
             card_pile: CardPile::Discard,
             count: 3,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     }],
     IntentKind::Debuff,
 );

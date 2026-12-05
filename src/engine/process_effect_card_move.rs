@@ -42,7 +42,7 @@ pub fn process_effect_card_move(
     // Only a placed Card takes the cost break; one a full hand reroutes to discard takes none
     if placed && let Some(scope) = cost_zero {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::SetCostOverride {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 0,
                 only_reduce: false,
                 random: false,

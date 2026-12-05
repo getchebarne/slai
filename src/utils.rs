@@ -49,10 +49,10 @@ use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RelicExclusion;
-use crate::effect::Resolve;
 use crate::effect::RewardRollTrigger;
 use crate::effect::Rounding;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::CostOverride;
 use crate::entity::Entity;
@@ -106,7 +106,7 @@ pub fn context_focus(state: &GameState) -> Focus {
 // Untargeted tail-queue, shared by the reward recipes
 pub fn queue_effect_untargeted(state: &mut GameState, kind: EffectKind) {
     state.effect_queue.push_back(Effect {
-        kind,
+        effect_kind: kind,
         id_source: None,
         target: None,
     });
@@ -115,7 +115,7 @@ pub fn queue_effect_untargeted(state: &mut GameState, kind: EffectKind) {
 // The MaxHealthDelta handler queues the matching heal itself
 pub fn increase_max_hp(state: &mut GameState, id_character: usize, amount: u16) {
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::MaxHealthDelta {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(amount),
         },
@@ -181,7 +181,7 @@ pub fn card_is_non_basic_non_curse(entity: &Entity) -> bool {
 pub fn card_damage_delta(card: &mut Entity, delta: i16) {
     let effect_templates_len = card.card_effect_templates_play_len as usize;
     for effect_template in card.card_effect_templates_play[..effect_templates_len].iter_mut() {
-        if let EffectKind::DamagePhysical { amount, .. } = &mut effect_template.kind {
+        if let EffectKind::DamagePhysical { amount, .. } = &mut effect_template.effect_kind {
             *amount = (*amount as i32 + delta as i32).clamp(0, u16::MAX as i32) as u16;
         }
     }
@@ -295,8 +295,8 @@ pub fn is_play_restriction_satisfied(
 pub fn effects_require_target(effect_templates: &[EffectTemplate]) -> bool {
     effect_templates.iter().any(|effect_template| {
         matches!(
-            effect_template.target,
-            Some(Resolve {
+            effect_template.target_rule,
+            Some(TargetRule {
                 candidate_pool: CandidatePool::MonsterSelected,
                 ..
             })
@@ -316,7 +316,7 @@ pub fn card_is_purgeable(entity: &Entity) -> bool {
         && entity_matches(CandidateFilter::NotBoundCurse, entity)
 }
 
-// Single source of truth for which candidates a Resolve admits, whatever the
+// Single source of truth for which candidates a TargetRule admits, whatever the
 // pool. Entity predicates are total over the fat Entity; NotSource and NotSourceUnlessAlone
 // compare `id` against the resolve context instead
 // One pass per filter, left to right; Costed and NotSourceUnlessAlone fall back on what survives

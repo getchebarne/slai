@@ -23,11 +23,11 @@ pub static FOOTWORK: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Dexterity,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Dexterity,
             stacks: 2,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -38,8 +38,8 @@ pub static FOOTWORK_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = FOOTWORK.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Dexterity,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Dexterity,
             stacks: 3, // +1 dexterity
         };
         effect_templates

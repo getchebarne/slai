@@ -98,8 +98,8 @@ pub fn process_effect_damage_deal(
     {
         // The Character applies it behind everything queued, the rest of a Card included
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Vulnerable,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Vulnerable,
                 stacks: 2,
             },
             id_source: Some(id_character),
@@ -115,7 +115,7 @@ pub fn process_effect_damage_deal(
     if damage_over_block > 0 {
         if lifesteal && let Some(id_source) = id_source {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::LifestealHeal,
+                effect_kind: EffectKind::LifestealHeal,
                 id_source: None,
                 target: Some(Target::Direct(id_source)),
             });
@@ -126,8 +126,8 @@ pub fn process_effect_damage_deal(
         if from_card && has_modifier(&mods_char, ModifierKind::Envenom) {
             let stacks = modifier_stacks(&mods_char, ModifierKind::Envenom);
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Poison,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Poison,
                     stacks,
                 },
                 id_source: Some(id_character),
@@ -137,7 +137,7 @@ pub fn process_effect_damage_deal(
 
         // The attacker's ID rides along: the HP loss reads it
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(damage_over_block),
             },
@@ -175,15 +175,15 @@ fn fire_on_damage_taken(
         target.monster_curl_up_triggered = true;
         let stacks = modifier_stacks(&target.modifiers, ModifierKind::CurlUp);
         effect_queue.push_back(Effect {
-            kind: EffectKind::BlockGain {
+            effect_kind: EffectKind::BlockGain {
                 amount: stacks as u16,
             },
             id_source: Some(id_target),
             target: Some(Target::Direct(id_target)),
         });
         effect_queue.push_back(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::CurlUp,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::CurlUp,
             },
             id_source: None,
             target: Some(Target::Direct(id_target)),
@@ -194,8 +194,8 @@ fn fire_on_damage_taken(
     if has_modifier(&target.modifiers, ModifierKind::Angry) {
         let stacks = modifier_stacks(&target.modifiers, ModifierKind::Angry);
         effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks,
             },
             id_source: None,
@@ -206,8 +206,8 @@ fn fire_on_damage_taken(
     // Flight: a landing hit queues the stack loss behind the rest of the attack
     if lives && has_modifier(&target.modifiers, ModifierKind::Flight) {
         effect_queue.push_back(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Flight,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Flight,
                 stacks: -1,
             },
             id_source: None,
@@ -220,7 +220,7 @@ fn fire_on_damage_taken(
         let stacks = modifier_stacks(&target.modifiers, ModifierKind::Malleable);
         modifier_apply(&mut target.modifiers, ModifierKind::Malleable, 1);
         effect_queue.push_back(Effect {
-            kind: EffectKind::BlockGain {
+            effect_kind: EffectKind::BlockGain {
                 amount: stacks as u16,
             },
             id_source: Some(id_target),
@@ -231,7 +231,7 @@ fn fire_on_damage_taken(
     // Reactive: a landing hit re-rolls the owner's move behind the rest of the attack, after Malleable's block
     if lives && has_modifier(&target.modifiers, ModifierKind::Reactive) {
         effect_queue.push_back(Effect {
-            kind: EffectKind::MoveUpdate {
+            effect_kind: EffectKind::MoveUpdate {
                 move_override: None,
             },
             id_source: None,

@@ -12,8 +12,8 @@ pub static BAG_OF_PREPARATION: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::CardDraw { count: 2 },
-        target: None,
+        effect_kind: EffectKind::CardDraw { count: 2 },
+        target_rule: None,
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

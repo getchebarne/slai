@@ -12,26 +12,26 @@ pub static CUNNING: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,
             count: 3,
             upgraded: true,
         },
-        target: None,
+        target_rule: None,
     }],
 };
 // Doubled
 pub static CUNNING_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,
             count: 6,
             upgraded: true,
         },
-        target: None,
+        target_rule: None,
     }],
     ..CUNNING
 };

@@ -4,8 +4,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -26,13 +26,13 @@ pub static MADNESS: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::SetCostOverride {
+        effect_kind: EffectKind::SetCostOverride {
             amount: 0,
             only_reduce: false,
             random: false,
             scope: CostScope::Combat, // Costs 0 for the rest of combat
         },
-        target: Some(Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[CandidateFilter::Costed],
             selection_kind: SelectionKind::Random { count: 1 },

@@ -15,16 +15,16 @@ pub static ENCHIRIDION: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::CardAddRandom {
+        effect_kind: EffectKind::CardAddRandom {
             color: CardColor::Green,
-            kind: Some(CardKind::Power),
+            card_kind: Some(CardKind::Power),
             card_pile: CardPile::Hand,
             count: 1,
             cost_zero: Some(CostScope::Turn),
             upgraded: false,
             rarity: None,
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

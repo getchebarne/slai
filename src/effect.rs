@@ -36,7 +36,7 @@ pub enum EffectKind {
     },
     CardAddRandom {
         color: CardColor,
-        kind: Option<CardKind>,
+        card_kind: Option<CardKind>,
         card_pile: CardPile,
         count: u16,
         cost_zero: Option<CostScope>,
@@ -57,7 +57,7 @@ pub enum EffectKind {
         copies: u8,
     },
     CardDiscoverRoll {
-        kind: Option<CardKind>,
+        card_kind: Option<CardKind>,
         color: CardColor,
         exclude: &'static [CardName],
         count: u8,
@@ -212,15 +212,15 @@ pub enum EffectKind {
     },
     MayhemProc,
     ModifierDelta {
-        kind: ModifierKind,
+        modifier_kind: ModifierKind,
         stacks: i16,
     },
     ModifierMultiply {
-        kind: ModifierKind,
+        modifier_kind: ModifierKind,
         factor: u8,
     },
     ModifierRemove {
-        kind: ModifierKind,
+        modifier_kind: ModifierKind,
     },
     ModifierStrengthNegativeRemove,
     ModifierTick,
@@ -296,7 +296,7 @@ pub enum EffectKind {
         exclusion: RelicExclusion,
     },
     RewardTake {
-        kind: RewardKind,
+        reward_kind: RewardKind,
     },
     RoomEnter {
         location: Location,
@@ -554,31 +554,31 @@ pub enum SelectionKind {
 
 // How an effect finds its targets at dequeue: the pool and filters against live state, then the selection kind; a pick at count 0 takes its picked ids instead
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Resolve {
+pub struct TargetRule {
     pub candidate_pool: CandidatePool,
     // Left to right, Costed and NotSourceUnlessAlone last; an empty list keeps every candidate
     pub filters: &'static [CandidateFilter],
     pub selection_kind: SelectionKind,
 }
 
-// A queued effect's target: an entity known at queue time (Direct), or a Resolve run against live state at dequeue
+// A queued effect's target: an entity known at queue time (Direct), or a TargetRule run against live state at dequeue
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Target {
     Direct(usize),
-    Resolve(Resolve),
+    Resolve(TargetRule),
 }
 
 // An effect as content defines it and entities store it; it can't name an entity
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EffectTemplate {
-    pub kind: EffectKind,
-    pub target: Option<Resolve>, // None when it resolves no target: the kind takes none, or its queuer aims it (Distilled Chaos)
+    pub effect_kind: EffectKind,
+    pub target_rule: Option<TargetRule>, // None when it resolves no target: the kind takes none, or its queuer aims it (Distilled Chaos)
 }
 
 // A unit of work in the queue
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Effect {
-    pub kind: EffectKind,
+    pub effect_kind: EffectKind,
     pub id_source: Option<usize>,
     pub target: Option<Target>, // None still dispatches, with no targets; a Resolve that finds none dispatches nothing
 }
@@ -586,20 +586,20 @@ pub struct Effect {
 // A stored effect as a unit of work: the caller names its source, and its targets resolve at dequeue
 pub fn effect_from_template(effect_template: EffectTemplate, id_source: Option<usize>) -> Effect {
     Effect {
-        kind: effect_template.kind,
+        effect_kind: effect_template.effect_kind,
         id_source,
-        target: effect_template.target.map(Target::Resolve),
+        target: effect_template.target_rule.map(Target::Resolve),
     }
 }
 
 // Filler for slots past `card_effect_templates_play_len` in Entity.card_effect_templates_play
 pub const EFFECT_ZERO: EffectTemplate = EffectTemplate {
-    kind: EffectKind::NoOp,
-    target: None,
+    effect_kind: EffectKind::NoOp,
+    target_rule: None,
 };
 
-// The Resolve shapes static defs use almost everywhere
-pub const TARGET_CHARACTER: Resolve = Resolve {
+// The TargetRule shapes static defs use almost everywhere
+pub const TARGET_CHARACTER: TargetRule = TargetRule {
     candidate_pool: CandidatePool::Character,
     filters: &[],
     selection_kind: SelectionKind::Single,
@@ -608,9 +608,9 @@ pub const TARGET_CHARACTER: Resolve = Resolve {
 // Accuracy's sweep of one pool: every Shiv in it resets to its printed damage plus Accuracy
 pub const fn effect_accuracy_resync(candidate_pool: CandidatePool) -> Effect {
     Effect {
-        kind: EffectKind::AccuracyResync,
+        effect_kind: EffectKind::AccuracyResync,
         id_source: None,
-        target: Some(Target::Resolve(Resolve {
+        target: Some(Target::Resolve(TargetRule {
             candidate_pool,
             filters: &[],
             selection_kind: SelectionKind::All,
@@ -622,7 +622,7 @@ pub const EFFECT_ACCURACY_RESYNC_HAND: Effect = effect_accuracy_resync(Candidate
 
 // Du-Vu Doll's recount, queued by its pickup and by every Card landing in or purged from the deck
 pub const EFFECT_DU_VU_DOLL_RECOUNT: Effect = Effect {
-    kind: EffectKind::DuVuDollRecount,
+    effect_kind: EffectKind::DuVuDollRecount,
     id_source: None,
     target: None,
 };
@@ -640,12 +640,12 @@ pub const fn effect_discover_select(
         SelectionKind::Input { count: 1 }
     };
     EffectTemplate {
-        kind: EffectKind::CardDiscoverSelect {
+        effect_kind: EffectKind::CardDiscoverSelect {
             cost_zero,
             card_pile: pile,
             copies,
         },
-        target: Some(Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDiscover,
             filters: &[],
             selection_kind,
@@ -654,19 +654,19 @@ pub const fn effect_discover_select(
 }
 
 // The selection outlives the roster slot, so a lethal hit still resolves a target
-pub const TARGET_MONSTER_SELECTED: Resolve = Resolve {
+pub const TARGET_MONSTER_SELECTED: TargetRule = TargetRule {
     candidate_pool: CandidatePool::MonsterSelected,
     filters: &[],
     selection_kind: SelectionKind::Single,
 };
 
-pub const TARGET_SOURCE: Resolve = Resolve {
+pub const TARGET_SOURCE: TargetRule = TargetRule {
     candidate_pool: CandidatePool::Source,
     filters: &[],
     selection_kind: SelectionKind::Single,
 };
 
-pub const TARGET_MONSTERS_ALL: Resolve = Resolve {
+pub const TARGET_MONSTERS_ALL: TargetRule = TargetRule {
     candidate_pool: CandidatePool::Monsters,
     filters: &[],
     selection_kind: SelectionKind::All,

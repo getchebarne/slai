@@ -23,7 +23,7 @@ pub static DRAMATIC_ENTRANCE: CardTemplate = make_card_template(
     false,
     true,
     &[EffectTemplate {
-        kind: EffectKind::DamagePhysical {
+        effect_kind: EffectKind::DamagePhysical {
             amount: 8,
             instances: 1,
             lifesteal: false,
@@ -31,7 +31,7 @@ pub static DRAMATIC_ENTRANCE: CardTemplate = make_card_template(
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     &[],
     &[],
@@ -42,7 +42,7 @@ pub static DRAMATIC_ENTRANCE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = DRAMATIC_ENTRANCE.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 12,
             instances: 1,
             lifesteal: false,

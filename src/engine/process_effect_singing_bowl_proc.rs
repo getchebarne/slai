@@ -28,7 +28,7 @@ pub fn process_effect_singing_bowl_proc(id_target: Option<usize>, state: &mut Ga
 
     // Push effect for max health gain
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::MaxHealthDelta {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(2),
         },

@@ -85,9 +85,9 @@ pub fn process_effect_chest_open(state: &mut GameState) {
     // Cursed Key: opening a chest adds a random Curse to the deck
     if has_relic(&state.id_relics, RelicName::CursedKey) {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::CardAddRandom {
+            effect_kind: EffectKind::CardAddRandom {
                 color: CardColor::Curse,
-                kind: None,
+                card_kind: None,
                 card_pile: CardPile::Deck,
                 count: 1,
                 cost_zero: None,

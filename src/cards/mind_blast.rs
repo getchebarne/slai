@@ -22,8 +22,8 @@ pub static MIND_BLAST: CardTemplate = make_card_template(
     false,
     true,
     &[EffectTemplate {
-        kind: EffectKind::DamageMindBlast,
-        target: Some(TARGET_MONSTER_SELECTED),
+        effect_kind: EffectKind::DamageMindBlast,
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],

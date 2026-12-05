@@ -43,7 +43,7 @@ pub fn process_effect_skewer_proc(
         has_modifier(mods_target, ModifierKind::Flight),
     ) as u16;
     state.effect_queue.push_back(Effect {
-        kind: EffectKind::DamagePhysical {
+        effect_kind: EffectKind::DamagePhysical {
             amount,
             instances: 1,
             lifesteal: false,

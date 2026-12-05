@@ -3,10 +3,10 @@ use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
-use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -21,14 +21,14 @@ use crate::utils::has_relic;
 // Offer the Idol: trade it for Bloody Idol, granted first so it takes Golden Idol's place
 const OPTION_IDOL: [EffectTemplate; 3] = [
     EffectTemplate {
-        kind: EffectKind::RelicGrantSpecific {
+        effect_kind: EffectKind::RelicGrantSpecific {
             name: RelicName::BloodyIdol,
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::RelicLose,
-        target: Some(Resolve {
+        effect_kind: EffectKind::RelicLose,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::RelicEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
@@ -41,14 +41,14 @@ const OPTION_IDOL: [EffectTemplate; 3] = [
 const fn sacrifice(numerator: u8) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::MaxHealthDelta {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(5),
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator,
@@ -57,7 +57,7 @@ const fn sacrifice(numerator: u8) -> [EffectTemplate; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
@@ -66,13 +66,13 @@ const fn sacrifice(numerator: u8) -> [EffectTemplate; 3] {
 // Refuse: gain Decay
 const OPTION_DECAY: [EffectTemplate; 2] = [
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Decay,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

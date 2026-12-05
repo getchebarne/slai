@@ -20,7 +20,7 @@ const fn move_suck(damage: u16) -> Move {
     make_move(
         "Suck",
         &[EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: damage,
                 instances: 1,
                 lifesteal: true,
@@ -28,7 +28,7 @@ const fn move_suck(damage: u16) -> Move {
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         }],
         IntentKind::AttackBuff,
     )

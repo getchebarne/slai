@@ -19,18 +19,18 @@ static MOVE_DRAIN: Move = make_move(
     "Drain",
     &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 3,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 3,
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Debuff,

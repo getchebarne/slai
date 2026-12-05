@@ -26,7 +26,7 @@ pub fn process_effect_bomb_tick(state: &mut GameState, seq: u32) {
     // Explode
     let (_, damage, _) = bombs.remove(idx);
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::DamageDeal {
+        effect_kind: EffectKind::DamageDeal {
             amount: damage,
             lifesteal: false,
         },

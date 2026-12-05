@@ -2,10 +2,10 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::ScaledAt;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -19,11 +19,11 @@ use rand::Rng;
 
 // Every move ends with Intangible 1 on Nemesis, unless it already holds Intangible
 const EFFECT_INTANGIBLE_GAIN: EffectTemplate = EffectTemplate {
-    kind: EffectKind::ModifierDelta {
-        kind: ModifierKind::Intangible,
+    effect_kind: EffectKind::ModifierDelta {
+        modifier_kind: ModifierKind::Intangible,
         stacks: 1,
     },
-    target: Some(Resolve {
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::Source,
         filters: &[CandidateFilter::NotIntangible],
         selection_kind: SelectionKind::All,
@@ -35,7 +35,7 @@ const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) 
         name,
         &[
             EffectTemplate {
-                kind: EffectKind::DamagePhysical {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: instances as u16,
                     lifesteal: false,
@@ -43,7 +43,7 @@ const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) 
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EFFECT_INTANGIBLE_GAIN,
         ],
@@ -56,13 +56,13 @@ const fn move_tri_burn(count: u16) -> Move {
         "Tri Burn",
         &[
             EffectTemplate {
-                kind: EffectKind::CardAdd {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile: CardPile::Discard,
                     count,
                     upgraded: false,
                 },
-                target: None,
+                target_rule: None,
             },
             EFFECT_INTANGIBLE_GAIN,
         ],

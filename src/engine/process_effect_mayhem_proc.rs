@@ -13,7 +13,7 @@ pub fn process_effect_mayhem_proc(state: &mut GameState) {
         monsters_alive(&state.entities, &state.combat.id_monsters).collect();
     shuffle(&mut id_alive, &mut state.rng);
     state.effect_queue.push_back(Effect {
-        kind: EffectKind::CardPlayFromCardPileDrawTop,
+        effect_kind: EffectKind::CardPlayFromCardPileDrawTop,
         id_source: None,
         target: id_alive.first().copied().map(Target::Direct),
     });

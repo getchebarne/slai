@@ -20,19 +20,19 @@ const GOLD_LOSS_MAX_A15: u16 = 75;
 // Gather; the loss lands last, so a lethal Gather still pays and closes
 const OPTION_GATHER: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(75),
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(11),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
 ];
 
@@ -40,11 +40,11 @@ const OPTION_GATHER: &[EffectTemplate] = &[
 const fn leave(gold: u16) -> [EffectTemplate; 2] {
     [
         EffectTemplate {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(gold),
             },
-            target: None,
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
     ]

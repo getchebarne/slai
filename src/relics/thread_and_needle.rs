@@ -14,11 +14,11 @@ pub static THREAD_AND_NEEDLE: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::PlatedArmor,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::PlatedArmor,
             stacks: 4,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

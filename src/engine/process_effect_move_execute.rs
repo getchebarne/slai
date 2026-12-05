@@ -50,11 +50,11 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
 
         // The gold goes ahead of the hit, so a Thorns kill banks it with the rest of the purse
         if let Some(amount) = stacks_thievery
-            && let EffectKind::DamagePhysical { instances, .. } = effect.kind
+            && let EffectKind::DamagePhysical { instances, .. } = effect.effect_kind
         {
             assert_eq!(instances, 1, "a thief's attack is a single hit");
             state.effect_buf.push(Effect {
-                kind: EffectKind::GoldSteal { amount },
+                effect_kind: EffectKind::GoldSteal { amount },
                 id_source: Some(id_monster),
                 target: Some(Target::Direct(state.id_character)),
             });
@@ -64,7 +64,7 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
 
     // The next move is rolled right behind this one, ahead of what the move sets off at the back
     state.effect_buf.push(Effect {
-        kind: EffectKind::MoveUpdate {
+        effect_kind: EffectKind::MoveUpdate {
             move_override: None,
         },
         id_source: None,
@@ -79,13 +79,16 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
         }
         if modifier_stacks(modifiers, kind) > 1 {
             state.effect_buf.push(Effect {
-                kind: EffectKind::ModifierDelta { kind, stacks: -1 },
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: kind,
+                    stacks: -1,
+                },
                 id_source: None,
                 target: Some(Target::Direct(id_monster)),
             });
         } else {
             state.effect_buf.push(Effect {
-                kind: EffectKind::Death { with_leader: false },
+                effect_kind: EffectKind::Death { with_leader: false },
                 id_source: None,
                 target: Some(Target::Direct(id_monster)),
             });
@@ -93,7 +96,7 @@ pub fn process_effect_move_execute(id_target: Option<usize>, state: &mut GameSta
             // Explosive's blast follows the death: an unscaled 30 with no source, so Torii and Plated Armor ignore it
             if kind == ModifierKind::Explosive {
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::DamageDeal {
+                    effect_kind: EffectKind::DamageDeal {
                         amount: EXPLOSIVE_DAMAGE,
                         lifesteal: false,
                     },

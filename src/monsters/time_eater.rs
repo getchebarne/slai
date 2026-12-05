@@ -26,22 +26,22 @@ static MOVE_RIPPLE: Move = make_move(
     "Ripple",
     &[
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 20 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::BlockGain { amount: 20 },
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Vulnerable,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Vulnerable,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::BlockDebuff,
@@ -52,29 +52,29 @@ static MOVE_RIPPLE_A19: Move = make_move(
     "Ripple",
     &[
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 20 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::BlockGain { amount: 20 },
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Vulnerable,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Vulnerable,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Frail,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Frail,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::BlockDebuff,
@@ -85,11 +85,11 @@ static MOVE_HASTE: Move = make_move(
     "Haste",
     &[
         EffectTemplate {
-            kind: EffectKind::DebuffsClear,
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::DebuffsClear,
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::HealthSet {
+            effect_kind: EffectKind::HealthSet {
                 amount: Amount::Relative {
                     numerator: 1,
                     denominator: 2,
@@ -97,7 +97,7 @@ static MOVE_HASTE: Move = make_move(
                     read_at: ReadAt::Now,
                 },
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Buff,
@@ -108,11 +108,11 @@ static MOVE_HASTE_A19: Move = make_move(
     "Haste",
     &[
         EffectTemplate {
-            kind: EffectKind::DebuffsClear,
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::DebuffsClear,
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::HealthSet {
+            effect_kind: EffectKind::HealthSet {
                 amount: Amount::Relative {
                     numerator: 1,
                     denominator: 2,
@@ -120,11 +120,11 @@ static MOVE_HASTE_A19: Move = make_move(
                     read_at: ReadAt::Now,
                 },
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 32 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::BlockGain { amount: 32 },
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Buff,
@@ -142,7 +142,7 @@ static MOVE_HEAD_SLAM_32_A19: Move = make_move(
     "Head Slam",
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 32,
                 instances: 1,
                 lifesteal: false,
@@ -150,23 +150,23 @@ static MOVE_HEAD_SLAM_32_A19: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::DrawReduction,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::DrawReduction,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Slimed,
                 card_pile: CardPile::Discard,
                 count: 2,
                 upgraded: false,
             },
-            target: None,
+            target_rule: None,
         },
     ],
     IntentKind::AttackDebuff,

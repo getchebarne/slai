@@ -13,11 +13,11 @@ pub static LANTERN: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::EnergyDelta {
+        effect_kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 1,
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

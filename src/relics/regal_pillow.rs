@@ -21,11 +21,11 @@ pub static REGAL_PILLOW: RelicTemplate = RelicTemplate {
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[],
     effect_templates_rest: &[EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(15),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     effect_templates_counter: &[],
 };

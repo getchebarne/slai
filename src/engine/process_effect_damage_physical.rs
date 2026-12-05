@@ -135,7 +135,7 @@ pub fn process_effect_damage_physical(
         // Queue final damage effect
         if final_damage > 0 {
             state.effect_buf.push(Effect {
-                kind: EffectKind::DamageDeal {
+                effect_kind: EffectKind::DamageDeal {
                     amount: final_damage,
                     lifesteal,
                 },
@@ -147,7 +147,7 @@ pub fn process_effect_damage_physical(
         // Thorns: triggers per attack instance regardless of damage actually dealt
         if id_actor != id_target && has_modifier(mods_target, ModifierKind::Thorns) {
             effects_reflect.push(Effect {
-                kind: EffectKind::DamageDeal {
+                effect_kind: EffectKind::DamageDeal {
                     amount: modifier_stacks(mods_target, ModifierKind::Thorns) as u16,
                     lifesteal: false,
                 },
@@ -159,7 +159,7 @@ pub fn process_effect_damage_physical(
         // Smash: the attacker gains the computed hit as block, behind the hit's reflect, so a reflect kill gains nothing
         if block_from_hit {
             effects_block.push(Effect {
-                kind: EffectKind::BlockGain {
+                effect_kind: EffectKind::BlockGain {
                     amount: final_damage,
                 },
                 id_source: Some(id_actor),
@@ -170,7 +170,7 @@ pub fn process_effect_damage_physical(
         // The remaining hits on the one target follow its first hit's reflect
         if instances > 1 {
             hits_remaining = Some(Effect {
-                kind: EffectKind::DamagePhysical {
+                effect_kind: EffectKind::DamagePhysical {
                     amount,
                     instances: instances - 1,
                     lifesteal,

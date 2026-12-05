@@ -23,11 +23,11 @@ pub static PANACHE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Panache,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Panache,
             stacks: 10,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -38,8 +38,8 @@ pub static PANACHE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = PANACHE.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Panache,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Panache,
             stacks: 14, // +4 damage
         };
         effect_templates

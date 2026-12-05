@@ -3,10 +3,10 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::RewardRollTrigger;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::relics::RelicTemplate;
 use crate::types::DeltaSign;
 use crate::types::RelicName;
@@ -26,39 +26,39 @@ pub static TINY_HOUSE: RelicTemplate = RelicTemplate {
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[
         EffectTemplate {
-            kind: EffectKind::CardUpgrade,
-            target: Some(Resolve {
+            effect_kind: EffectKind::CardUpgrade,
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileDeck,
                 filters: &[CandidateFilter::Upgradeable],
                 selection_kind: SelectionKind::Random { count: 1 },
             }),
         },
         EffectTemplate {
-            kind: EffectKind::MaxHealthDelta {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(5),
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::RewardRollGold {
+            effect_kind: EffectKind::RewardRollGold {
                 amount: Amount::Absolute(50),
             },
-            target: None,
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::RewardRollPotions {
+            effect_kind: EffectKind::RewardRollPotions {
                 count: 1,
                 trigger: RewardRollTrigger::TinyHouse,
             },
-            target: None,
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::RewardRollCards {
+            effect_kind: EffectKind::RewardRollCards {
                 bundles: 1,
                 trigger: RewardRollTrigger::CombatMonster,
             },
-            target: None,
+            target_rule: None,
         },
     ],
     effect_templates_rest: &[],

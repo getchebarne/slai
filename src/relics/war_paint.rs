@@ -2,8 +2,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
 use crate::types::RelicTier;
@@ -21,8 +21,8 @@ pub static WAR_PAINT: RelicTemplate = RelicTemplate {
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[EffectTemplate {
-        kind: EffectKind::CardUpgrade,
-        target: Some(Resolve {
+        effect_kind: EffectKind::CardUpgrade,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::Upgradeable, CandidateFilter::CardKindSkill],
             selection_kind: SelectionKind::Random { count: 2 },

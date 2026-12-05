@@ -2,8 +2,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_DECK_PURGE_SELECT_1;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
@@ -14,8 +14,8 @@ use crate::game::GameState;
 // Simplicity: every un-upgraded Strike and Defend upgrades
 const OPTION_SIMPLICITY: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::CardUpgrade,
-        target: Some(Resolve {
+        effect_kind: EffectKind::CardUpgrade,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::Starter, CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::All,

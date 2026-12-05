@@ -21,13 +21,13 @@ pub static NECRONOMICON: RelicTemplate = RelicTemplate {
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Necronomicurse,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_rest: &[],
     effect_templates_counter: &[],

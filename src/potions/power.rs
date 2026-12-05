@@ -17,13 +17,13 @@ pub static POWER: PotionTemplate = PotionTemplate {
     doubled: false,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: Some(CardKind::Power),
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: Some(CardKind::Power),
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 1, true),
     ],
@@ -33,13 +33,13 @@ pub static POWER_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: Some(CardKind::Power),
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: Some(CardKind::Power),
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 2, true),
     ],

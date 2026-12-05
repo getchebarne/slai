@@ -5,11 +5,11 @@ use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RelicRoll;
-use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::Summon;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventLoot;
 use crate::events::EventOptionTemplate;
@@ -37,14 +37,14 @@ static SUMMON_WAR: Summon = Summon {
 // I am War: fight that boss
 const OPTION_WAR: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::MonsterSummon {
+        effect_kind: EffectKind::MonsterSummon {
             summon: &SUMMON_WAR,
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::CombatStart { elite: false },
-        target: None,
+        effect_kind: EffectKind::CombatStart { elite: false },
+        target_rule: None,
     },
 ];
 
@@ -63,18 +63,18 @@ pub const FIGHT_LOOT_A13: EventLoot = EventLoot {
 // I am Awake: every upgradable deck Card upgrades, then Mark of the Bloom
 const OPTION_AWAKE: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::CardUpgrade,
-        target: Some(Resolve {
+        effect_kind: EffectKind::CardUpgrade,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::All,
         }),
     },
     EffectTemplate {
-        kind: EffectKind::RelicGrantSpecific {
+        effect_kind: EffectKind::RelicGrantSpecific {
             name: RelicName::MarkOfTheBloom,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -82,20 +82,20 @@ const OPTION_AWAKE: &[EffectTemplate] = &[
 // I am Rich: 999 gold, then two Normality
 const OPTION_RICH: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(999),
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Normality,
             card_pile: CardPile::Deck,
             count: 2,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -103,7 +103,7 @@ const OPTION_RICH: &[EffectTemplate] = &[
 // I am Healthy: heal to full, then a Doubt
 const OPTION_HEALTHY: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 1,
@@ -112,16 +112,16 @@ const OPTION_HEALTHY: &[EffectTemplate] = &[
                 read_at: ReadAt::Now,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Doubt,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

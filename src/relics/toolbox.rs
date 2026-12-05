@@ -18,13 +18,13 @@ pub static TOOLBOX: RelicTemplate = RelicTemplate {
     counter_reset: 0,
     effect_templates_combat_start: &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: None,
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: None,
                 color: CardColor::Colorless,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(None, CardPile::Hand, 1, false),
     ],

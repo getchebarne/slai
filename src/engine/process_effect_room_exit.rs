@@ -29,7 +29,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
     match state.map.location {
         Location::BossRoom if state.act <= ACT_LAST_BOSS_CHEST => {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::RoomEnter {
+                effect_kind: EffectKind::RoomEnter {
                     location: Location::BossTreasure,
                     landing: false,
                 },
@@ -40,7 +40,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
         }
         Location::BossTreasure => {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::ActTransition,
+                effect_kind: EffectKind::ActTransition,
                 id_source: None,
                 target: None,
             });
@@ -51,7 +51,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
         Location::BossRoom if !state.encounter_pool_boss.is_empty() => {
             state.encounter_boss = state.encounter_pool_boss.remove(0);
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::RoomEnter {
+                effect_kind: EffectKind::RoomEnter {
                     location: Location::BossRoom,
                     landing: false,
                 },
@@ -64,7 +64,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
         // Only the open door's stop leaves an Act 3 Boss Room with no boss to come: it leads into the victory room
         Location::BossRoom if state.act == 3 => {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::RoomEnter {
+                effect_kind: EffectKind::RoomEnter {
                     location: Location::Victory,
                     landing: false,
                 },
@@ -79,7 +79,7 @@ pub fn process_effect_room_exit(state: &mut GameState) {
     // Leaving a Room on the act's last map row (a row-14 rest site, Act 4's elite) enters the boss; Secret Portal enters it from its event
     if matches!(state.map.location, Location::Overworld { y, .. } if y == map_row_last(state.act)) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::RoomEnter {
+            effect_kind: EffectKind::RoomEnter {
                 location: Location::BossRoom,
                 landing: false,
             },

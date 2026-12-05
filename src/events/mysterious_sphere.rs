@@ -13,12 +13,12 @@ use crate::types::RelicTier;
 
 const fn spawn_orb_walker(slot: usize) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::MonsterSpawn {
+        effect_kind: EffectKind::MonsterSpawn {
             name: MonsterName::OrbWalker,
             minion: false,
             slot,
         },
-        target: None,
+        target_rule: None,
     }
 }
 
@@ -27,8 +27,8 @@ const OPTION_OPEN_SPHERE: &[EffectTemplate] = &[
     spawn_orb_walker(0),
     spawn_orb_walker(1),
     EffectTemplate {
-        kind: EffectKind::CombatStart { elite: false },
-        target: None,
+        effect_kind: EffectKind::CombatStart { elite: false },
+        target_rule: None,
     },
 ];
 

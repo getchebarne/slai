@@ -23,14 +23,14 @@ pub static LEES_WAFFLE: RelicTemplate = RelicTemplate {
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[
         EffectTemplate {
-            kind: EffectKind::MaxHealthDelta {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(7),
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -39,7 +39,7 @@ pub static LEES_WAFFLE: RelicTemplate = RelicTemplate {
                     read_at: ReadAt::Now,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     effect_templates_rest: &[],

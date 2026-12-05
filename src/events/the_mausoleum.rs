@@ -10,8 +10,8 @@ use crate::game::GameState;
 // Open the casket: a Relic, and maybe Writhe
 const OPTION_OPEN: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::MausoleumOpen,
-        target: None,
+        effect_kind: EffectKind::MausoleumOpen,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

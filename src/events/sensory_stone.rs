@@ -11,11 +11,11 @@ use crate::game::GameState;
 // Colorless Card rewards, rolled when the option is chosen
 const fn colorless_rewards(bundles: u8) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::RewardRollCards {
+        effect_kind: EffectKind::RewardRollCards {
             bundles,
             trigger: RewardRollTrigger::SensoryStone,
         },
-        target: None,
+        target_rule: None,
     }
 }
 

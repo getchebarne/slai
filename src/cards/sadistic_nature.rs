@@ -23,11 +23,11 @@ pub static SADISTIC_NATURE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::SadisticNature,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::SadisticNature,
             stacks: 5,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -38,8 +38,8 @@ pub static SADISTIC_NATURE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = SADISTIC_NATURE.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::SadisticNature,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::SadisticNature,
             stacks: 7, // +2 stacks
         };
         effect_templates

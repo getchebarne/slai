@@ -32,7 +32,7 @@ pub fn process_effect_card_nightmare_spawn(id_target: Option<usize>, state: &mut
     for _ in 0..NIGHTMARE_COPIES {
         let id_card = push_entity(&mut state.entities, card_template);
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardPlace {
+            effect_kind: EffectKind::CardPlace {
                 pile: CardPile::Hand,
             },
             id_source: None,

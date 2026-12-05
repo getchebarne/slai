@@ -19,12 +19,12 @@ use crate::types::RelicName;
 
 const fn spawn_fungi(slot: usize) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::MonsterSpawn {
+        effect_kind: EffectKind::MonsterSpawn {
             name: MonsterName::FungiBeast,
             minion: false,
             slot,
         },
-        target: None,
+        target_rule: None,
     }
 }
 
@@ -34,8 +34,8 @@ const OPTION_STOMP: &[EffectTemplate] = &[
     spawn_fungi(1),
     spawn_fungi(2),
     EffectTemplate {
-        kind: EffectKind::CombatStart { elite: false },
-        target: None,
+        effect_kind: EffectKind::CombatStart { elite: false },
+        target_rule: None,
     },
 ];
 
@@ -48,7 +48,7 @@ pub const FIGHT_LOOT: EventLoot = EventLoot {
 // Eat: heal 25% of the max HP when chosen, not at the open, and become Cursed w/ Parasite
 const OPTION_EAT: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 1,
@@ -57,16 +57,16 @@ const OPTION_EAT: &[EffectTemplate] = &[
                 read_at: ReadAt::Now,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Parasite,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

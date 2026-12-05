@@ -17,7 +17,7 @@ use crate::types::DeltaSign;
 // Banana
 const OPTION_BANANA: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 1,
@@ -26,7 +26,7 @@ const OPTION_BANANA: &[EffectTemplate] = &[
                 read_at: ReadAt::EventOpen,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -34,11 +34,11 @@ const OPTION_BANANA: &[EffectTemplate] = &[
 // Donut
 const OPTION_DONUT: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::MaxHealthDelta {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(5),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -46,20 +46,20 @@ const OPTION_DONUT: &[EffectTemplate] = &[
 // Box
 const OPTION_BOX: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Regret,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::RelicGrantRandom {
+        effect_kind: EffectKind::RelicGrantRandom {
             tier: None,
             exclusion: RelicExclusion::Screenless,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

@@ -3,8 +3,8 @@ use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -25,13 +25,13 @@ pub static ENLIGHTENMENT: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::SetCostOverride {
+        effect_kind: EffectKind::SetCostOverride {
             amount: 1,
             only_reduce: true,
             random: false,
             scope: CostScope::Turn,
         },
-        target: Some(Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::All,
@@ -55,13 +55,13 @@ pub static ENLIGHTENMENT_PLUS: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::SetCostOverride {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 1,
                 only_reduce: true,
                 random: false,
                 scope: CostScope::Turn,
             },
-            target: Some(Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,
@@ -69,13 +69,13 @@ pub static ENLIGHTENMENT_PLUS: CardTemplate = make_card_template(
         },
         // Also discounts for the rest of combat
         EffectTemplate {
-            kind: EffectKind::SetCostOverride {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 1,
                 only_reduce: true,
                 random: false,
                 scope: CostScope::Combat,
             },
-            target: Some(Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,

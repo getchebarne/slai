@@ -15,11 +15,11 @@ use crate::types::DeltaSign;
 // Pray; consume after the HP cost, so the selection lands over the spent event
 const OPTION_PRAY: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(7),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
     EFFECT_DECK_PURGE_SELECT_1,
@@ -28,11 +28,11 @@ const OPTION_PRAY: &[EffectTemplate] = &[
 // Attack
 const OPTION_ATTACK: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Range { min: 50, max: 80 },
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

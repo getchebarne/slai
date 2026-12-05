@@ -23,11 +23,11 @@ pub static DEADLY_POISON: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 5,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -38,8 +38,8 @@ pub static DEADLY_POISON_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = DEADLY_POISON.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 7, // +2 poison
         };
         effect_templates

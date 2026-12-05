@@ -19,19 +19,19 @@ const KNOWING_SKULL_COST_LEAVE: u16 = 6;
 const fn wish(effect_kind_reward: EffectKind) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(KNOWING_SKULL_COST_START),
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: effect_kind_reward,
-            target: None,
+            effect_kind: effect_kind_reward,
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::KnowingSkullCostBump,
-            target: None,
+            effect_kind: EffectKind::KnowingSkullCostBump,
+            target_rule: None,
         },
     ]
 }
@@ -51,7 +51,7 @@ const OPTION_GOLD: [EffectTemplate; 3] = wish(EffectKind::GoldDelta {
 // Card: a random colorless one, at a rising HP cost
 const OPTION_CARD: [EffectTemplate; 3] = wish(EffectKind::CardAddRandom {
     color: CardColor::Colorless,
-    kind: None,
+    card_kind: None,
     card_pile: CardPile::Deck,
     count: 1,
     cost_zero: None,
@@ -62,11 +62,11 @@ const OPTION_CARD: [EffectTemplate; 3] = wish(EffectKind::CardAddRandom {
 // Leaving costs a flat 6 HP
 const OPTION_LEAVE_PAID: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(KNOWING_SKULL_COST_LEAVE),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];

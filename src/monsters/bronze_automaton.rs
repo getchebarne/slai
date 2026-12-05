@@ -16,20 +16,20 @@ static MOVE_SPAWN_ORBS: Move = make_move(
     "Spawn Orbs",
     &[
         EffectTemplate {
-            kind: EffectKind::MonsterSpawn {
+            effect_kind: EffectKind::MonsterSpawn {
                 name: MonsterName::BronzeOrb,
                 minion: false,
                 slot: 0,
             },
-            target: None,
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::MonsterSpawn {
+            effect_kind: EffectKind::MonsterSpawn {
                 name: MonsterName::BronzeOrb,
                 minion: false,
                 slot: 2,
             },
-            target: None,
+            target_rule: None,
         },
     ],
     IntentKind::Unknown,
@@ -46,15 +46,15 @@ const fn move_boost(block: u16, strength: i16) -> Move {
         "Boost",
         &[
             EffectTemplate {
-                kind: EffectKind::BlockGain { amount: block },
-                target: Some(TARGET_SOURCE),
+                effect_kind: EffectKind::BlockGain { amount: block },
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::BlockBuff,

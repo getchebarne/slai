@@ -30,7 +30,7 @@ pub fn process_effect_relic_grant_random(
     // Exhausted pools fall back to Circlet, which the adopt counts on one already held
     let id = push_entity(&mut state.entities, get_relic(name));
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::RelicAdopt,
+        effect_kind: EffectKind::RelicAdopt,
         id_source: None,
         target: Some(Target::Direct(id)),
     });

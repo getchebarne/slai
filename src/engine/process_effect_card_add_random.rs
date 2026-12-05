@@ -60,14 +60,14 @@ pub fn process_effect_card_add_random(
             EffectKind::CardPlace { pile }
         };
         state.effect_buf.push(Effect {
-            kind,
+            effect_kind: kind,
             id_source: None,
             target: Some(Target::Direct(id_card)),
         });
 
         if let Some(scope) = cost_zero {
             state.effect_buf.push(Effect {
-                kind: EffectKind::SetCostOverride {
+                effect_kind: EffectKind::SetCostOverride {
                     amount: 0,
                     only_reduce: false,
                     random: false,

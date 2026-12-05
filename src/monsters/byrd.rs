@@ -19,11 +19,11 @@ const fn move_go_airborne(flight: i16) -> Move {
     make_move(
         "Go Airborne",
         &[EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Flight,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Flight,
                 stacks: flight,
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         }],
         IntentKind::Unknown,
     )

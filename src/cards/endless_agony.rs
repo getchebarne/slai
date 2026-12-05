@@ -25,7 +25,7 @@ pub static ENDLESS_AGONY: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::DamagePhysical {
+        effect_kind: EffectKind::DamagePhysical {
             amount: 4,
             instances: 1,
             lifesteal: false,
@@ -33,15 +33,15 @@ pub static ENDLESS_AGONY: CardTemplate = make_card_template(
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     // Drawing it adds a copy of it, as drawn, to the hand
     &[EffectTemplate {
-        kind: EffectKind::CardDuplicate {
+        effect_kind: EffectKind::CardDuplicate {
             card_pile: CardPile::Hand,
         },
-        target: Some(TARGET_SOURCE),
+        target_rule: Some(TARGET_SOURCE),
     }],
     PlayRestriction::Always,
 );
@@ -50,7 +50,7 @@ pub static ENDLESS_AGONY_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = ENDLESS_AGONY.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 6,
             instances: 1,
             lifesteal: false,

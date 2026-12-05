@@ -22,8 +22,8 @@ pub static SKEWER: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::SkewerProc { damage: 7 },
-        target: Some(TARGET_MONSTER_SELECTED),
+        effect_kind: EffectKind::SkewerProc { damage: 7 },
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -34,7 +34,7 @@ pub static SKEWER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = SKEWER.effect_templates_play;
-        effect_templates[0].kind = EffectKind::SkewerProc { damage: 10 }; // +3 damage
+        effect_templates[0].effect_kind = EffectKind::SkewerProc { damage: 10 }; // +3 damage
         effect_templates
     },
     ..SKEWER

@@ -21,7 +21,7 @@ const fn move_laser(damage: u16) -> Move {
         "Laser",
         &[
             EffectTemplate {
-                kind: EffectKind::DamagePhysical {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 1,
                     lifesteal: false,
@@ -29,25 +29,25 @@ const fn move_laser(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::CardAdd {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile: CardPile::Draw,
                     count: 1,
                     upgraded: false,
                 },
-                target: None,
+                target_rule: None,
             },
             EffectTemplate {
-                kind: EffectKind::CardAdd {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile: CardPile::Discard,
                     count: 1,
                     upgraded: false,
                 },
-                target: None,
+                target_rule: None,
             },
         ],
         IntentKind::AttackDebuff,

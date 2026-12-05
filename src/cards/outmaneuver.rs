@@ -23,11 +23,11 @@ pub static OUTMANEUVER: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::NextTurnEnergy,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::NextTurnEnergy,
             stacks: 2,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -38,8 +38,8 @@ pub static OUTMANEUVER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = OUTMANEUVER.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::NextTurnEnergy,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::NextTurnEnergy,
             stacks: 3, // +1 next-turn-energy
         };
         effect_templates

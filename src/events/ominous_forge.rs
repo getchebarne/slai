@@ -18,19 +18,19 @@ const OPTION_FORGE: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_UPGR
 // Rummage
 const OPTION_RUMMAGE: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::RelicGrantSpecific {
+        effect_kind: EffectKind::RelicGrantSpecific {
             name: RelicName::WarpedTongs,
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Pain,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

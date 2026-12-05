@@ -22,12 +22,12 @@ pub fn process_effect_heel_hook_proc(
     //     3. CardDraw
     if has_modifier(&state.entities[id_target].modifiers, ModifierKind::Weak) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardDraw { count: 1 },
+            effect_kind: EffectKind::CardDraw { count: 1 },
             id_source: None,
             target: None,
         });
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::EnergyDelta {
+            effect_kind: EffectKind::EnergyDelta {
                 sign: DeltaSign::Gain,
                 amount: 1,
             },
@@ -36,7 +36,7 @@ pub fn process_effect_heel_hook_proc(
         });
     }
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::DamagePhysical {
+        effect_kind: EffectKind::DamagePhysical {
             amount: damage,
             instances: 1,
             lifesteal: false,

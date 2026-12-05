@@ -18,14 +18,14 @@ use crate::types::RelicName;
 // Take
 const OPTION_TAKE: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::RelicGrantSpecific {
+        effect_kind: EffectKind::RelicGrantSpecific {
             name: RelicName::GoldenIdol,
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::EventAdvanceStage { delta: 1 }, // Outrun / Smash / Hide
-        target: None,
+        effect_kind: EffectKind::EventAdvanceStage { delta: 1 }, // Outrun / Smash / Hide
+        target_rule: None,
     },
 ];
 
@@ -33,13 +33,13 @@ const OPTION_TAKE: &[EffectTemplate] = &[
 // Outrun
 const OPTION_OUTRUN: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Injury,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -48,7 +48,7 @@ const OPTION_OUTRUN: &[EffectTemplate] = &[
 const fn smash(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
     [
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator,
@@ -57,7 +57,7 @@ const fn smash(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
@@ -73,7 +73,7 @@ const OPTION_SMASH_A15: [EffectTemplate; 2] = smash(35, 100);
 const fn hide(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
     [
         EffectTemplate {
-            kind: EffectKind::MaxHealthDelta {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator,
@@ -82,7 +82,7 @@ const fn hide(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]

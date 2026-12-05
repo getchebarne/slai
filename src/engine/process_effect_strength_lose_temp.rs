@@ -25,8 +25,8 @@ pub fn process_effect_strength_lose_temp(
     //     2. ModifierDelta Shackled (if no Artifact)
     if !has_modifier(modifiers, ModifierKind::Artifact) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Shackled,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Shackled,
                 stacks,
             },
             id_source,
@@ -34,8 +34,8 @@ pub fn process_effect_strength_lose_temp(
         });
     }
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: -stacks,
         },
         id_source,

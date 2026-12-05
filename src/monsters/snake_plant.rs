@@ -19,18 +19,18 @@ static MOVE_SPORES: Move = make_move(
     "Enfeebling Spores",
     &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Frail,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Frail,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::DebuffPowerful,

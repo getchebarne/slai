@@ -50,7 +50,7 @@ pub fn process_effect_potion_use(
         let mut effect = effect_from_template(effect_template, Some(id_potion));
 
         // Distilled Chaos rolls its targets in play order, all before any Card resolves, among the living Monsters; with none, the play goes ahead targetless
-        if matches!(effect.kind, EffectKind::CardPlayFromCardPileDrawTop) {
+        if matches!(effect.effect_kind, EffectKind::CardPlayFromCardPileDrawTop) {
             let id_alive: Vec<usize> =
                 monsters_alive(&state.entities, &state.combat.id_monsters).collect();
             let id_monster =
@@ -59,7 +59,7 @@ pub fn process_effect_potion_use(
         }
 
         // Gambler's Brew reads the hand as it is drunk; Cards selected at the open selection have left it
-        if matches!(effect.kind, EffectKind::Gamble { .. })
+        if matches!(effect.effect_kind, EffectKind::Gamble { .. })
             && state
                 .combat
                 .id_card_pile_hand
@@ -70,7 +70,7 @@ pub fn process_effect_potion_use(
         }
         if at_once {
             state.effect_buf.push(effect);
-        } else if matches!(effect.kind, EffectKind::CombatEnd { .. }) {
+        } else if matches!(effect.effect_kind, EffectKind::CombatEnd { .. }) {
             // Smoke Bomb's escape waits as a phase, so the work the drink sets off resolves first
             state.phase_queue.push_back(effect);
         } else {
@@ -84,7 +84,7 @@ pub fn process_effect_potion_use(
         && !(at_selection && potion.potion_name == PotionName::SmokeBomb)
     {
         let heal = Effect {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(5),
             },

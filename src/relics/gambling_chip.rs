@@ -13,10 +13,10 @@ pub static GAMBLING_CHIP: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::Gamble {
+        effect_kind: EffectKind::Gamble {
             choose_discards: true,
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

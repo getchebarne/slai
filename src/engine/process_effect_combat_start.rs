@@ -96,7 +96,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
 
     // The whole opening roster stands now: its first moves roll ahead of everything
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::MoveUpdate {
+        effect_kind: EffectKind::MoveUpdate {
             move_override: None,
         },
         id_source: None,
@@ -108,7 +108,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
         let act = state.act as i16;
         let kind = match state.rng.random_range(0..4) {
             0 => EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+                modifier_kind: ModifierKind::Strength,
                 stacks: act + 1,
             },
             1 => EffectKind::MaxHealthDelta {
@@ -121,17 +121,17 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
                 },
             },
             2 => EffectKind::ModifierDelta {
-                kind: ModifierKind::Metallicize,
+                modifier_kind: ModifierKind::Metallicize,
                 stacks: 2 * act + 2,
             },
             3 => EffectKind::ModifierDelta {
-                kind: ModifierKind::Regeneration,
+                modifier_kind: ModifierKind::Regeneration,
                 stacks: 2 * act + 1,
             },
             roll => unreachable!("Burning buff roll out of range: {roll}"),
         };
         state.effect_queue.push_back(Effect {
-            kind,
+            effect_kind: kind,
             id_source: None,
             target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
         });
@@ -140,7 +140,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
     // Pantograph: a fight a boss Monster opened starts with a 25 HP heal
     if has_relic(&state.id_relics, RelicName::Pantograph) && *boss_fight {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(25),
             },
@@ -155,7 +155,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
     {
         state.entities[id].relic_counter = 0;
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::EnergyDelta {
+            effect_kind: EffectKind::EnergyDelta {
                 sign: DeltaSign::Gain,
                 amount: 2,
             },
@@ -168,7 +168,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
     if has_relic(&state.id_relics, RelicName::PreservedInsect) && elite {
         for id in id_monsters.iter().flatten().copied() {
             state.effect_queue.push_back(Effect {
-                kind: EffectKind::HealthSet {
+                effect_kind: EffectKind::HealthSet {
                     amount: Amount::Relative {
                         numerator: 3,
                         denominator: 4,
@@ -195,7 +195,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
         // One effect for every spawned Monster
         for id_monster in id_monsters.iter().flatten().copied() {
             state.effect_queue.push_back(Effect {
-                kind: EffectKind::HealthSet {
+                effect_kind: EffectKind::HealthSet {
                     amount: Amount::Absolute(1),
                 },
                 id_source: None,
@@ -209,8 +209,8 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
         && state.entities[id].relic_counter > 0
     {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: state.entities[id].relic_counter,
             },
             id_source: None,
@@ -223,8 +223,8 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
         && state.entities[id].relic_counter > 0
     {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: state.entities[id].relic_counter,
             },
             id_source: None,
@@ -235,8 +235,8 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
     // Sling of Courage: Elite fights open with 2 Strength
     if has_relic(&state.id_relics, RelicName::SlingOfCourage) && elite {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 2,
             },
             id_source: None,
@@ -246,7 +246,7 @@ pub fn process_effect_combat_start(state: &mut GameState, elite: bool) {
 
     // The first TurnStartCharacter waits for everything already queued for the combat start
     state.effect_queue.push_back(Effect {
-        kind: EffectKind::TurnStartCharacter,
+        effect_kind: EffectKind::TurnStartCharacter,
         id_source: None,
         target: None,
     });

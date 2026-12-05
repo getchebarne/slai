@@ -23,7 +23,7 @@ pub static RIDDLE_WITH_HOLES: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::DamagePhysical {
+        effect_kind: EffectKind::DamagePhysical {
             amount: 3,
             instances: 5,
             lifesteal: false,
@@ -31,7 +31,7 @@ pub static RIDDLE_WITH_HOLES: CardTemplate = make_card_template(
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -42,7 +42,7 @@ pub static RIDDLE_WITH_HOLES_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = RIDDLE_WITH_HOLES.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 4,
             instances: 5,
             lifesteal: false,

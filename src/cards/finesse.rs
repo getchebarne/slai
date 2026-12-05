@@ -23,12 +23,12 @@ pub static FINESSE: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 2 },
-            target: Some(TARGET_CHARACTER),
+            effect_kind: EffectKind::BlockGain { amount: 2 },
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::CardDraw { count: 1 },
-            target: None,
+            effect_kind: EffectKind::CardDraw { count: 1 },
+            target_rule: None,
         },
     ],
     &[],
@@ -40,7 +40,7 @@ pub static FINESSE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = FINESSE.effect_templates_play;
-        effect_templates[0].kind = EffectKind::BlockGain { amount: 4 }; // +2 block
+        effect_templates[0].effect_kind = EffectKind::BlockGain { amount: 4 }; // +2 block
         effect_templates
     },
     ..FINESSE

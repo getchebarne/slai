@@ -16,13 +16,13 @@ pub static COLORLESS: PotionTemplate = PotionTemplate {
     doubled: false,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: None,
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: None,
                 color: CardColor::Colorless,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 1, false),
     ],
@@ -32,13 +32,13 @@ pub static COLORLESS_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: None,
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: None,
                 color: CardColor::Colorless,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 2, false),
     ],

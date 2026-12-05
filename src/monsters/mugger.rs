@@ -21,8 +21,8 @@ static MOVE_SMOKE_BOMB_17: Move = move_block("Smoke Bomb", 17);
 static MOVE_ESCAPE: Move = make_move(
     "Escape",
     &[EffectTemplate {
-        kind: EffectKind::MonsterEscape,
-        target: Some(TARGET_SOURCE),
+        effect_kind: EffectKind::MonsterEscape,
+        target_rule: Some(TARGET_SOURCE),
     }],
     IntentKind::Escape,
 );

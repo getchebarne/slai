@@ -20,18 +20,18 @@ pub static CAULDRON: RelicTemplate = RelicTemplate {
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[
         EffectTemplate {
-            kind: EffectKind::RewardRollPotions {
+            effect_kind: EffectKind::RewardRollPotions {
                 count: CAULDRON_POTION_COUNT as u8,
                 trigger: RewardRollTrigger::Cauldron,
             },
-            target: None,
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::RewardRollCards {
+            effect_kind: EffectKind::RewardRollCards {
                 bundles: 1,
                 trigger: RewardRollTrigger::Cauldron,
             },
-            target: None,
+            target_rule: None,
         },
     ],
     effect_templates_rest: &[],

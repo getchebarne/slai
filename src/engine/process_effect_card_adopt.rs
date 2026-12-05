@@ -30,7 +30,7 @@ pub fn process_effect_card_adopt(id_target: Option<usize>, state: &mut GameState
 
         // The Card lands once the queued work settles, so a Relic granted beside it sees it land
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::CardAdopt { landing: true },
+            effect_kind: EffectKind::CardAdopt { landing: true },
             id_source: None,
             target: Some(Target::Direct(id_card)),
         });
@@ -48,7 +48,7 @@ pub fn process_effect_card_adopt(id_target: Option<usize>, state: &mut GameState
     // Frozen / Molten / Toxic Egg: matching kinds are upgraded in place, keeping what the Card grew
     if !card.card_upgraded && egg_upgrades_kind(card.card_kind, &state.id_relics) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardUpgrade,
+            effect_kind: EffectKind::CardUpgrade,
             id_source: None,
             target: Some(Target::Direct(id_card)),
         });
@@ -57,7 +57,7 @@ pub fn process_effect_card_adopt(id_target: Option<usize>, state: &mut GameState
     // Ceramic Fish: 9 gold per Card that actually joins the deck
     if has_relic(&state.id_relics, RelicName::CeramicFish) {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(9),
             },

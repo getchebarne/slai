@@ -22,12 +22,12 @@ const TORCH_HEAD_POSTS: [usize; 2] = [1, 0];
 
 const fn torch_head_spawn(slot: usize) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::MonsterSpawn {
+        effect_kind: EffectKind::MonsterSpawn {
             name: MonsterName::TorchHead,
             minion: false,
             slot,
         },
-        target: None,
+        target_rule: None,
     }
 }
 
@@ -52,15 +52,15 @@ const fn move_buff_side(block: u16, strength: i16) -> Move {
         "Buff",
         &[
             EffectTemplate {
-                kind: EffectKind::BlockGain { amount: block },
-                target: Some(TARGET_SOURCE),
+                effect_kind: EffectKind::BlockGain { amount: block },
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                target: Some(TARGET_MONSTERS_ALL),
+                target_rule: Some(TARGET_MONSTERS_ALL),
             },
         ],
         IntentKind::BlockBuff,
@@ -73,25 +73,25 @@ const fn move_mega_debuff(stacks: i16) -> Move {
         "Mega Debuff",
         &[
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Weak,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Weak,
                     stacks,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Vulnerable,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Vulnerable,
                     stacks,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Frail,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Frail,
                     stacks,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::DebuffPowerful,

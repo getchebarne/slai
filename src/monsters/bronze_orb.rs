@@ -3,8 +3,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -19,8 +19,8 @@ use rand::Rng;
 static MOVE_STASIS: Move = make_move(
     "Stasis",
     &[EffectTemplate {
-        kind: EffectKind::CardStasisSteal,
-        target: None,
+        effect_kind: EffectKind::CardStasisSteal,
+        target_rule: None,
     }],
     IntentKind::DebuffPowerful,
 );
@@ -29,8 +29,8 @@ static MOVE_STASIS: Move = make_move(
 static MOVE_SUPPORT_BEAM: Move = make_move(
     "Support Beam",
     &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 12 },
-        target: Some(Resolve {
+        effect_kind: EffectKind::BlockGain { amount: 12 },
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::Monsters,
             filters: &[CandidateFilter::NotMinion],
             selection_kind: SelectionKind::All,

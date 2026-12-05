@@ -24,15 +24,15 @@ pub static PANIC_BUTTON: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 30 },
-            target: Some(TARGET_CHARACTER),
+            effect_kind: EffectKind::BlockGain { amount: 30 },
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::NoBlock,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::NoBlock,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],
@@ -44,7 +44,7 @@ pub static PANIC_BUTTON_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = PANIC_BUTTON.effect_templates_play;
-        effect_templates[0].kind = EffectKind::BlockGain { amount: 40 }; // +10 block
+        effect_templates[0].effect_kind = EffectKind::BlockGain { amount: 40 }; // +10 block
         effect_templates
     },
     ..PANIC_BUTTON

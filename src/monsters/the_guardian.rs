@@ -27,14 +27,14 @@ const fn move_twin_slam(mode_shift_stacks: i16) -> Move {
         "Twin Slam",
         &[
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::ModeShift,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::ModeShift,
                     stacks: mode_shift_stacks,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::DamagePhysical {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: 8,
                     instances: 2,
                     lifesteal: false,
@@ -42,26 +42,26 @@ const fn move_twin_slam(mode_shift_stacks: i16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierRemove {
-                    kind: ModifierKind::SharpHide,
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::SharpHide,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierRemove {
-                    kind: ModifierKind::ModeShift,
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::ModeShift,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::ModeShift,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::ModeShift,
                     stacks: mode_shift_stacks,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::AttackBuff,
@@ -71,8 +71,8 @@ const fn move_twin_slam(mode_shift_stacks: i16) -> Move {
 static MOVE_CHARGING_UP: Move = make_move(
     "Charging Up",
     &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 9 },
-        target: Some(TARGET_SOURCE),
+        effect_kind: EffectKind::BlockGain { amount: 9 },
+        target_rule: Some(TARGET_SOURCE),
     }],
     IntentKind::Block,
 );
@@ -82,18 +82,18 @@ static MOVE_VENT_STEAM: Move = make_move(
     "Vent Steam",
     &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Vulnerable,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Vulnerable,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::DebuffPowerful,

@@ -49,7 +49,7 @@ pub fn process_effect_hexaghost_burn_increase(state: &mut GameState, count: u8) 
 
     if count > 0 {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Burn,
                 card_pile: CardPile::Discard,
                 count: count as u16,

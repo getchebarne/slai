@@ -20,7 +20,7 @@ pub static CAPTAINS_WHEEL: RelicTemplate = RelicTemplate {
     effect_templates_pickup: &[],
     effect_templates_rest: &[],
     effect_templates_counter: &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 18 },
-        target: Some(TARGET_CHARACTER),
+        effect_kind: EffectKind::BlockGain { amount: 18 },
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };

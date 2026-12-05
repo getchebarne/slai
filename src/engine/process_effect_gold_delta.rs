@@ -40,7 +40,7 @@ pub fn process_effect_gold_delta(state: &mut GameState, sign: DeltaSign, amount:
     // Bloody Idol: any actual gold gain heals 5; Ectoplasm-blocked gains don't reach here
     if sign == DeltaSign::Gain && amount > 0 && has_relic(&state.id_relics, RelicName::BloodyIdol) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(5),
             },

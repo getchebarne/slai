@@ -24,7 +24,7 @@ pub static UNLOAD: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 14,
                 instances: 1,
                 lifesteal: false,
@@ -32,11 +32,11 @@ pub static UNLOAD: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::UnloadDiscard,
-            target: None,
+            effect_kind: EffectKind::UnloadDiscard,
+            target_rule: None,
         },
     ],
     &[],
@@ -48,7 +48,7 @@ pub static UNLOAD_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = UNLOAD.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 18,
             instances: 1,
             lifesteal: false,

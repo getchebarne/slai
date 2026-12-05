@@ -12,11 +12,11 @@ const fn reach(dmg: u16, chance: u8, advance_on_miss: bool) -> [EffectTemplate; 
     [
         health_delta(dmg),
         EffectTemplate {
-            kind: EffectKind::ScrapOozeReach {
+            effect_kind: EffectKind::ScrapOozeReach {
                 chance,
                 advance_on_miss,
             },
-            target: None,
+            target_rule: None,
         },
     ]
 }

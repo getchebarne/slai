@@ -10,16 +10,16 @@ pub static SWIFT: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::CardDraw { count: 3 },
-        target: None,
+        effect_kind: EffectKind::CardDraw { count: 3 },
+        target_rule: None,
     }],
 };
 // Doubled
 pub static SWIFT_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::CardDraw { count: 6 },
-        target: None,
+        effect_kind: EffectKind::CardDraw { count: 6 },
+        target_rule: None,
     }],
     ..SWIFT
 };

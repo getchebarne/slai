@@ -1,8 +1,8 @@
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -15,10 +15,10 @@ use crate::types::CardPile;
 const OPTION_PRAY: &[EffectTemplate] = &[
     EFFECT_EVENT_CONSUME,
     EffectTemplate {
-        kind: EffectKind::CardDuplicate {
+        effect_kind: EffectKind::CardDuplicate {
             card_pile: CardPile::Deck,
         },
-        target: Some(Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },

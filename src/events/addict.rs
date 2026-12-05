@@ -17,18 +17,18 @@ const COST_RELIC: u16 = 85;
 // Pay: 85 gold buys the Relic
 const OPTION_PAY: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(COST_RELIC),
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::RelicGrantRandom {
+        effect_kind: EffectKind::RelicGrantRandom {
             tier: None,
             exclusion: RelicExclusion::Screenless,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -36,20 +36,20 @@ const OPTION_PAY: &[EffectTemplate] = &[
 // Steal: the Relic, plus a Shame curse; Omamori judges the Shame before the Relic arrives
 const OPTION_STEAL: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Shame,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::RelicGrantRandom {
+        effect_kind: EffectKind::RelicGrantRandom {
             tier: None,
             exclusion: RelicExclusion::Screenless,
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

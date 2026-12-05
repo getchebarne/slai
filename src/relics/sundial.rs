@@ -20,10 +20,10 @@ pub static SUNDIAL: RelicTemplate = RelicTemplate {
     effect_templates_pickup: &[],
     effect_templates_rest: &[],
     effect_templates_counter: &[EffectTemplate {
-        kind: EffectKind::EnergyDelta {
+        effect_kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 2,
         },
-        target: None,
+        target_rule: None,
     }],
 };

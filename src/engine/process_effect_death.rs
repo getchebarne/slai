@@ -2,10 +2,10 @@ use crate::consts::MAX_SIZE_CARD_PILE_HAND;
 use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::modifier::has_modifier;
@@ -47,7 +47,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         {
             remove_potion(&mut state.id_potions, id_potion);
             let EffectKind::HealthDelta { amount, .. } =
-                state.entities[id_potion].potion_effect_templates[0].kind
+                state.entities[id_potion].potion_effect_templates[0].effect_kind
             else {
                 unreachable!("Fairy in a Bottle revives through its HealthDelta");
             };
@@ -103,25 +103,27 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         // The Awakened One's first form falls: at once the waiting Card plays are dropped, its debuffs, Curiosity and Unawakened go, and Rebirth is its move; Rebirth is set again behind everything queued
         if state.entities[id_target].monster_name == MonsterName::AwakenedOne {
             let effect_move_update_rebirth = Effect {
-                kind: EffectKind::MoveUpdate {
+                effect_kind: EffectKind::MoveUpdate {
                     move_override: Some(awakened_one::IDX_MOVE_REBIRTH),
                 },
                 id_source: None,
                 target: Some(Target::Direct(id_target)),
             };
             state.effect_buf.push(Effect {
-                kind: EffectKind::CardPlayQueueClear,
+                effect_kind: EffectKind::CardPlayQueueClear,
                 id_source: None,
                 target: None,
             });
             state.effect_buf.push(Effect {
-                kind: EffectKind::DebuffsClear,
+                effect_kind: EffectKind::DebuffsClear,
                 id_source: None,
                 target: Some(Target::Direct(id_target)),
             });
             for kind in [ModifierKind::Curiosity, ModifierKind::Unawakened] {
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::ModifierRemove { kind },
+                    effect_kind: EffectKind::ModifierRemove {
+                        modifier_kind: kind,
+                    },
                     id_source: None,
                     target: Some(Target::Direct(id_target)),
                 });
@@ -135,7 +137,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         if state.entities[id_target].monster_name == MonsterName::Darkling {
             modifier_clear(&mut state.entities[id_target].modifiers);
             let effect_move_update_count = Effect {
-                kind: EffectKind::MoveUpdate {
+                effect_kind: EffectKind::MoveUpdate {
                     move_override: Some(darkling::IDX_MOVE_COUNT),
                 },
                 id_source: None,
@@ -183,7 +185,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         state.phase_queue.clear();
         state.effect_queue.retain(|e| {
             matches!(
-                e.kind,
+                e.effect_kind,
                 EffectKind::HealthDelta { .. }
                     | EffectKind::LifestealHeal
                     | EffectKind::BlockGain { .. }
@@ -201,7 +203,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
 
         // The combat closes once that work and all it sets off have resolved
         state.phase_queue.push_back(Effect {
-            kind: EffectKind::CombatEnd {
+            effect_kind: EffectKind::CombatEnd {
                 escaped_character: false,
             },
             id_source: None,
@@ -226,7 +228,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         for id_monster in id_monsters.iter() {
             if let Some(id) = *id_monster {
                 state.effect_queue.push_front(Effect {
-                    kind: EffectKind::Death { with_leader: true },
+                    effect_kind: EffectKind::Death { with_leader: true },
                     id_source: None,
                     target: Some(Target::Direct(id)),
                 });
@@ -238,7 +240,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
     if target.monster_name == MonsterName::Darkling && !was_half_dead {
         for &id_monster in id_monsters.iter().flatten().rev() {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::Death { with_leader: false },
+                effect_kind: EffectKind::Death { with_leader: false },
                 id_source: None,
                 target: Some(Target::Direct(id_monster)),
             });
@@ -253,7 +255,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         && let Some(id_card) = id_card_pile_stasis[slot].take()
     {
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardStasisReturn {
+            effect_kind: EffectKind::CardStasisReturn {
                 hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
             },
             id_source: None,
@@ -269,7 +271,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         for id_monster in state.combat.id_monsters.iter() {
             if let Some(id) = *id_monster {
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::MonsterEscape,
+                    effect_kind: EffectKind::MonsterEscape,
                     id_source: None,
                     target: Some(Target::Direct(id)),
                 });
@@ -284,7 +286,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
                 && state.entities[id].monster_name == MonsterName::Cultist
             {
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::MonsterEscape,
+                    effect_kind: EffectKind::MonsterEscape,
                     id_source: None,
                     target: Some(Target::Direct(id)),
                 });
@@ -292,7 +294,7 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         }
         push_on_death_triggers(state, id_target);
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardPlayQueueClear,
+            effect_kind: EffectKind::CardPlayQueueClear,
             id_source: None,
             target: None,
         });
@@ -304,15 +306,15 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
         ModifierKind::Surrounded,
     ) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::BackAttack,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::BackAttack,
             },
             id_source: None,
             target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
         });
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::Surrounded,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::Surrounded,
             },
             id_source: None,
             target: Some(Target::Direct(id_character)),
@@ -330,8 +332,8 @@ pub fn process_effect_death(id_target: Option<usize>, state: &mut GameState, wit
     let modifiers = &state.entities[id_target].modifiers;
     if has_modifier(modifiers, ModifierKind::SporeCloud) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Vulnerable,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Vulnerable,
                 stacks: modifier_stacks(modifiers, ModifierKind::SporeCloud),
             },
             id_source: None,
@@ -350,7 +352,7 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
             modifier_stacks(&target.modifiers, ModifierKind::CorpseExplosion).max(0) as u16,
         );
         state.effect_buf.push(Effect {
-            kind: EffectKind::DamageDeal {
+            effect_kind: EffectKind::DamageDeal {
                 amount: damage,
                 lifesteal: false,
             },
@@ -367,7 +369,7 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
             // Gremlin Horn: a Monster's death or half-death grants 1 energy and draws 1
             RelicName::GremlinHorn => {
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::EnergyDelta {
+                    effect_kind: EffectKind::EnergyDelta {
                         sign: DeltaSign::Gain,
                         amount: 1,
                     },
@@ -375,7 +377,7 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
                     target: None,
                 });
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::CardDraw { count: 1 },
+                    effect_kind: EffectKind::CardDraw { count: 1 },
                     id_source: None,
                     target: None,
                 });
@@ -384,12 +386,12 @@ fn push_on_death_triggers(state: &mut GameState, id_target: usize) {
             // The Specimen: the Character moves the dying Monster's Poison to a random Monster that isn't half-dead
             RelicName::TheSpecimen if has_modifier(&target.modifiers, ModifierKind::Poison) => {
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::ModifierDelta {
-                        kind: ModifierKind::Poison,
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::Poison,
                         stacks: modifier_stacks(&target.modifiers, ModifierKind::Poison),
                     },
                     id_source: Some(state.id_character),
-                    target: Some(Target::Resolve(Resolve {
+                    target: Some(Target::Resolve(TargetRule {
                         candidate_pool: CandidatePool::Monsters,
                         filters: &[],
                         selection_kind: SelectionKind::Random { count: 1 },

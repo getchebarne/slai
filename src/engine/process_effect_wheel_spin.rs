@@ -11,10 +11,10 @@ use crate::effect::EffectKind;
 use crate::effect::ReadAt;
 use crate::effect::RelicExclusion;
 use crate::effect::RelicRoll;
-use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::game::GameState;
 use crate::types::CardName;
 use crate::types::CardPile;
@@ -26,7 +26,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
     // Uniform 1/6 across gold / Relic / full heal / decay / purge / health loss
     let effect = match state.rng.random_range(0..6) {
         0 => Effect {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(WHEEL_GOLD_PER_ACT * state.act as u16),
             },
@@ -35,7 +35,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
         },
         // The Relic is staged as a reward the player may leave
         1 => Effect {
-            kind: EffectKind::RewardRollRelic {
+            effect_kind: EffectKind::RewardRollRelic {
                 roll: RelicRoll::Thresholds {
                     th_common: RELIC_GRANT_TH_COMMON,
                     th_uncommon: RELIC_GRANT_TH_UNCOMMON,
@@ -46,7 +46,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
             target: None,
         },
         2 => Effect {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -59,7 +59,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
             target: Some(Target::Direct(id_character)),
         },
         3 => Effect {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Decay,
                 card_pile: CardPile::Deck,
                 count: 1,
@@ -69,9 +69,9 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
             target: None,
         },
         4 => Effect {
-            kind: EffectKind::CardPurge,
+            effect_kind: EffectKind::CardPurge,
             id_source: None,
-            target: Some(Target::Resolve(Resolve {
+            target: Some(Target::Resolve(TargetRule {
                 candidate_pool: CandidatePool::CardPileDeck,
                 filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
                 selection_kind: SelectionKind::Input { count: 1 },
@@ -84,7 +84,7 @@ pub fn process_effect_wheel_spin(state: &mut GameState) {
                 (3, 20)
             };
             Effect {
-                kind: EffectKind::HealthDelta {
+                effect_kind: EffectKind::HealthDelta {
                     sign: DeltaSign::Loss,
                     amount: Amount::Relative {
                         numerator,

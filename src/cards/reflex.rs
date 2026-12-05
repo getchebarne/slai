@@ -22,8 +22,8 @@ pub static REFLEX: CardTemplate = make_card_template(
     false,
     &[],
     &[EffectTemplate {
-        kind: EffectKind::CardDraw { count: 2 },
-        target: None,
+        effect_kind: EffectKind::CardDraw { count: 2 },
+        target_rule: None,
     }],
     &[],
     PlayRestriction::Never,
@@ -32,8 +32,8 @@ pub static REFLEX: CardTemplate = make_card_template(
 pub static REFLEX_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_discard: &[EffectTemplate {
-        kind: EffectKind::CardDraw { count: 3 }, // +1 draw
-        target: None,
+        effect_kind: EffectKind::CardDraw { count: 3 }, // +1 draw
+        target_rule: None,
     }],
     ..REFLEX
 };

@@ -21,15 +21,15 @@ const fn move_defensive_stance(block: u16, metallicize: i16) -> Move {
         "Defensive Stance",
         &[
             EffectTemplate {
-                kind: EffectKind::BlockGain { amount: block },
-                target: Some(TARGET_SOURCE),
+                effect_kind: EffectKind::BlockGain { amount: block },
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Metallicize,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Metallicize,
                     stacks: metallicize,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::BlockBuff,
@@ -42,7 +42,7 @@ const fn move_face_slap(damage: u16) -> Move {
         "Face Slap",
         &[
             EffectTemplate {
-                kind: EffectKind::DamagePhysical {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 1,
                     lifesteal: false,
@@ -50,21 +50,21 @@ const fn move_face_slap(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Frail,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Frail,
                     stacks: 2,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Vulnerable,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Vulnerable,
                     stacks: 2,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::AttackDebuff,
@@ -76,18 +76,18 @@ static MOVE_TAUNT: Move = make_move(
     "Taunt",
     &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Vulnerable,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Vulnerable,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::Debuff,
@@ -99,15 +99,15 @@ const fn move_anger(strength: i16) -> Move {
         "Anger",
         &[
             EffectTemplate {
-                kind: EffectKind::DebuffsClear,
-                target: Some(TARGET_SOURCE),
+                effect_kind: EffectKind::DebuffsClear,
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::Buff,

@@ -13,8 +13,8 @@ pub static ANCHOR: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 10 },
-        target: Some(TARGET_CHARACTER),
+        effect_kind: EffectKind::BlockGain { amount: 10 },
+        target_rule: Some(TARGET_CHARACTER),
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

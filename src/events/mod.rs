@@ -60,9 +60,9 @@ use crate::effect::EFFECT_ZERO;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::RelicRoll;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -84,8 +84,8 @@ pub use the_joust::JOUST_PAYOUT_OWNER;
 pub use the_joust::JOUST_STAKE;
 
 pub const EFFECT_DECK_PURGE_SELECT_1: EffectTemplate = EffectTemplate {
-    kind: EffectKind::CardPurge,
-    target: Some(Resolve {
+    effect_kind: EffectKind::CardPurge,
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
         selection_kind: SelectionKind::Input { count: 1 },
@@ -93,8 +93,8 @@ pub const EFFECT_DECK_PURGE_SELECT_1: EffectTemplate = EffectTemplate {
 };
 
 pub const EFFECT_DECK_UPGRADE_SELECT_1: EffectTemplate = EffectTemplate {
-    kind: EffectKind::CardUpgrade,
-    target: Some(Resolve {
+    effect_kind: EffectKind::CardUpgrade,
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::Upgradeable],
         selection_kind: SelectionKind::Input { count: 1 },
@@ -102,8 +102,8 @@ pub const EFFECT_DECK_UPGRADE_SELECT_1: EffectTemplate = EffectTemplate {
 };
 
 pub const EFFECT_DECK_TRANSFORM_SELECT_1: EffectTemplate = EffectTemplate {
-    kind: EffectKind::CardTransform { upgraded: false },
-    target: Some(Resolve {
+    effect_kind: EffectKind::CardTransform { upgraded: false },
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
         selection_kind: SelectionKind::Input { count: 1 },
@@ -111,34 +111,34 @@ pub const EFFECT_DECK_TRANSFORM_SELECT_1: EffectTemplate = EffectTemplate {
 };
 
 pub const EFFECT_EVENT_ADVANCE_STAGE: EffectTemplate = EffectTemplate {
-    kind: EffectKind::EventAdvanceStage { delta: 1 },
-    target: None,
+    effect_kind: EffectKind::EventAdvanceStage { delta: 1 },
+    target_rule: None,
 };
 
 pub const EFFECT_EVENT_CONSUME: EffectTemplate = EffectTemplate {
-    kind: EffectKind::EventConsume,
-    target: None,
+    effect_kind: EffectKind::EventConsume,
+    target_rule: None,
 };
 
 // The offer's Cards leave the event's roll once the selection is made or skipped
 pub const EFFECT_CARD_PILE_EVENT_ROLL_CLEAR: EffectTemplate = EffectTemplate {
-    kind: EffectKind::CardPileEventRollClear,
-    target: None,
+    effect_kind: EffectKind::CardPileEventRollClear,
+    target_rule: None,
 };
 
 pub const EFFECT_EVENT_CLOSE: EffectTemplate = EffectTemplate {
-    kind: EffectKind::EventClose,
-    target: None,
+    effect_kind: EffectKind::EventClose,
+    target_rule: None,
 };
 
 // Character HP loss, the standard Event Option cost
 pub const fn health_delta(amount: u16) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(amount),
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }
 }
 
@@ -424,7 +424,7 @@ fn card_has_damage_at_least(entity: &Entity, min_base: u16) -> bool {
     for effect_template in
         entity.card_effect_templates_play[..entity.card_effect_templates_play_len as usize].iter()
     {
-        let amount = match effect_template.kind {
+        let amount = match effect_template.effect_kind {
             EffectKind::DamagePhysical { amount, .. } => amount,
             EffectKind::SkewerProc { damage } => damage,
             _ => 0,

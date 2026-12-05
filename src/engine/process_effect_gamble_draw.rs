@@ -14,7 +14,7 @@ pub fn process_effect_gamble_draw(state: &mut GameState, discards_before: u16) {
         .saturating_sub(discards_before);
     if count > 0 {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardDraw { count },
+            effect_kind: EffectKind::CardDraw { count },
             id_source: None,
             target: None,
         });

@@ -25,7 +25,7 @@ pub static POISONED_STAB: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 6,
                 instances: 1,
                 lifesteal: false,
@@ -33,14 +33,14 @@ pub static POISONED_STAB: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Poison,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Poison,
                 stacks: 3,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
     ],
     &[],
@@ -52,7 +52,7 @@ pub static POISONED_STAB_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = POISONED_STAB.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 8,
             instances: 1,
             lifesteal: false,
@@ -60,8 +60,8 @@ pub static POISONED_STAB_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +2 damage
-        effect_templates[1].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+        effect_templates[1].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 4, // +1 poison
         };
         effect_templates

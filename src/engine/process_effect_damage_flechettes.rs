@@ -27,7 +27,7 @@ pub fn process_effect_damage_flechettes(
         .count();
     if num_skills_in_hand > 0 {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: damage,
                 instances: num_skills_in_hand as u16,
                 lifesteal: false,

@@ -11,22 +11,22 @@ pub static ENERGY: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::EnergyDelta {
+        effect_kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 2,
         },
-        target: None,
+        target_rule: None,
     }],
 };
 // Doubled
 pub static ENERGY_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::EnergyDelta {
+        effect_kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 4,
         },
-        target: None,
+        target_rule: None,
     }],
     ..ENERGY
 };

@@ -25,15 +25,15 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
         //     1. ModifierDelta Strength
         //     2. ModifierRemove Shackled
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::Shackled,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::Shackled,
             },
             id_source: None,
             target: Some(Target::Direct(id_monster)),
         });
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks,
             },
             id_source: None,
@@ -45,7 +45,7 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
         if has_modifier(modifiers, kind) {
             let stacks = modifier_stacks(modifiers, kind);
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::BlockGain {
+                effect_kind: EffectKind::BlockGain {
                     amount: stacks as u16,
                 },
                 id_source: Some(id_monster),
@@ -58,8 +58,8 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
     if has_modifier(modifiers, ModifierKind::Malleable) {
         let stacks = modifier_stacks(modifiers, ModifierKind::Malleable);
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Malleable,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Malleable,
                 stacks: snake_plant::MALLEABLE_BASE - stacks,
             },
             id_source: None,
@@ -73,7 +73,7 @@ pub fn process_effect_turn_end_monster(id_target: Option<usize>, state: &mut Gam
     {
         let stacks = modifier_stacks(modifiers, ModifierKind::Regeneration);
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(stacks as u16),
             },

@@ -47,7 +47,7 @@ pub fn process_effect_turn_start_monster(id_target: Option<usize>, state: &mut G
         0
     };
     state.effect_buf.push(Effect {
-        kind: EffectKind::BlockSet { amount: new_block },
+        effect_kind: EffectKind::BlockSet { amount: new_block },
         id_source: None,
         target: Some(Target::Direct(id_monster)),
     });
@@ -66,8 +66,8 @@ pub fn process_effect_turn_start_monster(id_target: Option<usize>, state: &mut G
     // Choke wears off at its Monster's turn start, before any Monster acts
     if has_modifier(modifiers, ModifierKind::Choke) {
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::Choke,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::Choke,
             },
             id_source: None,
             target: Some(Target::Direct(id_monster)),
@@ -77,7 +77,7 @@ pub fn process_effect_turn_start_monster(id_target: Option<usize>, state: &mut G
     // Poison ticks behind every Monster's turn start, for the stacks the Monster holds now
     if has_modifier(modifiers, ModifierKind::Poison) {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::PoisonTick {
+            effect_kind: EffectKind::PoisonTick {
                 amount: modifier_stacks(modifiers, ModifierKind::Poison) as u16,
             },
             id_source: None,

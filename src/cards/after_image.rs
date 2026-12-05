@@ -23,11 +23,11 @@ pub static AFTER_IMAGE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::AfterImage,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::AfterImage,
             stacks: 1,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],

@@ -2,9 +2,9 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::modifier::has_modifier;
@@ -22,19 +22,19 @@ pub fn process_effect_face_monster(id_target: Option<usize>, state: &mut GameSta
     );
     state.effect_buf.clear();
     state.effect_buf.push(Effect {
-        kind: EffectKind::ModifierRemove {
-            kind: ModifierKind::BackAttack,
+        effect_kind: EffectKind::ModifierRemove {
+            modifier_kind: ModifierKind::BackAttack,
         },
         id_source: None,
         target: Some(Target::Direct(id_target)),
     });
     state.effect_buf.push(Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::BackAttack,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::BackAttack,
             stacks: 1,
         },
         id_source: Some(id_target),
-        target: Some(Target::Resolve(Resolve {
+        target: Some(Target::Resolve(TargetRule {
             candidate_pool: CandidatePool::Monsters,
             filters: &[CandidateFilter::NotSource],
             selection_kind: SelectionKind::All,

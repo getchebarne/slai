@@ -14,13 +14,13 @@ use rand::Rng;
 static MOVE_DAZE: Move = make_move(
     "Daze",
     &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Dazed,
             card_pile: CardPile::Draw,
             count: 2,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     }],
     IntentKind::Debuff,
 );

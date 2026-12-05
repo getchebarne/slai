@@ -20,7 +20,7 @@ pub static ORNAMENTAL_FAN: RelicTemplate = RelicTemplate {
     effect_templates_pickup: &[],
     effect_templates_rest: &[],
     effect_templates_counter: &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 4 },
-        target: Some(TARGET_CHARACTER),
+        effect_kind: EffectKind::BlockGain { amount: 4 },
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };

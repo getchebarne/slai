@@ -23,11 +23,11 @@ pub static TACTICIAN: CardTemplate = make_card_template(
     false,
     &[],
     &[EffectTemplate {
-        kind: EffectKind::EnergyDelta {
+        effect_kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 1,
         },
-        target: None,
+        target_rule: None,
     }],
     &[],
     PlayRestriction::Never,
@@ -35,11 +35,11 @@ pub static TACTICIAN: CardTemplate = make_card_template(
 pub static TACTICIAN_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_discard: &[EffectTemplate {
-        kind: EffectKind::EnergyDelta {
+        effect_kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 2,
         }, // +1 energy
-        target: None,
+        target_rule: None,
     }],
     ..TACTICIAN
 };

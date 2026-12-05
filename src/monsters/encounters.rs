@@ -389,7 +389,7 @@ fn roll_shape(rng: &mut impl Rng) -> MonsterName {
 
 fn push_monster_spawn(effects: &mut Vec<Effect>, name: MonsterName, slot: usize) {
     effects.push(Effect {
-        kind: EffectKind::MonsterSpawn {
+        effect_kind: EffectKind::MonsterSpawn {
             name,
             minion: false,
             slot,
@@ -496,14 +496,14 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
             for kind in [
                 EffectKind::BlockSet { amount: 0 },
                 EffectKind::ModifierRemove {
-                    kind: ModifierKind::Asleep,
+                    modifier_kind: ModifierKind::Asleep,
                 },
                 EffectKind::ModifierRemove {
-                    kind: ModifierKind::Metallicize,
+                    modifier_kind: ModifierKind::Metallicize,
                 },
             ] {
                 effects.push(Effect {
-                    kind,
+                    effect_kind: kind,
                     id_source: None,
                     target: Some(Target::Resolve(TARGET_MONSTERS_ALL)),
                 });
@@ -634,8 +634,8 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
 
             // The Character opens between the pair; the Shield behind it spawns holding Back Attack
             effects.push(Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Surrounded,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Surrounded,
                     stacks: 1,
                 },
                 id_source: None,
@@ -646,7 +646,7 @@ pub fn spawn_encounter_monsters(state: &mut GameState, encounter: MonsterEncount
     }
 
     effects.push(Effect {
-        kind: EffectKind::CombatStart { elite },
+        effect_kind: EffectKind::CombatStart { elite },
         id_source: None,
         target: None,
     });

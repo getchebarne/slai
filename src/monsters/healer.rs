@@ -19,11 +19,11 @@ const fn move_heal(amount: u16) -> Move {
     make_move(
         "Heal",
         &[EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(amount),
             },
-            target: Some(TARGET_MONSTERS_ALL),
+            target_rule: Some(TARGET_MONSTERS_ALL),
         }],
         IntentKind::Buff,
     )
@@ -33,11 +33,11 @@ const fn move_buff_all(strength: i16) -> Move {
     make_move(
         "Buff",
         &[EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: strength,
             },
-            target: Some(TARGET_MONSTERS_ALL),
+            target_rule: Some(TARGET_MONSTERS_ALL),
         }],
         IntentKind::Buff,
     )

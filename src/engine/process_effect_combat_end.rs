@@ -216,7 +216,7 @@ pub fn process_effect_combat_end(state: &mut GameState, escaped_character: bool)
         let door_open = state.act == 3 && state.key_emerald && state.key_ruby && state.key_sapphire;
         if state.encounter_pool_boss.is_empty() && !door_open {
             state.phase_queue.push_back(Effect {
-                kind: EffectKind::GameOver,
+                effect_kind: EffectKind::GameOver,
                 id_source: None,
                 target: None,
             });
@@ -264,7 +264,7 @@ fn queue_combat_end_relics(state: &mut GameState) {
         let vitals = &state.entities[state.id_character].vitals;
         if vitals.health > 0 && vitals.health * 2 <= vitals.health_max {
             state.effect_queue.push_back(Effect {
-                kind: EffectKind::HealthDelta {
+                effect_kind: EffectKind::HealthDelta {
                     sign: DeltaSign::Gain,
                     amount: Amount::Absolute(12),
                 },

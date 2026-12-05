@@ -22,7 +22,7 @@ pub fn process_effect_joust_bet(state: &mut GameState, on_owner: bool) {
             JOUST_PAYOUT_MURDERER
         };
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(payout),
             },
@@ -31,7 +31,7 @@ pub fn process_effect_joust_bet(state: &mut GameState, on_owner: bool) {
         });
     }
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(JOUST_STAKE),
         },

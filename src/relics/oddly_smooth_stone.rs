@@ -14,11 +14,11 @@ pub static ODDLY_SMOOTH_STONE: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Dexterity,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Dexterity,
             stacks: 1,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

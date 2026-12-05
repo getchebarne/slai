@@ -3,9 +3,9 @@ use crate::effect::DiscardSource;
 use crate::effect::EFFECT_ACCURACY_RESYNC_HAND;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::effect::effect_from_template;
 use crate::entity::CardCostKind;
 use crate::entity::CostOverride;
@@ -113,12 +113,12 @@ fn fire_discard_hooks(state: &mut GameState) {
     // Tingsha: each discard deals 3 thorns-type damage (unscaled, no Envenom)
     if has_relic(&state.id_relics, RelicName::Tingsha) {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::DamageDeal {
+            effect_kind: EffectKind::DamageDeal {
                 amount: 3,
                 lifesteal: false,
             },
             id_source: None,
-            target: Some(Target::Resolve(Resolve {
+            target: Some(Target::Resolve(TargetRule {
                 candidate_pool: CandidatePool::Monsters,
                 filters: &[],
                 selection_kind: SelectionKind::Random { count: 1 },
@@ -130,7 +130,7 @@ fn fire_discard_hooks(state: &mut GameState) {
     // Relic-sourced block: id_source None skips Dex/Frail scaling
     if has_relic(&state.id_relics, RelicName::ToughBandages) {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::BlockGain { amount: 3 },
+            effect_kind: EffectKind::BlockGain { amount: 3 },
             id_source: None,
             target: Some(Target::Direct(state.id_character)),
         });
@@ -142,7 +142,7 @@ fn fire_discard_hooks(state: &mut GameState) {
     {
         state.entities[id].relic_counter = 1;
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::EnergyDelta {
+            effect_kind: EffectKind::EnergyDelta {
                 sign: DeltaSign::Gain,
                 amount: 1,
             },

@@ -14,18 +14,18 @@ pub static MUTAGENIC_STRENGTH: RelicTemplate = RelicTemplate {
     counter_reset: 0,
     effect_templates_combat_start: &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 3,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::LoseStrength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::LoseStrength,
                 stacks: 3,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     effect_templates_turn_start: &[],

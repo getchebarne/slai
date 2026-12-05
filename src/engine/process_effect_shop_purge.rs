@@ -4,9 +4,9 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::game::GameState;
 use crate::types::DeltaSign;
 use crate::types::Focus;
@@ -23,7 +23,7 @@ pub fn process_effect_shop_purge(state: &mut GameState) {
 
     state.effect_buf.clear();
     state.effect_buf.push(Effect {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(cost),
         },
@@ -31,9 +31,9 @@ pub fn process_effect_shop_purge(state: &mut GameState) {
         target: None,
     });
     state.effect_buf.push(Effect {
-        kind: EffectKind::CardPurge,
+        effect_kind: EffectKind::CardPurge,
         id_source: None,
-        target: Some(Target::Resolve(Resolve {
+        target: Some(Target::Resolve(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
             selection_kind: SelectionKind::Input { count: 1 },

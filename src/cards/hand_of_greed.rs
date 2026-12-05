@@ -24,7 +24,7 @@ pub static HAND_OF_GREED: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 20,
                 instances: 1,
                 lifesteal: false,
@@ -32,11 +32,11 @@ pub static HAND_OF_GREED: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::HandOfGreedProc { gold: 20 },
-            target: Some(TARGET_MONSTER_SELECTED),
+            effect_kind: EffectKind::HandOfGreedProc { gold: 20 },
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
     ],
     &[],
@@ -48,7 +48,7 @@ pub static HAND_OF_GREED_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = HAND_OF_GREED.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 25,
             instances: 1,
             lifesteal: false,
@@ -56,7 +56,7 @@ pub static HAND_OF_GREED_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +5 damage
-        effect_templates[1].kind = EffectKind::HandOfGreedProc { gold: 25 }; // +5 gold
+        effect_templates[1].effect_kind = EffectKind::HandOfGreedProc { gold: 25 }; // +5 gold
         effect_templates
     },
     ..HAND_OF_GREED

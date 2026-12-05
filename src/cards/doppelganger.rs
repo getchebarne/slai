@@ -24,18 +24,18 @@ pub static DOPPELGANGER: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::DrawCardNextTurn,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::DrawCardNextTurn,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::NextTurnEnergy,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::NextTurnEnergy,
                 stacks: 1,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],

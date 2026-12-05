@@ -77,23 +77,23 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                 amount: Amount::Absolute(hand_size),
             },
             CardName::Doubt => EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+                modifier_kind: ModifierKind::Weak,
                 stacks: 1,
             },
             CardName::Shame => EffectKind::ModifierDelta {
-                kind: ModifierKind::Frail,
+                modifier_kind: ModifierKind::Frail,
                 stacks: 1,
             },
             name => unreachable!("{name:?} never plays itself at the turn end"),
         };
         state.effect_buf.clear();
         state.effect_buf.push(Effect {
-            kind,
+            effect_kind: kind,
             id_source: None,
             target: Some(Target::Direct(state.id_character)),
         });
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardPlayRelocate,
+            effect_kind: EffectKind::CardPlayRelocate,
             id_source: None,
             target: Some(Target::Direct(id_card)),
         });
@@ -174,7 +174,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
 
             // Routed to its pile untriggered
             PlaySource::DrawTop => state.effect_queue.push_front(Effect {
-                kind: EffectKind::CardPlayRelocate,
+                effect_kind: EffectKind::CardPlayRelocate,
                 id_source: None,
                 target: Some(Target::Direct(id_card)),
             }),
@@ -238,7 +238,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     // Mummified Hand's cut resolves first, so a replay of this play rolls another Card
     if let Some(id_mummified) = id_mummified {
         state.effect_buf.push(Effect {
-            kind: EffectKind::SetCostOverride {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 0,
                 only_reduce: false,
                 random: false,
@@ -252,7 +252,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     // Energy loss: only a hand play pays the cost its play carries
     if play_source == PlaySource::Hand {
         state.effect_buf.push(Effect {
-            kind: EffectKind::EnergyDelta {
+            effect_kind: EffectKind::EnergyDelta {
                 sign: DeltaSign::Loss,
                 amount: cost_effective,
             },
@@ -265,7 +265,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     for idx in 0..id_card_pile_hand.len() {
         if state.entities[id_card_pile_hand[idx]].card_name == CardName::Pain {
             state.effect_buf.push(Effect {
-                kind: EffectKind::HealthDelta {
+                effect_kind: EffectKind::HealthDelta {
                     sign: DeltaSign::Loss,
                     amount: Amount::Absolute(1),
                 },
@@ -282,8 +282,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             if has_modifier(mods_monster, ModifierKind::Enrage) {
                 let stacks = modifier_stacks(mods_monster, ModifierKind::Enrage);
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::ModifierDelta {
-                        kind: ModifierKind::Strength,
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::Strength,
                         stacks,
                     },
                     id_source: Some(id_monster),
@@ -296,7 +296,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     // Bird-Faced Urn's heal also runs ahead of the Card's effects, behind Pain
     if urn_heal {
         state.effect_buf.push(Effect {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(2),
             },
@@ -355,8 +355,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     // Burst and Duplication spend their stack before the Card's effects resolve
     if burst {
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Burst,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Burst,
                 stacks: -1,
             },
             id_source: Some(id_character),
@@ -365,8 +365,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     }
     if duplication {
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::DuplicateNextCardPlay,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::DuplicateNextCardPlay,
                 stacks: -1,
             },
             id_source: Some(id_character),
@@ -382,13 +382,15 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     for &effect_template in
         card.card_effect_templates_play[..card.card_effect_templates_play_len as usize].iter()
     {
-        if matches!(effect_template.kind, EffectKind::CardSetupSelect { .. })
-            && !hand_nonempty_at_start
+        if matches!(
+            effect_template.effect_kind,
+            EffectKind::CardSetupSelect { .. }
+        ) && !hand_nonempty_at_start
         {
             continue;
         }
         if matches!(
-            effect_template.kind,
+            effect_template.effect_kind,
             EffectKind::ShuffleCardPileDiscardIntoCardPileDraw
         ) {
             if !discard_nonempty_at_start {
@@ -397,7 +399,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
 
             // A Card's reshuffle fires its Relic hooks first
             state.effect_buf.push(Effect {
-                kind: EffectKind::ShuffleRelicHooks,
+                effect_kind: EffectKind::ShuffleRelicHooks,
                 id_source: None,
                 target: None,
             });
@@ -406,7 +408,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
 
         // A Necronomicon copy's changes to itself land on its original: Glass Knife's decay and Ritual Dagger's growth
         if let PlaySource::ReplayCopy { id_card_original } = play_source {
-            match effect.kind {
+            match effect.effect_kind {
                 EffectKind::GlassKnifeDecay { .. } => {
                     effect.target = Some(Target::Direct(id_card_original))
                 }
@@ -416,8 +418,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         }
 
         // Mind Blast hits for the draw pile's size its CardPlay carries
-        if matches!(effect.kind, EffectKind::DamageMindBlast) {
-            effect.kind = EffectKind::DamagePhysical {
+        if matches!(effect.effect_kind, EffectKind::DamageMindBlast) {
+            effect.effect_kind = EffectKind::DamagePhysical {
                 amount: draw_pile_size,
                 instances: 1,
                 lifesteal: false,
@@ -428,7 +430,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         }
 
         // Add Wrist Blade bonus to every hit of the Card's damage
-        match &mut effect.kind {
+        match &mut effect.effect_kind {
             EffectKind::DamagePhysical { amount, .. } => *amount += bonus_wrist_blade,
             EffectKind::DamageFinisher { damage }
             | EffectKind::DamageFlechettes { damage }
@@ -438,7 +440,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         }
 
         // An X-cost Card's Modifier changes and created Cards wait for the end of the buffer
-        let buf = match (card.card_cost_kind, effect.kind) {
+        let buf = match (card.card_cost_kind, effect.effect_kind) {
             (
                 CardCostKind::XCost { .. },
                 EffectKind::ModifierDelta { .. } | EffectKind::CardAddRandom { .. },
@@ -447,7 +449,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         };
 
         // `EffectKind::ModifierDelta` scales its stacks into a single application whatever X is (e.g., Malaise)
-        if let EffectKind::ModifierDelta { stacks, .. } = &mut effect.kind {
+        if let EffectKind::ModifierDelta { stacks, .. } = &mut effect.effect_kind {
             *stacks *= mul as i16;
             buf.push(effect);
             continue;
@@ -461,7 +463,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     if has_modifier(mods_char, ModifierKind::AfterImage) {
         let stacks = modifier_stacks(mods_char, ModifierKind::AfterImage);
         state.effect_buf.push(Effect {
-            kind: EffectKind::BlockGain {
+            effect_kind: EffectKind::BlockGain {
                 amount: stacks as u16,
             },
             id_source: Some(id_character),
@@ -476,7 +478,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             *panache_countdown = PANACHE_PLAYS;
             let stacks = modifier_stacks(mods_char, ModifierKind::Panache);
             state.effect_buf.push(Effect {
-                kind: EffectKind::DamageDeal {
+                effect_kind: EffectKind::DamageDeal {
                     amount: stacks.max(0) as u16,
                     lifesteal: false,
                 },
@@ -489,8 +491,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     // A spent DuplicateNextCardPlay stays at 0 stacks until the Card's effects have resolved, `effects_x_cost` excepted
     if duplication && stacks_duplication == 1 {
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::DuplicateNextCardPlay,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::DuplicateNextCardPlay,
             },
             id_source: None,
             target: Some(Target::Direct(id_character)),
@@ -500,8 +502,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     // Vigor
     if card.card_kind == CardKind::Attack && has_modifier(mods_char, ModifierKind::Vigor) {
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::Vigor,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::Vigor,
             },
             id_source: None,
             target: Some(Target::Direct(id_character)),
@@ -511,8 +513,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     // Pen Nib: the doubled Attack spends the charge
     if card.card_kind == CardKind::Attack && has_modifier(mods_char, ModifierKind::PenNib) {
         state.effect_buf.push(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::PenNib,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::PenNib,
             },
             id_source: None,
             target: Some(Target::Direct(id_character)),
@@ -523,7 +525,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     if card.card_kind != CardKind::Attack && has_modifier(mods_char, ModifierKind::Hex) {
         let stacks = modifier_stacks(mods_char, ModifierKind::Hex);
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Dazed,
                 card_pile: CardPile::Draw,
                 count: stacks.max(0) as u16,
@@ -569,8 +571,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
                     && relic.relic_counter == relic.relic_counter_reset - 1
                 {
                     state.effect_buf.push(Effect {
-                        kind: EffectKind::ModifierDelta {
-                            kind: ModifierKind::PenNib,
+                        effect_kind: EffectKind::ModifierDelta {
+                            modifier_kind: ModifierKind::PenNib,
                             stacks: 1,
                         },
                         id_source: None,
@@ -581,7 +583,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
 
             // Blue Candle: a played Curse costs 1 HP
             (RelicName::BlueCandle, CardKind::Curse) => state.effect_buf.push(Effect {
-                kind: EffectKind::HealthDelta {
+                effect_kind: EffectKind::HealthDelta {
                     sign: DeltaSign::Loss,
                     amount: Amount::Absolute(1),
                 },
@@ -609,7 +611,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             if has_modifier(monster_modifiers, ModifierKind::SharpHide) {
                 let stacks = modifier_stacks(monster_modifiers, ModifierKind::SharpHide);
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::DamageDeal {
+                    effect_kind: EffectKind::DamageDeal {
                         amount: stacks as u16,
                         lifesteal: false,
                     },
@@ -627,8 +629,8 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
             if has_modifier(mods_monster, ModifierKind::Curiosity) {
                 let stacks = modifier_stacks(mods_monster, ModifierKind::Curiosity);
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::ModifierDelta {
-                        kind: ModifierKind::Strength,
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::Strength,
                         stacks,
                     },
                     id_source: Some(id_monster),
@@ -644,7 +646,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         if has_modifier(mods_monster, ModifierKind::Choke) {
             let stacks = modifier_stacks(mods_monster, ModifierKind::Choke);
             state.effect_buf.push(Effect {
-                kind: EffectKind::HealthDelta {
+                effect_kind: EffectKind::HealthDelta {
                     sign: DeltaSign::Loss,
                     amount: Amount::Absolute(stacks as u16),
                 },
@@ -661,7 +663,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         // Time Warp counts the play
         if has_modifier(mods_monster, ModifierKind::TimeWarp) {
             state.effect_buf.push(Effect {
-                kind: EffectKind::TimeWarpProc,
+                effect_kind: EffectKind::TimeWarpProc,
                 id_source: None,
                 target: Some(Target::Direct(id_monster)),
             });
@@ -670,7 +672,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         // Slow counts the play
         if has_modifier(mods_monster, ModifierKind::Slow) {
             state.effect_buf.push(Effect {
-                kind: EffectKind::SlowProc,
+                effect_kind: EffectKind::SlowProc,
                 id_source: None,
                 target: Some(Target::Direct(id_monster)),
             });
@@ -679,7 +681,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
         // Beat of Death answers the play
         if has_modifier(mods_monster, ModifierKind::BeatOfDeath) {
             state.effect_buf.push(Effect {
-                kind: EffectKind::BeatOfDeathProc,
+                effect_kind: EffectKind::BeatOfDeathProc,
                 id_source: None,
                 target: Some(Target::Direct(id_monster)),
             });
@@ -689,7 +691,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     // Route the played Card to its pile once every on-use hook has resolved; a replay leaves it where it lies
     if !replay {
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardPlayRelocate,
+            effect_kind: EffectKind::CardPlayRelocate,
             id_source: None,
             target: Some(Target::Direct(id_card)),
         });
@@ -700,7 +702,7 @@ pub fn process_card_play(state: &mut GameState, card_play: CardPlay) {
     if has_modifier(mods_char, ModifierKind::ThousandCuts) {
         let stacks = modifier_stacks(mods_char, ModifierKind::ThousandCuts);
         state.effect_buf.push(Effect {
-            kind: EffectKind::DamageDeal {
+            effect_kind: EffectKind::DamageDeal {
                 amount: stacks as u16,
                 lifesteal: false,
             },
@@ -801,7 +803,7 @@ fn orange_pellets_track_and_sweep(
     *played_skill = false;
     *played_power = false;
     effect_buf.push(Effect {
-        kind: EffectKind::DebuffsClear,
+        effect_kind: EffectKind::DebuffsClear,
         id_source: None,
         target: Some(Target::Direct(id_character)),
     });

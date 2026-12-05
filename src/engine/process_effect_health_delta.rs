@@ -124,7 +124,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
         )
     {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Wound,
                 card_pile: CardPile::Discard,
                 count: 1,
@@ -145,7 +145,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
         state.entities[id_relic].relic_counter = 1;
         if state.combat.id_monsters.iter().any(Option::is_some) {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::CardDraw { count: 3 },
+                effect_kind: EffectKind::CardDraw { count: 3 },
                 id_source: None,
                 target: None,
             });
@@ -173,8 +173,8 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
     if from_attack && amount > 0 && has_modifier(&target.modifiers, ModifierKind::PlatedArmor) {
         // The strip lands behind everything queued, the rest of a Card included
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::PlatedArmor,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::PlatedArmor,
                 stacks: -1,
             },
             id_source: None,
@@ -192,7 +192,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
     // Check if the target's dead. If so, queue death effect and return early
     if target.vitals.health == 0 {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::Death { with_leader: false },
+            effect_kind: EffectKind::Death { with_leader: false },
             id_source: None,
             target: Some(Target::Direct(id_target)),
         });
@@ -215,7 +215,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
         };
         if target.monster_move_current != Some(idx_split) {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::MoveUpdate {
+                effect_kind: EffectKind::MoveUpdate {
                     move_override: Some(idx_split),
                 },
                 id_source: None,
@@ -237,15 +237,15 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
         //     1. ModifierRemove Asleep
         //     2. MoveUpdate (stunned)
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::MoveUpdate {
+            effect_kind: EffectKind::MoveUpdate {
                 move_override: Some(idx_stunned),
             },
             id_source: None,
             target: Some(Target::Direct(id_target)),
         });
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::Asleep,
+            effect_kind: EffectKind::ModifierRemove {
+                modifier_kind: ModifierKind::Asleep,
             },
             id_source: None,
             target: Some(Target::Direct(id_target)),
@@ -253,7 +253,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
 
         // It comes out of its shell behind everything queued; its Metallicize stays until the wake's -8 lands
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::LagavulinWake,
+            effect_kind: EffectKind::LagavulinWake,
             id_source: None,
             target: Some(Target::Direct(id_target)),
         });
@@ -266,7 +266,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
             target.modifiers.stacks[ModifierKind::ModeShift as usize] = stacks - amount as i16;
             if stacks <= amount as i16 {
                 state.effect_queue.push_back(Effect {
-                    kind: EffectKind::DefensiveMode,
+                    effect_kind: EffectKind::DefensiveMode,
                     id_source: None,
                     target: Some(Target::Direct(id_target)),
                 });
@@ -277,7 +277,7 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
     // Shifting: every HP loss lowers Strength until the owner's turn end
     if amount > 0 && has_modifier(&target.modifiers, ModifierKind::Shifting) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::StrengthLoseTemp {
+            effect_kind: EffectKind::StrengthLoseTemp {
                 stacks: amount as i16,
             },
             id_source: Some(id_target),

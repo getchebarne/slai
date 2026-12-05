@@ -7,8 +7,8 @@ use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::RelicExclusion;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -18,11 +18,11 @@ use crate::types::DeltaSign;
 use crate::utils::card_is_non_basic_non_curse;
 
 const RELIC_REWARD: EffectTemplate = EffectTemplate {
-    kind: EffectKind::RelicGrantRandom {
+    effect_kind: EffectKind::RelicGrantRandom {
         tier: None,
         exclusion: RelicExclusion::Screenless,
     },
-    target: None,
+    target_rule: None,
 };
 
 // Attack: refuse the offer
@@ -31,8 +31,8 @@ const OPTION_ATTACK: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME];
 // The offer options consume the staked roll; only the gold ask varies per visit
 const OPTION_GIVE_POTION: [EffectTemplate; 3] = [
     EffectTemplate {
-        kind: EffectKind::PotionDiscard,
-        target: Some(Resolve {
+        effect_kind: EffectKind::PotionDiscard,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::PotionEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
@@ -45,11 +45,11 @@ const OPTION_GIVE_POTION: [EffectTemplate; 3] = [
 const fn option_give_gold(amount: u16) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(amount),
             },
-            target: None,
+            target_rule: None,
         },
         RELIC_REWARD,
         EFFECT_EVENT_CONSUME,
@@ -59,8 +59,8 @@ const fn option_give_gold(amount: u16) -> [EffectTemplate; 3] {
 // Give the staked Card
 const OPTION_GIVE_CARD: [EffectTemplate; 3] = [
     EffectTemplate {
-        kind: EffectKind::CardPurge,
-        target: Some(Resolve {
+        effect_kind: EffectKind::CardPurge,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
@@ -161,7 +161,7 @@ const SLOT_GIVE_GOLD: usize = 1;
 
 fn baked_gold_ask(state: &GameState) -> u16 {
     let id_option = state.event.id_event_options[SLOT_GIVE_GOLD];
-    match state.entities[id_option].event_option_effect_templates[0].kind {
+    match state.entities[id_option].event_option_effect_templates[0].effect_kind {
         EffectKind::GoldDelta {
             amount: Amount::Absolute(ask),
             ..

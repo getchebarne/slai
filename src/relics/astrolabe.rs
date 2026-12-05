@@ -2,8 +2,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
 use crate::types::RelicTier;
@@ -22,8 +22,8 @@ pub static ASTROLABE: RelicTemplate = RelicTemplate {
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[EffectTemplate {
-        kind: EffectKind::CardTransform { upgraded: true },
-        target: Some(Resolve {
+        effect_kind: EffectKind::CardTransform { upgraded: true },
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::NotBoundCurse],
             selection_kind: SelectionKind::Input { count: 3 },

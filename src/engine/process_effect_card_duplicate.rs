@@ -17,7 +17,7 @@ pub fn process_effect_card_duplicate(
     if pile != CardPile::Deck {
         let id_card_copy = push_entity(&mut state.entities, card_copy);
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardPlace { pile },
+            effect_kind: EffectKind::CardPlace { pile },
             id_source: None,
             target: Some(Target::Direct(id_card_copy)),
         });
@@ -32,7 +32,7 @@ pub fn process_effect_card_duplicate(
 
     // Push `CardAdopt` so that on-card-add Effects trigger (e.g., Ceramic Fish)
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::CardAdopt { landing: false },
+        effect_kind: EffectKind::CardAdopt { landing: false },
         id_source: None,
         target: Some(Target::Direct(id_card_copy)),
     });

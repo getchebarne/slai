@@ -10,9 +10,9 @@ pub static SMOKE_BOMB: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::CombatEnd {
+        effect_kind: EffectKind::CombatEnd {
             escaped_character: true,
         },
-        target: None,
+        target_rule: None,
     }],
 };

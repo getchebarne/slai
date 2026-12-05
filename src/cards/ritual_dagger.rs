@@ -25,7 +25,7 @@ pub static RITUAL_DAGGER: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 15,
                 instances: 1,
                 lifesteal: false,
@@ -33,11 +33,11 @@ pub static RITUAL_DAGGER: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::RitualDaggerProc { bump: 3 },
-            target: Some(TARGET_MONSTER_SELECTED),
+            effect_kind: EffectKind::RitualDaggerProc { bump: 3 },
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
     ],
     &[],
@@ -49,7 +49,7 @@ pub static RITUAL_DAGGER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = RITUAL_DAGGER.effect_templates_play;
-        effect_templates[1].kind = EffectKind::RitualDaggerProc { bump: 5 };
+        effect_templates[1].effect_kind = EffectKind::RitualDaggerProc { bump: 5 };
         effect_templates
     },
     ..RITUAL_DAGGER

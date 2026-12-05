@@ -3,9 +3,9 @@ use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::game::GameState;
 use crate::types::CardName;
 use crate::types::CardPile;
@@ -26,7 +26,7 @@ pub fn process_effect_storm_of_steel_proc(state: &mut GameState, upgraded: bool)
     //     2. CardAdd (Shivs)
     let count = id_card_pile_hand.len() as u16;
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,
             count,
@@ -38,11 +38,11 @@ pub fn process_effect_storm_of_steel_proc(state: &mut GameState, upgraded: bool)
 
     // The whole hand leaves from the right, so the leftmost Card ends on top of the discard pile
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::CardDiscard {
+        effect_kind: EffectKind::CardDiscard {
             source: DiscardSource::Explicit, // Triggers on-discard synergies
         },
         id_source: None,
-        target: Some(Target::Resolve(Resolve {
+        target: Some(Target::Resolve(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input {

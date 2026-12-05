@@ -17,11 +17,11 @@ pub const BEGGAR_COST_PURGE: u16 = 75;
 // Give: 75 gold buys a Card purge; consume after the cost, so the selection lands over the spent event, and close once it resolves
 const OPTION_GIVE: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(BEGGAR_COST_PURGE),
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
     EFFECT_DECK_PURGE_SELECT_1,

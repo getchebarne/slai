@@ -52,14 +52,14 @@ pub fn process_effect_monster_split(
 
     // Philosopher's Stone: split children get the Strength too
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::PhilosopherStoneProc,
+        effect_kind: EffectKind::PhilosopherStoneProc,
         id_source: None,
         target: Some(Target::Direct(id_monster)),
     });
 
     // Queue an effect to update its move
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::MoveUpdate {
+        effect_kind: EffectKind::MoveUpdate {
             move_override: None,
         },
         id_source: None,

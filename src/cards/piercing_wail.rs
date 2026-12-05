@@ -22,8 +22,8 @@ pub static PIERCING_WAIL: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::StrengthLoseTemp { stacks: 6 },
-        target: Some(TARGET_MONSTERS_ALL),
+        effect_kind: EffectKind::StrengthLoseTemp { stacks: 6 },
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     &[],
     &[],
@@ -34,7 +34,7 @@ pub static PIERCING_WAIL_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = PIERCING_WAIL.effect_templates_play;
-        effect_templates[0].kind = EffectKind::StrengthLoseTemp { stacks: 8 };
+        effect_templates[0].effect_kind = EffectKind::StrengthLoseTemp { stacks: 8 };
         effect_templates
     },
     ..PIERCING_WAIL

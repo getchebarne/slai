@@ -21,10 +21,10 @@ pub static STONE_CALENDAR: RelicTemplate = RelicTemplate {
     effect_templates_pickup: &[],
     effect_templates_rest: &[],
     effect_templates_counter: &[EffectTemplate {
-        kind: EffectKind::DamageDeal {
+        effect_kind: EffectKind::DamageDeal {
             amount: 52,
             lifesteal: false,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
 };

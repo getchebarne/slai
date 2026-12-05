@@ -296,9 +296,9 @@ use crate::effect::CandidatePool;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::PlaySource;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::effect::is_multi_selection;
 use crate::effect::pool_is_cards;
 use crate::entity::Entity;
@@ -324,7 +324,7 @@ fn enqueue_rest_of_targets(
 ) {
     for &id_target in id_targets.iter().skip(1).rev() {
         state.effect_queue.push_front(Effect {
-            kind,
+            effect_kind: kind,
             id_source,
             target: Some(Target::Direct(id_target)),
         });
@@ -428,14 +428,14 @@ fn resolve_selection_kind(
 pub fn process_effect(state: &mut GameState, effect: Effect) -> bool {
     match effect.target {
         None => {
-            dispatch_by_kind(state, effect.kind, effect.id_source, &[]);
+            dispatch_by_kind(state, effect.effect_kind, effect.id_source, &[]);
             true
         }
         Some(Target::Direct(id_target)) => {
-            dispatch_by_kind(state, effect.kind, effect.id_source, &[id_target]);
+            dispatch_by_kind(state, effect.effect_kind, effect.id_source, &[id_target]);
             true
         }
-        Some(Target::Resolve(Resolve {
+        Some(Target::Resolve(TargetRule {
             candidate_pool,
             filters,
             selection_kind,
@@ -470,7 +470,7 @@ pub fn process_effect(state: &mut GameState, effect: Effect) -> bool {
             }
 
             let id_targets = state.effect_candidate_buf.clone();
-            dispatch_by_kind(state, effect.kind, effect.id_source, &id_targets);
+            dispatch_by_kind(state, effect.effect_kind, effect.id_source, &id_targets);
             true
         }
     }
@@ -552,14 +552,14 @@ fn dispatch_by_kind(
         }
         EffectKind::CardAddRandom {
             color,
-            kind,
+            card_kind,
             card_pile,
             count,
             cost_zero,
             upgraded,
             rarity,
         } => process_effect_card_add_random(
-            state, color, kind, card_pile, count, cost_zero, upgraded, rarity,
+            state, color, card_kind, card_pile, count, cost_zero, upgraded, rarity,
         ),
         EffectKind::HandOfGreedProc { gold } => {
             enqueue_rest_of_targets(state, kind, id_source, id_targets);
@@ -680,7 +680,7 @@ fn dispatch_by_kind(
             enqueue_rest_of_targets(state, kind, id_source, id_targets);
             process_effect_ritual_dagger_proc(id_source, id_targets.first().copied(), state, bump)
         }
-        EffectKind::RewardTake { kind: reward_kind } => {
+        EffectKind::RewardTake { reward_kind } => {
             enqueue_rest_of_targets(state, kind, id_source, id_targets);
             process_effect_reward_take(id_targets.first().copied(), state, reward_kind)
         }
@@ -793,7 +793,7 @@ fn dispatch_by_kind(
             process_effect_energy_delta(state, sign, amount)
         }
         EffectKind::ModifierDelta {
-            kind: mod_kind,
+            modifier_kind,
             stacks,
         } => {
             enqueue_rest_of_targets(state, kind, id_source, id_targets);
@@ -801,20 +801,25 @@ fn dispatch_by_kind(
                 id_source,
                 id_targets.first().copied(),
                 state,
-                mod_kind,
+                modifier_kind,
                 stacks,
             )
         }
         EffectKind::ModifierMultiply {
-            kind: mod_kind,
+            modifier_kind,
             factor,
         } => {
             enqueue_rest_of_targets(state, kind, id_source, id_targets);
-            process_effect_modifier_multiply(id_targets.first().copied(), state, mod_kind, factor)
+            process_effect_modifier_multiply(
+                id_targets.first().copied(),
+                state,
+                modifier_kind,
+                factor,
+            )
         }
-        EffectKind::ModifierRemove { kind: mod_kind } => {
+        EffectKind::ModifierRemove { modifier_kind } => {
             enqueue_rest_of_targets(state, kind, id_source, id_targets);
-            process_effect_modifier_remove(id_targets.first().copied(), state, mod_kind)
+            process_effect_modifier_remove(id_targets.first().copied(), state, modifier_kind)
         }
         EffectKind::ModifierStrengthNegativeRemove => {
             enqueue_rest_of_targets(state, kind, id_source, id_targets);
@@ -978,12 +983,12 @@ fn dispatch_by_kind(
             process_effect_potion_adopt(id_targets.first().copied(), state)
         }
         EffectKind::CardDiscoverRoll {
-            kind,
+            card_kind,
             color,
             exclude,
             count,
         } => {
-            process_effect_card_discover_roll(state, kind, color, exclude, count);
+            process_effect_card_discover_roll(state, card_kind, color, exclude, count);
         }
         EffectKind::Gamble { choose_discards } => process_effect_gamble(state, choose_discards),
         EffectKind::GambleDraw { discards_before } => {
@@ -1055,7 +1060,7 @@ pub fn process_effect_queue(state: &mut GameState) {
             // Unceasing Top: an empty hand at queue rest draws 1 and keeps going
             if unceasing_top_fires(state) {
                 state.effect_queue.push_back(Effect {
-                    kind: EffectKind::CardDraw { count: 1 },
+                    effect_kind: EffectKind::CardDraw { count: 1 },
                     id_source: None,
                     target: None,
                 });

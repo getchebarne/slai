@@ -9,12 +9,12 @@ pub fn process_effect_rest_smith(id_target: Option<usize>, state: &mut GameState
     let id_card = id_target.expect("RestSmith requires id_target");
     state.effect_buf.clear();
     state.effect_buf.push(Effect {
-        kind: EffectKind::CardUpgrade,
+        effect_kind: EffectKind::CardUpgrade,
         id_source: None,
         target: Some(Target::Direct(id_card)),
     });
     state.effect_buf.push(Effect {
-        kind: EffectKind::RestSiteConsume,
+        effect_kind: EffectKind::RestSiteConsume,
         id_source: None,
         target: None,
     });

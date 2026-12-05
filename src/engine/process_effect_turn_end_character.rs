@@ -6,9 +6,9 @@ use crate::effect::DiscardSource;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::PlaySource;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::effect::TurnEndCharacterStage;
 use crate::effect::TurnMonstersStage;
 use crate::effect::effect_from_template;
@@ -66,7 +66,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 && has_relic(&state.id_relics, RelicName::Orichalcum)
             {
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::BlockGain {
+                    effect_kind: EffectKind::BlockGain {
                         amount: ORICHALCUM_BLOCK,
                     },
                     id_source: None,
@@ -104,7 +104,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
             if has_modifier(mods_char, ModifierKind::PlatedArmor) {
                 let stacks = modifier_stacks(mods_char, ModifierKind::PlatedArmor);
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::BlockGain {
+                    effect_kind: EffectKind::BlockGain {
                         amount: stacks as u16,
                     },
                     id_source: Some(state.id_character),
@@ -143,7 +143,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 // Unceasing Top: the turn end's rest draws 1 into an empty hand unless a Card played itself out of hand
                 if has_relic(&state.id_relics, RelicName::UnceasingTop) && !card_played_itself {
                     state.phase_queue.push_back(Effect {
-                        kind: EffectKind::UnceasingTopDraw,
+                        effect_kind: EffectKind::UnceasingTopDraw,
                         id_source: None,
                         target: None,
                     });
@@ -151,7 +151,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
 
                 // The end-of-turn Modifiers and the discard wait for the Cards above and all they set off
                 state.phase_queue.push_back(Effect {
-                    kind: EffectKind::TurnEndCharacter {
+                    effect_kind: EffectKind::TurnEndCharacter {
                         stage: TurnEndCharacterStage::Landing,
                     },
                     id_source: None,
@@ -195,7 +195,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
             if has_modifier(mods_char, ModifierKind::Regeneration) {
                 let stacks = modifier_stacks(mods_char, ModifierKind::Regeneration);
                 state.effect_queue.push_back(Effect {
-                    kind: EffectKind::HealthDelta {
+                    effect_kind: EffectKind::HealthDelta {
                         sign: DeltaSign::Gain,
                         amount: Amount::Absolute(stacks.max(0) as u16),
                     },
@@ -203,8 +203,8 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     target: Some(Target::Direct(state.id_character)),
                 });
                 state.effect_queue.push_back(Effect {
-                    kind: EffectKind::ModifierDelta {
-                        kind: ModifierKind::Regeneration,
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::Regeneration,
                         stacks: -1,
                     },
                     id_source: None,
@@ -225,9 +225,9 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 hooks.push((
                     hook_order(mods_char, ModifierKind::Retain),
                     Effect {
-                        kind: EffectKind::CardRetain,
+                        effect_kind: EffectKind::CardRetain,
                         id_source: None,
-                        target: Some(Target::Resolve(Resolve {
+                        target: Some(Target::Resolve(TargetRule {
                             candidate_pool: CandidatePool::CardPileHand,
                             filters: &[],
                             selection_kind: SelectionKind::InputUpTo {
@@ -244,8 +244,8 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 hooks.push((
                     hook_order(mods_char, ModifierKind::Ritual),
                     Effect {
-                        kind: EffectKind::ModifierDelta {
-                            kind: ModifierKind::Strength,
+                        effect_kind: EffectKind::ModifierDelta {
+                            modifier_kind: ModifierKind::Strength,
                             stacks,
                         },
                         id_source: None,
@@ -260,8 +260,8 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 hooks.push((
                     hook_order(mods_char, ModifierKind::WraithForm),
                     Effect {
-                        kind: EffectKind::ModifierDelta {
-                            kind: ModifierKind::Dexterity,
+                        effect_kind: EffectKind::ModifierDelta {
+                            modifier_kind: ModifierKind::Dexterity,
                             stacks: -stacks,
                         },
                         id_source: None,
@@ -280,8 +280,8 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     hooks.push((
                         hook_order(mods_char, mod_kind_lose),
                         Effect {
-                            kind: EffectKind::ModifierDelta {
-                                kind: mod_kind,
+                            effect_kind: EffectKind::ModifierDelta {
+                                modifier_kind: mod_kind,
                                 stacks: -stacks,
                             },
                             id_source: None,
@@ -291,8 +291,8 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     hooks.push((
                         hook_order(mods_char, mod_kind_lose),
                         Effect {
-                            kind: EffectKind::ModifierRemove {
-                                kind: mod_kind_lose,
+                            effect_kind: EffectKind::ModifierRemove {
+                                modifier_kind: mod_kind_lose,
                             },
                             id_source: None,
                             target: Some(Target::Direct(state.id_character)),
@@ -311,7 +311,9 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                     hooks.push((
                         hook_order(mods_char, mod_kind),
                         Effect {
-                            kind: EffectKind::ModifierRemove { kind: mod_kind },
+                            effect_kind: EffectKind::ModifierRemove {
+                                modifier_kind: mod_kind,
+                            },
                             id_source: None,
                             target: Some(Target::Direct(state.id_character)),
                         },
@@ -324,7 +326,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 hooks.push((
                     (PRIORITY_DEFAULT, seq),
                     Effect {
-                        kind: EffectKind::BombTick { seq },
+                        effect_kind: EffectKind::BombTick { seq },
                         id_source: None,
                         target: None,
                     },
@@ -337,7 +339,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                 hooks.push((
                     hook_order(mods_char, ModifierKind::Constricted),
                     Effect {
-                        kind: EffectKind::DamageDeal {
+                        effect_kind: EffectKind::DamageDeal {
                             amount: stacks as u16,
                             lifesteal: false,
                         },
@@ -355,7 +357,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
 
             // The exhausts and discards read the hand once the hooks and what they set off at the front have resolved
             state.effect_queue.push_back(Effect {
-                kind: EffectKind::TurnEndCharacter {
+                effect_kind: EffectKind::TurnEndCharacter {
                     stage: TurnEndCharacterStage::Discard,
                 },
                 id_source: None,
@@ -364,7 +366,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
 
             // The Monster turns start as an ordinary effect behind the exhausts and discards (Dead Branch's Card), not a phase: what is queued before it runs lands ahead of them, what is queued after lands behind
             state.effect_queue.push_back(Effect {
-                kind: EffectKind::TurnMonsters {
+                effect_kind: EffectKind::TurnMonsters {
                     stage: TurnMonstersStage::TurnStarts,
                 },
                 id_source: None,
@@ -388,12 +390,12 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
             shuffle(&mut id_ethereal, &mut state.rng);
             for id_card in id_ethereal {
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::CardExhaust,
+                    effect_kind: EffectKind::CardExhaust,
                     id_source: None,
                     target: Some(Target::Direct(id_card)),
                 });
                 state.effect_buf.push(Effect {
-                    kind: EffectKind::CardFreePlaySpend,
+                    effect_kind: EffectKind::CardFreePlaySpend,
                     id_source: None,
                     target: Some(Target::Direct(id_card)),
                 });
@@ -406,7 +408,7 @@ pub fn process_effect_turn_end_character(state: &mut GameState, stage: TurnEndCh
                         continue;
                     }
                     state.effect_buf.push(Effect {
-                        kind: EffectKind::CardDiscard {
+                        effect_kind: EffectKind::CardDiscard {
                             source: DiscardSource::EndOfTurn,
                         },
                         id_source: None,

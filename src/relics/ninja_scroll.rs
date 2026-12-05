@@ -14,13 +14,13 @@ pub static NINJA_SCROLL: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,
             count: 3,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

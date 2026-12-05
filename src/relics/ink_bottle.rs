@@ -19,7 +19,7 @@ pub static INK_BOTTLE: RelicTemplate = RelicTemplate {
     effect_templates_pickup: &[],
     effect_templates_rest: &[],
     effect_templates_counter: &[EffectTemplate {
-        kind: EffectKind::CardDraw { count: 1 },
-        target: None,
+        effect_kind: EffectKind::CardDraw { count: 1 },
+        target_rule: None,
     }],
 };

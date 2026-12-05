@@ -24,11 +24,11 @@ pub static BLIND: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Weak,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Weak,
             stacks: 2,
         },
-        target: Some(TARGET_MONSTER_SELECTED),
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -39,7 +39,7 @@ pub static BLIND_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = BLIND.effect_templates_play;
-        effect_templates[0].target = Some(TARGET_MONSTERS_ALL); // Targets all Monsters
+        effect_templates[0].target_rule = Some(TARGET_MONSTERS_ALL); // Targets all Monsters
         effect_templates
     },
     ..BLIND

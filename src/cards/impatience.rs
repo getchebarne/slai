@@ -21,8 +21,8 @@ pub static IMPATIENCE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::CardDrawIfNoAttacks { count: 2 },
-        target: None,
+        effect_kind: EffectKind::CardDrawIfNoAttacks { count: 2 },
+        target_rule: None,
     }],
     &[],
     &[],
@@ -33,7 +33,7 @@ pub static IMPATIENCE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = IMPATIENCE.effect_templates_play;
-        effect_templates[0].kind = EffectKind::CardDrawIfNoAttacks { count: 3 }; // +1 draw
+        effect_templates[0].effect_kind = EffectKind::CardDrawIfNoAttacks { count: 3 }; // +1 draw
         effect_templates
     },
     ..IMPATIENCE

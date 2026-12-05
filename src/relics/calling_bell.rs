@@ -18,11 +18,11 @@ pub static CALLING_BELL: RelicTemplate = RelicTemplate {
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[EffectTemplate {
-        kind: EffectKind::RewardRollCards {
+        effect_kind: EffectKind::RewardRollCards {
             bundles: 1,
             trigger: RewardRollTrigger::CallingBell,
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_rest: &[],
     effect_templates_counter: &[],

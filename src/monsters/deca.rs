@@ -20,7 +20,7 @@ const fn move_beam(damage: u16) -> Move {
         "Beam",
         &[
             EffectTemplate {
-                kind: EffectKind::DamagePhysical {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 2,
                     lifesteal: false,
@@ -28,16 +28,16 @@ const fn move_beam(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::CardAdd {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::Dazed,
                     card_pile: CardPile::Discard,
                     count: 2,
                     upgraded: false,
                 },
-                target: None,
+                target_rule: None,
             },
         ],
         IntentKind::AttackDebuff,
@@ -51,8 +51,8 @@ static MOVE_BEAM_12: Move = move_beam(12);
 static MOVE_SQUARE_OF_PROTECTION: Move = make_move(
     "Square of Protection",
     &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 16 },
-        target: Some(TARGET_MONSTERS_ALL),
+        effect_kind: EffectKind::BlockGain { amount: 16 },
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Block,
 );
@@ -62,15 +62,15 @@ static MOVE_SQUARE_OF_PROTECTION_PLATED_ARMOR: Move = make_move(
     "Square of Protection",
     &[
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 16 },
-            target: Some(TARGET_MONSTERS_ALL),
+            effect_kind: EffectKind::BlockGain { amount: 16 },
+            target_rule: Some(TARGET_MONSTERS_ALL),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::PlatedArmor,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::PlatedArmor,
                 stacks: 3,
             },
-            target: Some(TARGET_MONSTERS_ALL),
+            target_rule: Some(TARGET_MONSTERS_ALL),
         },
     ],
     IntentKind::BlockBuff,

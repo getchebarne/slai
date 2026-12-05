@@ -96,7 +96,7 @@ pub struct PyMonster {
 pub(crate) fn attack_hit(effect_templates: &[EffectTemplate]) -> Option<(u16, u8)> {
     effect_templates
         .iter()
-        .find_map(|effect_template| match effect_template.kind {
+        .find_map(|effect_template| match effect_template.effect_kind {
             EffectKind::DamagePhysical {
                 amount, instances, ..
             } => Some((amount, instances as u8)),

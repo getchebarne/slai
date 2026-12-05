@@ -14,11 +14,11 @@ pub static TWISTED_FUNNEL: RelicTemplate = RelicTemplate {
     counter_init: 0,
     counter_reset: 0,
     effect_templates_combat_start: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 4,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     effect_templates_turn_start: &[],
     effect_templates_turn_end: &[],

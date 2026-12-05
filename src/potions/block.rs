@@ -11,16 +11,16 @@ pub static BLOCK: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 12 },
-        target: Some(TARGET_CHARACTER),
+        effect_kind: EffectKind::BlockGain { amount: 12 },
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static BLOCK_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 24 },
-        target: Some(TARGET_CHARACTER),
+        effect_kind: EffectKind::BlockGain { amount: 24 },
+        target_rule: Some(TARGET_CHARACTER),
     }],
     ..BLOCK
 };

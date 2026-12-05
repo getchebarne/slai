@@ -30,11 +30,11 @@ static MOVE_REBIRTH: Move = make_move(
     "Rebirth",
     &[
         EffectTemplate {
-            kind: EffectKind::HalfDeadRebirth,
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::HalfDeadRebirth,
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -43,7 +43,7 @@ static MOVE_REBIRTH: Move = make_move(
                     read_at: ReadAt::Now,
                 },
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Unknown,
@@ -55,7 +55,7 @@ static MOVE_SLUDGE: Move = make_move(
     "Sludge",
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 18,
                 instances: 1,
                 lifesteal: false,
@@ -63,16 +63,16 @@ static MOVE_SLUDGE: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Void,
                 card_pile: CardPile::Draw,
                 count: 1,
                 upgraded: false,
             },
-            target: None,
+            target_rule: None,
         },
     ],
     IntentKind::AttackDebuff,

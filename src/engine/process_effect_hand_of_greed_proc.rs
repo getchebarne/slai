@@ -17,7 +17,7 @@ pub fn process_effect_hand_of_greed_proc(
     let target = &state.entities[id_target];
     if target.dead && !has_modifier(&target.modifiers, ModifierKind::Minion) {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(gold),
             },

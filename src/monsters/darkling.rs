@@ -24,15 +24,15 @@ const MOVE_HARDEN_STRENGTH: Move = make_move(
     "Harden",
     &[
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 12 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::BlockGain { amount: 12 },
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 2,
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::BlockBuff,
@@ -46,11 +46,11 @@ const MOVE_REINCARNATE: Move = make_move(
     "Reincarnate",
     &[
         EffectTemplate {
-            kind: EffectKind::HalfDeadRebirth,
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::HalfDeadRebirth,
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -59,18 +59,18 @@ const MOVE_REINCARNATE: Move = make_move(
                     read_at: ReadAt::Now,
                 },
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Regrow,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Regrow,
                 stacks: 1,
             },
-            target: Some(TARGET_SOURCE),
+            target_rule: Some(TARGET_SOURCE),
         },
         EffectTemplate {
-            kind: EffectKind::PhilosopherStoneProc,
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::PhilosopherStoneProc,
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Buff,

@@ -16,19 +16,19 @@ use crate::types::RelicName;
 
 const fn monster_spawn(name: MonsterName, slot: usize) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::MonsterSpawn {
+        effect_kind: EffectKind::MonsterSpawn {
             name,
             minion: false,
             slot,
         },
-        target: None,
+        target_rule: None,
     }
 }
 
 // Pay: every last coin
 const OPTION_PAY: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Relative {
                 numerator: 1,
@@ -37,7 +37,7 @@ const OPTION_PAY: &[EffectTemplate] = &[
                 read_at: ReadAt::Now,
             },
         },
-        target: None,
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -48,8 +48,8 @@ const OPTION_FIGHT: &[EffectTemplate] = &[
     monster_spawn(MonsterName::BanditLeader, 1),
     monster_spawn(MonsterName::BanditBear, 2),
     EffectTemplate {
-        kind: EffectKind::CombatStart { elite: false },
-        target: None,
+        effect_kind: EffectKind::CombatStart { elite: false },
+        target_rule: None,
     },
 ];
 

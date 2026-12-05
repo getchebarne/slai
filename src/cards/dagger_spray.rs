@@ -12,7 +12,7 @@ use crate::types::CardName;
 use crate::types::CardRarity;
 
 const HIT: EffectTemplate = EffectTemplate {
-    kind: EffectKind::DamagePhysical {
+    effect_kind: EffectKind::DamagePhysical {
         amount: 4,
         instances: 1,
         lifesteal: false,
@@ -20,10 +20,10 @@ const HIT: EffectTemplate = EffectTemplate {
         block_from_hit: false,
         scaled_at: ScaledAt::Now,
     },
-    target: Some(TARGET_MONSTERS_ALL),
+    target_rule: Some(TARGET_MONSTERS_ALL),
 };
 const HIT_PLUS: EffectTemplate = EffectTemplate {
-    kind: EffectKind::DamagePhysical {
+    effect_kind: EffectKind::DamagePhysical {
         amount: 6,
         instances: 1,
         lifesteal: false,
@@ -31,7 +31,7 @@ const HIT_PLUS: EffectTemplate = EffectTemplate {
         block_from_hit: false,
         scaled_at: ScaledAt::Now,
     }, // +2 damage
-    target: Some(TARGET_MONSTERS_ALL),
+    target_rule: Some(TARGET_MONSTERS_ALL),
 };
 
 pub static DAGGER_SPRAY: CardTemplate = make_card_template(

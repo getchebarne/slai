@@ -21,7 +21,7 @@ static MOVE_THRASH: Move = make_move(
     "Thrash",
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 7,
                 instances: 1,
                 lifesteal: false,
@@ -29,11 +29,11 @@ static MOVE_THRASH: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::BlockGain { amount: 5 },
-            target: Some(TARGET_SOURCE),
+            effect_kind: EffectKind::BlockGain { amount: 5 },
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::AttackBlock,

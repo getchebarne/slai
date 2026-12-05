@@ -21,10 +21,10 @@ pub static CALCULATED_GAMBLE: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::Gamble {
+        effect_kind: EffectKind::Gamble {
             choose_discards: false,
         },
-        target: None,
+        target_rule: None,
     }],
     &[],
     &[],

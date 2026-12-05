@@ -24,24 +24,24 @@ static MOVE_ECHO_45: Move = move_attack("Echo", 45, 1);
 // One of Debilitate's debuffs: 2 stacks on the Character
 const fn debilitate_debuff(mod_kind: ModifierKind) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: mod_kind,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: mod_kind,
             stacks: 2,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }
 }
 
 // One of Debilitate's status Cards: unupgraded, at its own random spot in the draw pile, never on top
 const fn debilitate_card(card_name: CardName) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name,
             card_pile: CardPile::Draw,
             count: 1,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     }
 }
 
@@ -67,22 +67,22 @@ const fn move_buff_tier(mod_kind: ModifierKind, stacks: i16) -> Move {
         "Buff",
         &[
             EffectTemplate {
-                kind: EffectKind::ModifierStrengthNegativeRemove,
-                target: Some(TARGET_SOURCE),
+                effect_kind: EffectKind::ModifierStrengthNegativeRemove,
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
                     stacks: 2,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: mod_kind,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: mod_kind,
                     stacks,
                 },
-                target: Some(TARGET_SOURCE),
+                target_rule: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::Buff,

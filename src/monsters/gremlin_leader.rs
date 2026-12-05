@@ -3,10 +3,10 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Summon;
 use crate::effect::TARGET_MONSTERS_ALL;
+use crate::effect::TargetRule;
 use crate::entity::IntentKind;
 use crate::entity::Move;
 use crate::modifier::ModifierKind;
@@ -30,10 +30,10 @@ static SUMMON_GREMLIN: Summon = Summon {
 
 // The Leader's two opening summons and Rally's two
 pub const EFFECT_GREMLIN_SUMMON: EffectTemplate = EffectTemplate {
-    kind: EffectKind::MonsterSummon {
+    effect_kind: EffectKind::MonsterSummon {
         summon: &SUMMON_GREMLIN,
     },
-    target: None,
+    target_rule: None,
 };
 
 // Rally: two summons off the weighted gremlin pool
@@ -49,15 +49,15 @@ const fn move_encourage(strength: i16, block: u16) -> Move {
         "Encourage",
         &[
             EffectTemplate {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                target: Some(TARGET_MONSTERS_ALL),
+                target_rule: Some(TARGET_MONSTERS_ALL),
             },
             EffectTemplate {
-                kind: EffectKind::BlockGain { amount: block },
-                target: Some(Resolve {
+                effect_kind: EffectKind::BlockGain { amount: block },
+                target_rule: Some(TargetRule {
                     candidate_pool: CandidatePool::Monsters,
                     filters: &[CandidateFilter::NotSource],
                     selection_kind: SelectionKind::All,

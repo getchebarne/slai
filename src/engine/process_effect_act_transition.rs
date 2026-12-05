@@ -27,7 +27,7 @@ pub fn process_effect_act_transition(state: &mut GameState) {
         missing
     };
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(amount),
         },

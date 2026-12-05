@@ -23,11 +23,11 @@ pub static A_THOUSAND_CUTS: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::ThousandCuts,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::ThousandCuts,
             stacks: 1,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -38,8 +38,8 @@ pub static A_THOUSAND_CUTS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = A_THOUSAND_CUTS.effect_templates_play;
-        effect_templates[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::ThousandCuts,
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::ThousandCuts,
             stacks: 2, // +1 stack
         };
         effect_templates

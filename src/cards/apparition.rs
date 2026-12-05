@@ -23,11 +23,11 @@ pub static APPARITION: CardTemplate = make_card_template(
     true,
     false,
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Intangible,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Intangible,
             stacks: 1,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],

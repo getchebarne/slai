@@ -19,11 +19,11 @@ pub static OLD_COIN: RelicTemplate = RelicTemplate {
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(300),
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_rest: &[],
     effect_templates_counter: &[],

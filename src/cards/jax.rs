@@ -26,18 +26,18 @@ pub static JAX: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(3),
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 2,
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],
@@ -49,8 +49,8 @@ pub static JAX_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = JAX.effect_templates_play;
-        effect_templates[1].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+        effect_templates[1].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: 3,
         }; // +1 strength
         effect_templates

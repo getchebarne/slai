@@ -12,11 +12,11 @@ use crate::types::Location;
 const OPTION_ENTER: [EffectTemplate; 2] = [
     EFFECT_EVENT_CLOSE,
     EffectTemplate {
-        kind: EffectKind::RoomEnter {
+        effect_kind: EffectKind::RoomEnter {
             location: Location::BossRoom,
             landing: false,
         },
-        target: None,
+        target_rule: None,
     },
 ];
 

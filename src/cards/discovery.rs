@@ -25,13 +25,13 @@ pub static DISCOVERY: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: None,
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: None,
                 color: CardColor::Green,
                 exclude: &[],
                 count: 3,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 1, false),
     ],

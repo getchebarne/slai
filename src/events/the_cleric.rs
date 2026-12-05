@@ -21,14 +21,14 @@ const COST_PURIFY_A15: u16 = 75;
 // Heal
 const OPTION_HEAL: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::GoldDelta {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(COST_HEAL),
         },
-        target: None,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 1,
@@ -37,7 +37,7 @@ const OPTION_HEAL: &[EffectTemplate] = &[
                 read_at: ReadAt::EventOpen,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];
@@ -46,11 +46,11 @@ const OPTION_HEAL: &[EffectTemplate] = &[
 const fn purify(cost: u16) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::GoldDelta {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(cost),
             },
-            target: None,
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
         EFFECT_DECK_PURGE_SELECT_1,

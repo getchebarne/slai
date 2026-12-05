@@ -5,9 +5,9 @@ use crate::effect::EFFECT_DU_VU_DOLL_RECOUNT;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::RelicExclusion;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::effect::effect_from_template;
 use crate::game::GameState;
 use crate::potions::get_potion;
@@ -77,7 +77,7 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
                 let card = &state.entities[id_card];
                 if !card.card_upgraded && egg_upgrades_kind(card.card_kind, &state.id_relics) {
                     state.effect_queue.push_front(Effect {
-                        kind: EffectKind::CardUpgrade,
+                        effect_kind: EffectKind::CardUpgrade,
                         id_source: None,
                         target: Some(Target::Direct(id_card)),
                     });
@@ -99,9 +99,9 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
         // Pandora's Box: every starter Strike / Defend becomes a random Card
         RelicName::PandorasBox => {
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::CardTransform { upgraded: false },
+                effect_kind: EffectKind::CardTransform { upgraded: false },
                 id_source: None,
-                target: Some(Target::Resolve(Resolve {
+                target: Some(Target::Resolve(TargetRule {
                     candidate_pool: CandidatePool::CardPileDeck,
                     filters: &[CandidateFilter::Starter],
                     selection_kind: SelectionKind::All,
@@ -135,7 +135,7 @@ fn queue_pickup_effects(state: &mut GameState, id_relic: usize) {
             state.reward.id_relics = id_relics;
             state.reward.active = true;
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::CardAdd {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::CurseOfTheBell,
                     card_pile: CardPile::Deck,
                     count: 1,

@@ -3,10 +3,10 @@ use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
-use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_CARD_PILE_EVENT_ROLL_CLEAR;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
@@ -19,12 +19,12 @@ use crate::types::DeltaSign;
 const OPTION_READ: &[EffectTemplate] = &[
     EFFECT_EVENT_CONSUME,
     EffectTemplate {
-        kind: EffectKind::LibraryCardsRoll,
-        target: None,
+        effect_kind: EffectKind::LibraryCardsRoll,
+        target_rule: None,
     },
     EffectTemplate {
-        kind: EffectKind::CardAdopt { landing: false },
-        target: Some(Resolve {
+        effect_kind: EffectKind::CardAdopt { landing: false },
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },
@@ -37,7 +37,7 @@ const OPTION_READ: &[EffectTemplate] = &[
 const fn sleep(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
     [
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
                     numerator,
@@ -46,7 +46,7 @@ const fn sleep(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]

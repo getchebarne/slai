@@ -25,11 +25,11 @@ pub static VOID: CardTemplate = make_card_template(
     &[],
     // Drawing it loses 1 energy, behind everything queued
     &[EffectTemplate {
-        kind: EffectKind::EnergyDelta {
+        effect_kind: EffectKind::EnergyDelta {
             sign: DeltaSign::Loss,
             amount: 1,
         },
-        target: None,
+        target_rule: None,
     }],
     PlayRestriction::Never,
 );

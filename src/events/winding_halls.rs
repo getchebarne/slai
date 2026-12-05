@@ -17,7 +17,7 @@ use crate::types::DeltaSign;
 const fn embrace_madness(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator,
@@ -26,16 +26,16 @@ const fn embrace_madness(numerator: u8, denominator: u8) -> [EffectTemplate; 3] 
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Madness,
                 card_pile: CardPile::Deck,
                 count: 2,
                 upgraded: false,
             },
-            target: None,
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
     ]
@@ -45,7 +45,7 @@ const fn embrace_madness(numerator: u8, denominator: u8) -> [EffectTemplate; 3] 
 const fn writhe(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
                     numerator,
@@ -54,16 +54,16 @@ const fn writhe(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
         EffectTemplate {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Writhe,
                 card_pile: CardPile::Deck,
                 count: 1,
                 upgraded: false,
             },
-            target: None,
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
     ]
@@ -72,7 +72,7 @@ const fn writhe(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
 // Max HP: 5% max HP cap loss at every ascension; it rounds to 0 below 10 max HP
 const OPTION_MAX_HP: [EffectTemplate; 2] = [
     EffectTemplate {
-        kind: EffectKind::MaxHealthDelta {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Relative {
                 numerator: 1,
@@ -81,7 +81,7 @@ const OPTION_MAX_HP: [EffectTemplate; 2] = [
                 read_at: ReadAt::EventOpen,
             },
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];

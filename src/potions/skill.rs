@@ -17,13 +17,13 @@ pub static SKILL: PotionTemplate = PotionTemplate {
     doubled: false,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: Some(CardKind::Skill),
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: Some(CardKind::Skill),
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 1, true),
     ],
@@ -33,13 +33,13 @@ pub static SKILL_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[
         EffectTemplate {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: Some(CardKind::Skill),
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: Some(CardKind::Skill),
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            target: None,
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 2, true),
     ],

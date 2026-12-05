@@ -22,12 +22,12 @@ pub static DEEP_BREATH: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::ShuffleCardPileDiscardIntoCardPileDraw,
-            target: None,
+            effect_kind: EffectKind::ShuffleCardPileDiscardIntoCardPileDraw,
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::CardDraw { count: 1 },
-            target: None,
+            effect_kind: EffectKind::CardDraw { count: 1 },
+            target_rule: None,
         },
     ],
     &[],
@@ -39,7 +39,7 @@ pub static DEEP_BREATH_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = DEEP_BREATH.effect_templates_play;
-        effect_templates[1].kind = EffectKind::CardDraw { count: 2 }; // +1 draw
+        effect_templates[1].effect_kind = EffectKind::CardDraw { count: 2 }; // +1 draw
         effect_templates
     },
     ..DEEP_BREATH

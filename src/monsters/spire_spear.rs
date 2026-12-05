@@ -22,7 +22,7 @@ const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
         "Burn Strike",
         &[
             EffectTemplate {
-                kind: EffectKind::DamagePhysical {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 2,
                     lifesteal: false,
@@ -30,16 +30,16 @@ const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                target: Some(TARGET_CHARACTER),
+                target_rule: Some(TARGET_CHARACTER),
             },
             EffectTemplate {
-                kind: EffectKind::CardAdd {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile,
                     count: 2,
                     upgraded: false,
                 },
-                target: None,
+                target_rule: None,
             },
         ],
         IntentKind::AttackDebuff,
@@ -50,11 +50,11 @@ const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
 static MOVE_PIERCER: Move = make_move(
     "Piercer",
     &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: 2,
         },
-        target: Some(TARGET_MONSTERS_ALL),
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Buff,
 );

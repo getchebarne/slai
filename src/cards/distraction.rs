@@ -21,8 +21,8 @@ pub static DISTRACTION: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::DistractionAdd,
-        target: None,
+        effect_kind: EffectKind::DistractionAdd,
+        target_rule: None,
     }],
     &[],
     &[],

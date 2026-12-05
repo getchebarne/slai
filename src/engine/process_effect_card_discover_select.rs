@@ -36,7 +36,7 @@ pub fn process_effect_card_discover_select(
     state.effect_buf.clear();
     if let Some(scope) = cost_zero {
         state.effect_buf.push(Effect {
-            kind: EffectKind::SetCostOverride {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 0,
                 only_reduce: false,
                 random: false,
@@ -47,7 +47,7 @@ pub fn process_effect_card_discover_select(
         });
     }
     state.effect_buf.push(Effect {
-        kind: EffectKind::CardPlace { pile },
+        effect_kind: EffectKind::CardPlace { pile },
         id_source: None,
         target: Some(Target::Direct(id_card)),
     });
@@ -58,7 +58,7 @@ pub fn process_effect_card_discover_select(
         let id_copy = push_entity(&mut state.entities, copy);
         if let Some(scope) = cost_zero {
             state.effect_buf.push(Effect {
-                kind: EffectKind::SetCostOverride {
+                effect_kind: EffectKind::SetCostOverride {
                     amount: 0,
                     only_reduce: false,
                     random: false,
@@ -69,7 +69,7 @@ pub fn process_effect_card_discover_select(
             });
         }
         state.effect_buf.push(Effect {
-            kind: EffectKind::CardPlace { pile },
+            effect_kind: EffectKind::CardPlace { pile },
             id_source: None,
             target: Some(Target::Direct(id_copy)),
         });

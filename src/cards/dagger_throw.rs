@@ -4,10 +4,10 @@ use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::ScaledAt;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTER_SELECTED;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -28,7 +28,7 @@ pub static DAGGER_THROW: CardTemplate = make_card_template(
     false,
     &[
         EffectTemplate {
-            kind: EffectKind::DamagePhysical {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 9,
                 instances: 1,
                 lifesteal: false,
@@ -36,17 +36,17 @@ pub static DAGGER_THROW: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            target: Some(TARGET_MONSTER_SELECTED),
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
         EffectTemplate {
-            kind: EffectKind::CardDraw { count: 1 },
-            target: None,
+            effect_kind: EffectKind::CardDraw { count: 1 },
+            target_rule: None,
         },
         EffectTemplate {
-            kind: EffectKind::CardDiscard {
+            effect_kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
-            target: Some(Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Input { count: 1 },
@@ -62,7 +62,7 @@ pub static DAGGER_THROW_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = DAGGER_THROW.effect_templates_play;
-        effect_templates[0].kind = EffectKind::DamagePhysical {
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 12,
             instances: 1,
             lifesteal: false,

@@ -17,7 +17,7 @@ pub fn process_effect_shuffle_relic_hooks(state: &mut GameState) {
     // Abacus: reshuffling the discard pile grants 6 block
     if has_relic(&state.id_relics, RelicName::Abacus) {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::BlockGain { amount: 6 },
+            effect_kind: EffectKind::BlockGain { amount: 6 },
             id_source: None,
             target: Some(Target::Direct(state.id_character)),
         });

@@ -4,8 +4,8 @@ use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -15,8 +15,8 @@ use crate::types::CardRarity;
 
 const fn upgrade_all(pool: CandidatePool) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::CardUpgrade,
-        target: Some(Resolve {
+        effect_kind: EffectKind::CardUpgrade,
+        target_rule: Some(TargetRule {
             candidate_pool: pool,
             filters: &[CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::All,

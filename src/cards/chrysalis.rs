@@ -23,16 +23,16 @@ pub static CHRYSALIS: CardTemplate = make_card_template(
     false,
     false,
     &[EffectTemplate {
-        kind: EffectKind::CardAddRandom {
+        effect_kind: EffectKind::CardAddRandom {
             color: CardColor::Green,
-            kind: Some(CardKind::Skill),
+            card_kind: Some(CardKind::Skill),
             card_pile: CardPile::Draw,
             count: 3,
             cost_zero: Some(CostScope::Combat),
             upgraded: false,
             rarity: None,
         },
-        target: None,
+        target_rule: None,
     }],
     &[],
     &[],
@@ -43,9 +43,9 @@ pub static CHRYSALIS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
     effect_templates_play: {
         let mut effect_templates = CHRYSALIS.effect_templates_play;
-        effect_templates[0].kind = EffectKind::CardAddRandom {
+        effect_templates[0].effect_kind = EffectKind::CardAddRandom {
             color: CardColor::Green,
-            kind: Some(CardKind::Skill),
+            card_kind: Some(CardKind::Skill),
             card_pile: CardPile::Draw,
             count: 5, // +2 Cards
             cost_zero: Some(CostScope::Combat),

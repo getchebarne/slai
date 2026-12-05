@@ -42,7 +42,7 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
         if idx == 0 {
             state.event.found_gold = true;
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::GoldDelta {
+                effect_kind: EffectKind::GoldDelta {
                     sign: DeltaSign::Gain,
                     amount: Amount::Absolute(30),
                 },
@@ -61,7 +61,7 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
     if !state.event.found_relic && idx == 0 {
         state.event.found_relic = true;
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::RelicGrantRandom {
+            effect_kind: EffectKind::RelicGrantRandom {
                 tier: None,
                 exclusion: RelicExclusion::Screenless,
             },
@@ -76,7 +76,7 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
     // All rewards found: the event is over
     if state.event.found_gold && state.event.found_nothing && state.event.found_relic {
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::EventConsume,
+            effect_kind: EffectKind::EventConsume,
             id_source: None,
             target: None,
         });

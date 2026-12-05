@@ -12,22 +12,22 @@ pub static CULTIST: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Ritual,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Ritual,
             stacks: 1,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static CULTIST_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Ritual,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Ritual,
             stacks: 2,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     ..CULTIST
 };

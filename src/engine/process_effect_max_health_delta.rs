@@ -29,7 +29,7 @@ pub fn process_effect_max_health_delta(
 
             // Also heal by the same amount
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::HealthDelta {
+                effect_kind: EffectKind::HealthDelta {
                     sign: DeltaSign::Gain,
                     amount: Amount::Absolute(amount),
                 },

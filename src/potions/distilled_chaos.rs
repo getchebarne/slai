@@ -10,16 +10,16 @@ pub static DISTILLED_CHAOS: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::CardPlayFromCardPileDrawTop,
-        target: None,
+        effect_kind: EffectKind::CardPlayFromCardPileDrawTop,
+        target_rule: None,
     }; 3],
 };
 // Doubled
 pub static DISTILLED_CHAOS_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::CardPlayFromCardPileDrawTop,
-        target: None,
+        effect_kind: EffectKind::CardPlayFromCardPileDrawTop,
+        target_rule: None,
     }; 6],
     ..DISTILLED_CHAOS
 };

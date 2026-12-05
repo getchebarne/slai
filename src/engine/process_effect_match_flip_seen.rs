@@ -40,7 +40,7 @@ pub fn process_effect_match_flip_seen(id_target: Option<usize>, state: &mut Game
     if state.entities[id_card_first].card_name == card_name {
         event.id_card_match_pairs.push(id_card_first);
         state.effect_queue.push_back(Effect {
-            kind: EffectKind::CardAdd {
+            effect_kind: EffectKind::CardAdd {
                 card_name,
                 card_pile: CardPile::Deck,
                 count: 1,

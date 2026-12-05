@@ -66,7 +66,7 @@ pub fn process_effect_reward_take(
 
             // Push Effect to obtain the Sapphire Key
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::KeyObtain { key: Key::Sapphire },
+                effect_kind: EffectKind::KeyObtain { key: Key::Sapphire },
                 id_source: None,
                 target: None,
             });
@@ -93,7 +93,7 @@ pub fn process_effect_reward_take(
             };
             if let Some(amount) = offer.take() {
                 state.effect_queue.push_front(Effect {
-                    kind: EffectKind::GoldDelta {
+                    effect_kind: EffectKind::GoldDelta {
                         sign: DeltaSign::Gain,
                         amount: Amount::Absolute(amount),
                     },
@@ -111,7 +111,7 @@ pub fn process_effect_reward_take(
     }
 
     state.effect_queue.push_front(Effect {
-        kind: kind_adopt,
+        effect_kind: kind_adopt,
         id_source: None,
         target: Some(Target::Direct(id_taken)),
     });

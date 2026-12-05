@@ -12,22 +12,22 @@ pub static REGENERATION: PotionTemplate = PotionTemplate {
     combat_only: true,
     doubled: false,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Regeneration,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Regeneration,
             stacks: 5,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static REGENERATION_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
     effect_templates: &[EffectTemplate {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Regeneration,
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Regeneration,
             stacks: 10,
         },
-        target: Some(TARGET_CHARACTER),
+        target_rule: Some(TARGET_CHARACTER),
     }],
     ..REGENERATION
 };

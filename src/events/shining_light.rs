@@ -4,10 +4,10 @@ use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
-use crate::effect::Resolve;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -21,8 +21,8 @@ use crate::types::DeltaSign;
 const fn enter(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
     [
         EffectTemplate {
-            kind: EffectKind::CardUpgrade,
-            target: Some(Resolve {
+            effect_kind: EffectKind::CardUpgrade,
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileDeck,
                 filters: &[CandidateFilter::Upgradeable],
                 selection_kind: SelectionKind::Random { count: 2 },
@@ -31,7 +31,7 @@ const fn enter(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
         EFFECT_EVENT_CONSUME,
         // The Boot and Torii never touch this loss: they act only on 1 to 5 damage, which needs max HP of 27 or less (18 or less at A15+), and in Act 1, the only act with this event, max HP never drops that low
         EffectTemplate {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
 
                 // Rounded, not truncated: this one damage roll rounds
@@ -42,7 +42,7 @@ const fn enter(numerator: u8, denominator: u8) -> [EffectTemplate; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            target: Some(TARGET_CHARACTER),
+            target_rule: Some(TARGET_CHARACTER),
         },
     ]
 }

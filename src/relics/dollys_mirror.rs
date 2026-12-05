@@ -1,8 +1,8 @@
 use crate::effect::CandidatePool;
 use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
-use crate::effect::Resolve;
 use crate::effect::SelectionKind;
+use crate::effect::TargetRule;
 use crate::relics::RelicTemplate;
 use crate::types::CardPile;
 use crate::types::RelicName;
@@ -21,10 +21,10 @@ pub static DOLLYS_MIRROR: RelicTemplate = RelicTemplate {
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[EffectTemplate {
-        kind: EffectKind::CardDuplicate {
+        effect_kind: EffectKind::CardDuplicate {
             card_pile: CardPile::Deck,
         },
-        target: Some(Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },

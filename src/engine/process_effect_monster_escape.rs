@@ -29,7 +29,7 @@ pub fn process_effect_monster_escape(id_target: Option<usize>, state: &mut GameS
         // An escaping Stasis holder relinquishes its hostage (unreachable today)
         if let Some(id_card) = id_card_pile_stasis[slot].take() {
             state.effect_buf.push(Effect {
-                kind: EffectKind::CardStasisReturn {
+                effect_kind: EffectKind::CardStasisReturn {
                     hand_full: id_card_pile_hand.len() >= MAX_SIZE_CARD_PILE_HAND,
                 },
                 id_source: None,
@@ -54,7 +54,7 @@ pub fn process_effect_monster_escape(id_target: Option<usize>, state: &mut GameS
     if !any_left {
         state.phase_queue.clear();
         state.phase_queue.push_back(Effect {
-            kind: EffectKind::CombatEnd {
+            effect_kind: EffectKind::CombatEnd {
                 escaped_character: false,
             },
             id_source: None,

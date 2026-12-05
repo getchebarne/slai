@@ -15,7 +15,7 @@ pub fn process_effect_card_purge(id_target: Option<usize>, state: &mut GameState
     // Parasite costs 3 max HP when removed from the master deck
     if state.entities[id_card].card_name == CardName::Parasite {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::MaxHealthDelta {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(3),
             },

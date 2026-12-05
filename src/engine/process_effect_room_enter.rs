@@ -49,7 +49,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
             && !state.entities[id].relic_used_up
         {
             state.effect_buf.push(Effect {
-                kind: EffectKind::GoldDelta {
+                effect_kind: EffectKind::GoldDelta {
                     sign: DeltaSign::Gain,
                     amount: Amount::Absolute(12),
                 },
@@ -63,7 +63,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
             && has_relic(&state.id_relics, RelicName::SsserpentHead)
         {
             state.effect_buf.push(Effect {
-                kind: EffectKind::GoldDelta {
+                effect_kind: EffectKind::GoldDelta {
                     sign: DeltaSign::Gain,
                     amount: Amount::Absolute(50),
                 },
@@ -72,7 +72,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
             });
         }
         state.effect_buf.push(Effect {
-            kind: EffectKind::RoomEnter {
+            effect_kind: EffectKind::RoomEnter {
                 location,
                 landing: true,
             },
@@ -86,7 +86,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
     // The victory room holds nothing: its landing starts the act transition
     let Some(room_kind) = room_kind else {
         state.effect_queue.push_front(Effect {
-            kind: EffectKind::ActTransition,
+            effect_kind: EffectKind::ActTransition,
             id_source: None,
             target: None,
         });
@@ -130,7 +130,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
             if has_relic(&state.id_relics, RelicName::EternalFeather) {
                 let heal = (state.id_card_pile_deck.len() / 5) * 3;
                 state.effect_queue.push_back(Effect {
-                    kind: EffectKind::HealthDelta {
+                    effect_kind: EffectKind::HealthDelta {
                         sign: DeltaSign::Gain,
                         amount: Amount::Absolute(heal as u16),
                     },
@@ -180,7 +180,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
             // Meal Ticket: Heal 15 on shop enter
             if has_relic(&state.id_relics, RelicName::MealTicket) {
                 state.effect_queue.push_back(Effect {
-                    kind: EffectKind::HealthDelta {
+                    effect_kind: EffectKind::HealthDelta {
                         sign: DeltaSign::Gain,
                         amount: Amount::Absolute(15),
                     },
@@ -189,7 +189,7 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
                 });
             }
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::ShopBuild,
+                effect_kind: EffectKind::ShopBuild,
                 id_source: None,
                 target: None,
             });

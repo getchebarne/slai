@@ -14,8 +14,8 @@ pub const JOUST_PAYOUT_OWNER: u16 = 250;
 const fn bet(on_owner: bool) -> [EffectTemplate; 2] {
     [
         EffectTemplate {
-            kind: EffectKind::JoustBet { on_owner },
-            target: None,
+            effect_kind: EffectKind::JoustBet { on_owner },
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
     ]

@@ -17,7 +17,7 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
 
     // Used by both `CardRarity:Uncommon` and `CardRarity:Rare` arms
     let effect_heal_full = Effect {
-        kind: EffectKind::HealthDelta {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 1,
@@ -33,7 +33,7 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
     // Dispatch according to the Card's rarity
     match card_rarity {
         CardRarity::Curse => state.effect_queue.push_front(Effect {
-            kind: EffectKind::RelicGrantSpecific {
+            effect_kind: EffectKind::RelicGrantSpecific {
                 name: RelicName::SpiritPoop,
             },
             id_source: None,
@@ -41,7 +41,7 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
         }),
         CardRarity::Basic => {}
         CardRarity::Common | CardRarity::Special => state.effect_queue.push_front(Effect {
-            kind: EffectKind::HealthDelta {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(5),
             },
@@ -55,7 +55,7 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
             //     2. HealthDelta (full heal)
             state.effect_queue.push_front(effect_heal_full);
             state.effect_queue.push_front(Effect {
-                kind: EffectKind::MaxHealthDelta {
+                effect_kind: EffectKind::MaxHealthDelta {
                     sign: DeltaSign::Gain,
                     amount: Amount::Absolute(10),
                 },
@@ -65,7 +65,7 @@ pub fn process_effect_bonfire_offer(id_target: Option<usize>, state: &mut GameSt
         }
     }
     state.effect_queue.push_front(Effect {
-        kind: EffectKind::CardPurge,
+        effect_kind: EffectKind::CardPurge,
         id_source: None,
         target: Some(Target::Direct(id_card)),
     });

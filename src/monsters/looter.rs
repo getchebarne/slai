@@ -19,16 +19,16 @@ static MOVE_LUNGE_14: Move = move_attack("Lunge", 14, 1);
 static MOVE_SMOKE_BOMB: Move = make_move(
     "Smoke Bomb",
     &[EffectTemplate {
-        kind: EffectKind::BlockGain { amount: 6 },
-        target: Some(TARGET_SOURCE),
+        effect_kind: EffectKind::BlockGain { amount: 6 },
+        target_rule: Some(TARGET_SOURCE),
     }],
     IntentKind::Block,
 );
 static MOVE_ESCAPE: Move = make_move(
     "Escape",
     &[EffectTemplate {
-        kind: EffectKind::MonsterEscape,
-        target: Some(TARGET_SOURCE),
+        effect_kind: EffectKind::MonsterEscape,
+        target_rule: Some(TARGET_SOURCE),
     }],
     IntentKind::Escape,
 );

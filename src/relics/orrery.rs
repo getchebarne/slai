@@ -19,11 +19,11 @@ pub static ORRERY: RelicTemplate = RelicTemplate {
     effect_templates_turn_end: &[],
     effect_templates_combat_end: &[],
     effect_templates_pickup: &[EffectTemplate {
-        kind: EffectKind::RewardRollCards {
+        effect_kind: EffectKind::RewardRollCards {
             bundles: ORRERY_BUNDLE_COUNT as u8,
             trigger: RewardRollTrigger::Orrery,
         },
-        target: None,
+        target_rule: None,
     }],
     effect_templates_rest: &[],
     effect_templates_counter: &[],

@@ -16,26 +16,26 @@ use crate::types::MonsterName;
 static MOVE_GOOP_SPRAY_3: Move = make_move(
     "Goop Spray",
     &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Slimed,
             card_pile: CardPile::Discard,
             count: 3,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     }],
     IntentKind::DebuffPowerful,
 );
 static MOVE_GOOP_SPRAY_5: Move = make_move(
     "Goop Spray",
     &[EffectTemplate {
-        kind: EffectKind::CardAdd {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Slimed,
             card_pile: CardPile::Discard,
             count: 5,
             upgraded: false,
         },
-        target: None,
+        target_rule: None,
     }],
     IntentKind::DebuffPowerful,
 );

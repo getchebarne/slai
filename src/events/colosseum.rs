@@ -14,26 +14,26 @@ use crate::types::RelicTier;
 
 const fn monster_spawn(name: MonsterName, slot: usize) -> EffectTemplate {
     EffectTemplate {
-        kind: EffectKind::MonsterSpawn {
+        effect_kind: EffectKind::MonsterSpawn {
             name,
             minion: false,
             slot,
         },
-        target: None,
+        target_rule: None,
     }
 }
 
 // First bout: the event stays live beneath the fight and resumes with no reward
 const OPTION_FIGHT: &[EffectTemplate] = &[
     EffectTemplate {
-        kind: EffectKind::EventAdvanceStage { delta: 1 },
-        target: None,
+        effect_kind: EffectKind::EventAdvanceStage { delta: 1 },
+        target_rule: None,
     },
     monster_spawn(MonsterName::SlaverBlue, 0),
     monster_spawn(MonsterName::SlaverRed, 1),
     EffectTemplate {
-        kind: EffectKind::CombatStart { elite: false },
-        target: None,
+        effect_kind: EffectKind::CombatStart { elite: false },
+        target_rule: None,
     },
 ];
 
@@ -43,8 +43,8 @@ const OPTION_FIGHT_NOBS: &[EffectTemplate] = &[
     monster_spawn(MonsterName::Taskmaster, 0),
     monster_spawn(MonsterName::GremlinNob, 1),
     EffectTemplate {
-        kind: EffectKind::CombatStart { elite: true },
-        target: None,
+        effect_kind: EffectKind::CombatStart { elite: true },
+        target_rule: None,
     },
 ];
 
