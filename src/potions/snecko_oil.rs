@@ -1,8 +1,8 @@
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::potions::PotionTemplate;
 use crate::types::CostScope;
 use crate::types::PotionName;
@@ -13,50 +13,46 @@ pub static SNECKO_OIL: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: true,
     doubled: false,
-    effects: &[
-        Effect {
-            kind: EffectKind::CardDraw { count: 5 },
-            id_source: None,
-            target: Target::Direct(None),
+    effect_templates: &[
+        EffectTemplate {
+            effect_kind: EffectKind::CardDraw { count: 5 },
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::SetCostOverride {
+        EffectTemplate {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 3,
                 only_reduce: false,
                 random: true,
                 scope: CostScope::Combat,
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,
-            },
+            }),
         },
     ],
 };
 // Doubled
 pub static SNECKO_OIL_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[
-        Effect {
-            kind: EffectKind::CardDraw { count: 10 },
-            id_source: None,
-            target: Target::Direct(None),
+    effect_templates: &[
+        EffectTemplate {
+            effect_kind: EffectKind::CardDraw { count: 10 },
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::SetCostOverride {
+        EffectTemplate {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 3,
                 only_reduce: false,
                 random: true,
                 scope: CostScope::Combat,
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,
-            },
+            }),
         },
     ],
     ..SNECKO_OIL

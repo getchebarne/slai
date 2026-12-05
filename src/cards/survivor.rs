@@ -2,11 +2,11 @@ use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -26,21 +26,19 @@ pub static SURVIVOR: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::BlockGain { amount: 8 },
-            id_source: None,
-            target: TARGET_CHARACTER,
+        EffectTemplate {
+            effect_kind: EffectKind::BlockGain { amount: 8 },
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::CardDiscard {
+        EffectTemplate {
+            effect_kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Input { count: 1 },
-            },
+            }),
         },
     ],
     &[],
@@ -50,10 +48,10 @@ pub static SURVIVOR: CardTemplate = make_card_template(
 // Upgraded
 pub static SURVIVOR_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = SURVIVOR.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 11 }; // +3 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = SURVIVOR.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::BlockGain { amount: 11 }; // +3 block
+        effect_templates
     },
     ..SURVIVOR
 };

@@ -1,10 +1,9 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RelicRoll;
 use crate::effect::Rounding;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventLoot;
 use crate::events::EventOptionTemplate;
@@ -15,22 +14,21 @@ use crate::types::DeltaSign;
 use crate::types::MonsterName;
 use crate::types::RelicName;
 
-const fn monster_spawn(name: MonsterName, slot: usize) -> Effect {
-    Effect {
-        kind: EffectKind::MonsterSpawn {
+const fn monster_spawn(name: MonsterName, slot: usize) -> EffectTemplate {
+    EffectTemplate {
+        effect_kind: EffectKind::MonsterSpawn {
             name,
             minion: false,
             slot,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }
 }
 
 // Pay: every last coin
-const OPTION_PAY: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_PAY: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Relative {
                 numerator: 1,
@@ -39,21 +37,19 @@ const OPTION_PAY: &[Effect] = &[
                 read_at: ReadAt::Now,
             },
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Fight: the whole gang, with the Red Mask and their pocket gold on the line
-const OPTION_FIGHT: &[Effect] = &[
+const OPTION_FIGHT: &[EffectTemplate] = &[
     monster_spawn(MonsterName::BanditPointy, 0),
     monster_spawn(MonsterName::BanditLeader, 1),
     monster_spawn(MonsterName::BanditBear, 2),
-    Effect {
-        kind: EffectKind::CombatStart { elite: false },
-        id_source: None,
-        target: Target::Direct(None),
+    EffectTemplate {
+        effect_kind: EffectKind::CombatStart { elite: false },
+        target_rule: None,
     },
 ];
 

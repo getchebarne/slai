@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -23,21 +23,19 @@ pub static CRIPPLING_POISON: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Poison,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Poison,
                 stacks: 4,
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target_rule: Some(TARGET_MONSTERS_ALL),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target_rule: Some(TARGET_MONSTERS_ALL),
         },
     ],
     &[],
@@ -47,13 +45,13 @@ pub static CRIPPLING_POISON: CardTemplate = make_card_template(
 // Upgraded
 pub static CRIPPLING_POISON_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = CRIPPLING_POISON.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+    effect_templates_play: {
+        let mut effect_templates = CRIPPLING_POISON.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 7, // +3 poison
         };
-        effects
+        effect_templates
     },
     ..CRIPPLING_POISON
 };

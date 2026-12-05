@@ -1,9 +1,9 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::potions::PotionTemplate;
 use crate::types::PotionName;
 use crate::types::PotionRarity;
@@ -13,13 +13,12 @@ pub static BLESSING_OF_THE_FORGE: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
-        kind: EffectKind::CardUpgrade,
-        id_source: None,
-        target: Target::Resolve {
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::CardUpgrade,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::All,
-        },
+        }),
     }],
 };

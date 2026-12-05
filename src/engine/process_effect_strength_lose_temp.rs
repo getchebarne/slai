@@ -24,21 +24,25 @@ pub fn process_effect_strength_lose_temp(
     //     1. ModifierDelta Strength
     //     2. ModifierDelta Shackled (if no Artifact)
     if !has_modifier(modifiers, ModifierKind::Artifact) {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Shackled,
-                stacks,
-            },
+        state.effect_queue.push_front((
             id_source,
-            target: Target::Direct(Some(id_target)),
-        });
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Shackled,
+                    stacks,
+                },
+                target: Some(Target::Direct(id_target)),
+            },
+        ));
     }
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
-            stacks: -stacks,
-        },
+    state.effect_queue.push_front((
         id_source,
-        target: Target::Direct(Some(id_target)),
-    });
+        Effect {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
+                stacks: -stacks,
+            },
+            target: Some(Target::Direct(id_target)),
+        },
+    ));
 }

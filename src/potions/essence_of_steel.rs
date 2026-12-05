@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::modifier::ModifierKind;
 use crate::potions::PotionTemplate;
@@ -11,25 +11,23 @@ pub static ESSENCE_OF_STEEL: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::PlatedArmor,
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::PlatedArmor,
             stacks: 4,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static ESSENCE_OF_STEEL_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::PlatedArmor,
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::PlatedArmor,
             stacks: 8,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
     ..ESSENCE_OF_STEEL
 };

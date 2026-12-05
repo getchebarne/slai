@@ -1,7 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::relics::RelicTemplate;
 use crate::types::DeltaSign;
 use crate::types::RelicName;
@@ -15,18 +14,17 @@ pub static OLD_COIN: RelicTemplate = RelicTemplate {
     tier: RelicTier::Rare,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[Effect {
-        kind: EffectKind::GoldDelta {
+    effect_templates_combat_start: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(300),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };

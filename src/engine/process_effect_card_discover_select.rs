@@ -35,44 +35,52 @@ pub fn process_effect_card_discover_select(
     // The selected Card and its copies enter the pile in order; Discovery (Card) grants cost 0 this turn, Toolbox (Relic) keeps the printed cost
     state.effect_buf.clear();
     if let Some(scope) = cost_zero {
-        state.effect_buf.push(Effect {
-            kind: EffectKind::SetCostOverride {
-                amount: 0,
-                only_reduce: false,
-                random: false,
-                scope,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::SetCostOverride {
+                    amount: 0,
+                    only_reduce: false,
+                    random: false,
+                    scope,
+                },
+                target: Some(Target::Direct(id_card)),
             },
-            id_source: None,
-            target: Target::Direct(Some(id_card)),
-        });
+        ));
     }
-    state.effect_buf.push(Effect {
-        kind: EffectKind::CardPlace { pile },
-        id_source: None,
-        target: Target::Direct(Some(id_card)),
-    });
+    state.effect_buf.push((
+        None,
+        Effect {
+            effect_kind: EffectKind::CardPlace { pile },
+            target: Some(Target::Direct(id_card)),
+        },
+    ));
 
     // Sacred Bark's second copy is a stat-equivalent clone, costed the same way
     for _ in 1..copies {
         let copy = state.entities[id_card];
         let id_copy = push_entity(&mut state.entities, copy);
         if let Some(scope) = cost_zero {
-            state.effect_buf.push(Effect {
-                kind: EffectKind::SetCostOverride {
-                    amount: 0,
-                    only_reduce: false,
-                    random: false,
-                    scope,
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::SetCostOverride {
+                        amount: 0,
+                        only_reduce: false,
+                        random: false,
+                        scope,
+                    },
+                    target: Some(Target::Direct(id_copy)),
                 },
-                id_source: None,
-                target: Target::Direct(Some(id_copy)),
-            });
+            ));
         }
-        state.effect_buf.push(Effect {
-            kind: EffectKind::CardPlace { pile },
-            id_source: None,
-            target: Target::Direct(Some(id_copy)),
-        });
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardPlace { pile },
+                target: Some(Target::Direct(id_copy)),
+            },
+        ));
     }
     flush_effects_from_buf_to_queue_front(state);
 }

@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -21,10 +20,9 @@ pub static STORM_OF_STEEL: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::StormOfSteelProc { upgraded: false },
-        id_source: None,
-        target: Target::Direct(None),
+    &[EffectTemplate {
+        effect_kind: EffectKind::StormOfSteelProc { upgraded: false },
+        target_rule: None,
     }],
     &[],
     &[],
@@ -33,10 +31,10 @@ pub static STORM_OF_STEEL: CardTemplate = make_card_template(
 // Upgraded
 pub static STORM_OF_STEEL_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = STORM_OF_STEEL.effects_play;
-        effects[0].kind = EffectKind::StormOfSteelProc { upgraded: true }; // Shivs are upgraded
-        effects
+    effect_templates_play: {
+        let mut effect_templates = STORM_OF_STEEL.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::StormOfSteelProc { upgraded: true }; // Shivs are upgraded
+        effect_templates
     },
     ..STORM_OF_STEEL
 };

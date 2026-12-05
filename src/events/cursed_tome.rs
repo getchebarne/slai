@@ -1,8 +1,7 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RelicExclusion;
 use crate::effect::RelicRoll;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_ADVANCE_STAGE;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
@@ -21,50 +20,49 @@ const BOOK_POOL: &[RelicName] = &[
 ];
 
 // Read: open the book and start turning pages
-const OPTION_READ: [Effect; 1] = [EFFECT_EVENT_ADVANCE_STAGE];
+const OPTION_READ: [EffectTemplate; 1] = [EFFECT_EVENT_ADVANCE_STAGE];
 
 // Page 1: 1 HP
-const OPTION_PAGE_1: [Effect; 2] = [health_delta(1), EFFECT_EVENT_ADVANCE_STAGE];
+const OPTION_PAGE_1: [EffectTemplate; 2] = [health_delta(1), EFFECT_EVENT_ADVANCE_STAGE];
 
 // Page 2: 2 HP
-const OPTION_PAGE_2: [Effect; 2] = [health_delta(2), EFFECT_EVENT_ADVANCE_STAGE];
+const OPTION_PAGE_2: [EffectTemplate; 2] = [health_delta(2), EFFECT_EVENT_ADVANCE_STAGE];
 
 // Page 3: 3 HP
-const OPTION_PAGE_3: [Effect; 2] = [health_delta(3), EFFECT_EVENT_ADVANCE_STAGE];
+const OPTION_PAGE_3: [EffectTemplate; 2] = [health_delta(3), EFFECT_EVENT_ADVANCE_STAGE];
 
 // The book is staged as a reward the player may leave; consume first, so it overlays the event
-const fn take_book(damage: u16) -> [Effect; 3] {
+const fn take_book(damage: u16) -> [EffectTemplate; 3] {
     [
         health_delta(damage),
         EFFECT_EVENT_CONSUME,
-        Effect {
-            kind: EffectKind::RewardRollRelic {
+        EffectTemplate {
+            effect_kind: EffectKind::RewardRollRelic {
                 roll: RelicRoll::Pool(BOOK_POOL),
                 exclusion: RelicExclusion::Unfiltered,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
     ]
 }
 
 // Take the book: 10 HP for one of the three tomes
-const OPTION_TAKE: [Effect; 3] = take_book(10);
+const OPTION_TAKE: [EffectTemplate; 3] = take_book(10);
 
 // Take the book at A15+: 15 HP
-const OPTION_TAKE_A15: [Effect; 3] = take_book(15);
+const OPTION_TAKE_A15: [EffectTemplate; 3] = take_book(15);
 
 // Stop reading: 3 HP and no book
-const OPTION_STOP: [Effect; 2] = [health_delta(3), EFFECT_EVENT_CONSUME];
+const OPTION_STOP: [EffectTemplate; 2] = [health_delta(3), EFFECT_EVENT_CONSUME];
 
 // Only the take-option varies with ascension
-const fn options_for(take: &'static [Effect]) -> [EventOptionTemplate; 7] {
+const fn options_for(effect_templates: &'static [EffectTemplate]) -> [EventOptionTemplate; 7] {
     [
         make_event_option_template(&OPTION_READ),
         make_event_option_template(&OPTION_PAGE_1),
         make_event_option_template(&OPTION_PAGE_2),
         make_event_option_template(&OPTION_PAGE_3),
-        make_event_option_template(take),
+        make_event_option_template(effect_templates),
         make_event_option_template(&OPTION_STOP),
         EOT_LEAVE,
     ]

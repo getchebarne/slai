@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -23,18 +23,16 @@ pub static BLUR: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::BlockGain { amount: 5 },
-            id_source: None,
-            target: TARGET_CHARACTER,
+        EffectTemplate {
+            effect_kind: EffectKind::BlockGain { amount: 5 },
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Blur,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Blur,
                 stacks: 1,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],
@@ -44,10 +42,10 @@ pub static BLUR: CardTemplate = make_card_template(
 // Upgraded
 pub static BLUR_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BLUR.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 8 }; // +3 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = BLUR.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::BlockGain { amount: 8 }; // +3 block
+        effect_templates
     },
     ..BLUR
 };

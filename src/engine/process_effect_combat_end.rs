@@ -214,11 +214,13 @@ pub fn process_effect_combat_end(state: &mut GameState, escaped_character: bool)
         // Act 3's door opens with all three keys; no key can change between here and its RoomExit
         let door_open = state.act == 3 && state.key_emerald && state.key_ruby && state.key_sapphire;
         if state.encounter_pool_boss.is_empty() && !door_open {
-            state.phase_queue.push_back(Effect {
-                kind: EffectKind::GameOver,
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            state.phase_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::GameOver,
+                    target: None,
+                },
+            ));
         } else {
             // A boss fight still to come, or the open door, waits behind an empty Reward, whose RoomExit leads on
             reward_reset(&mut state.reward);
@@ -262,14 +264,16 @@ fn queue_combat_end_relics(state: &mut GameState) {
     if has_relic(&state.id_relics, RelicName::MeatOnTheBone) {
         let vitals = &state.entities[state.id_character].vitals;
         if vitals.health > 0 && vitals.health * 2 <= vitals.health_max {
-            state.effect_queue.push_back(Effect {
-                kind: EffectKind::HealthDelta {
-                    sign: DeltaSign::Gain,
-                    amount: Amount::Absolute(12),
+            state.effect_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::HealthDelta {
+                        sign: DeltaSign::Gain,
+                        amount: Amount::Absolute(12),
+                    },
+                    target: Some(Target::Direct(state.id_character)),
                 },
-                id_source: None,
-                target: Target::Direct(Some(state.id_character)),
-            });
+            ));
         }
     }
 
@@ -278,8 +282,11 @@ fn queue_combat_end_relics(state: &mut GameState) {
     id_relics.sort_unstable_by_key(|&id| state.entities[id].relic_seq);
 
     for id_relic in id_relics {
-        for &effect in state.entities[id_relic].relic_effects_combat_end {
-            state.effect_queue.push_back(effect);
+        let relic = &state.entities[id_relic];
+        for &effect in
+            &relic.relic_effects_combat_end[..relic.relic_effects_combat_end_len as usize]
+        {
+            state.effect_queue.push_back((Some(id_relic), effect));
         }
     }
 }

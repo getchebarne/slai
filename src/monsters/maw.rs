@@ -1,12 +1,12 @@
 use crate::consts::MAX_MONSTER_MOVES;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::monsters::move_buff;
 use crate::types::MonsterKind;
@@ -14,44 +14,42 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Roar: Weak lands ahead of Frail, so a lone Artifact stack negates the Weak
-const fn move_roar(stacks: i16) -> Move {
-    make_move(
+const fn move_roar(stacks: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Roar",
         &[
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Weak,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Weak,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Frail,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Frail,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::DebuffPowerful,
     )
 }
 
-static MOVE_ROAR_3: Move = move_roar(3);
-static MOVE_ROAR_5: Move = move_roar(5);
-static MOVE_SLAM_25: Move = move_attack("Slam", 25, 1);
-static MOVE_SLAM_30: Move = move_attack("Slam", 30, 1);
-static MOVE_DROOL_3: Move = move_buff("Drool", ModifierKind::Strength, 3);
-static MOVE_DROOL_5: Move = move_buff("Drool", ModifierKind::Strength, 5);
+static MOVE_ROAR_3: MonsterMoveTemplate = move_roar(3);
+static MOVE_ROAR_5: MonsterMoveTemplate = move_roar(5);
+static MOVE_SLAM_25: MonsterMoveTemplate = move_attack("Slam", 25, 1);
+static MOVE_SLAM_30: MonsterMoveTemplate = move_attack("Slam", 30, 1);
+static MOVE_DROOL_3: MonsterMoveTemplate = move_buff("Drool", ModifierKind::Strength, 3);
+static MOVE_DROOL_5: MonsterMoveTemplate = move_buff("Drool", ModifierKind::Strength, 5);
 
 // Nom's hit count is a placeholder, locked in when the move is chosen
-static MOVE_NOM: Move = move_attack("Nom", 5, 0);
+static MOVE_NOM: MonsterMoveTemplate = move_attack("Nom", 5, 0);
 
-static MOVES_ASC0: [Move; 4] = [MOVE_ROAR_3, MOVE_SLAM_25, MOVE_DROOL_3, MOVE_NOM];
-static MOVES_ASC2: [Move; 4] = [MOVE_ROAR_3, MOVE_SLAM_30, MOVE_DROOL_3, MOVE_NOM];
-static MOVES_ASC17: [Move; 4] = [MOVE_ROAR_5, MOVE_SLAM_30, MOVE_DROOL_5, MOVE_NOM];
+static MOVES_ASC0: [MonsterMoveTemplate; 4] = [MOVE_ROAR_3, MOVE_SLAM_25, MOVE_DROOL_3, MOVE_NOM];
+static MOVES_ASC2: [MonsterMoveTemplate; 4] = [MOVE_ROAR_3, MOVE_SLAM_30, MOVE_DROOL_3, MOVE_NOM];
+static MOVES_ASC17: [MonsterMoveTemplate; 4] = [MOVE_ROAR_5, MOVE_SLAM_30, MOVE_DROOL_5, MOVE_NOM];
 
 const IDX_MOVE_ROAR: usize = 0;
 const IDX_MOVE_SLAM: usize = 1;

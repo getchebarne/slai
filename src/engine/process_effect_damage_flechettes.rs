@@ -26,17 +26,19 @@ pub fn process_effect_damage_flechettes(
         .filter(|&&id| state.entities[id].card_kind == CardKind::Skill)
         .count();
     if num_skills_in_hand > 0 {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::DamagePhysical {
-                amount: damage,
-                instances: num_skills_in_hand as u16,
-                lifesteal: false,
-                if_poisoned: false,
-                block_from_hit: false,
-                scaled_at: ScaledAt::Now,
-            },
+        state.effect_queue.push_front((
             id_source,
-            target: Target::Direct(Some(id_target)),
-        });
+            Effect {
+                effect_kind: EffectKind::DamagePhysical {
+                    amount: damage,
+                    instances: num_skills_in_hand as u16,
+                    lifesteal: false,
+                    if_poisoned: false,
+                    block_from_hit: false,
+                    scaled_at: ScaledAt::Now,
+                },
+                target: Some(Target::Direct(id_target)),
+            },
+        ));
     }
 }

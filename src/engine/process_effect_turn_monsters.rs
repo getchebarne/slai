@@ -17,53 +17,65 @@ pub fn process_effect_turn_monsters(state: &mut GameState, stage: TurnMonstersSt
         // Behind what the turn end left (Dead Branch's Card): every Monster's turn starts, its Poison tick with it
         TurnMonstersStage::TurnStarts => {
             for id_monster in id_monsters.iter().flatten().copied() {
-                state.effect_queue.push_back(Effect {
-                    kind: EffectKind::TurnStartMonster,
-                    id_source: None,
-                    target: Target::Direct(Some(id_monster)),
-                });
+                state.effect_queue.push_back((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::TurnStartMonster,
+                        target: Some(Target::Direct(id_monster)),
+                    },
+                ));
             }
-            state.phase_queue.push_back(Effect {
-                kind: EffectKind::TurnMonsters {
-                    stage: TurnMonstersStage::Moves,
+            state.phase_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::TurnMonsters {
+                        stage: TurnMonstersStage::Moves,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            ));
         }
 
         // Once the Poison ticks have resolved, every Monster in the roster acts in slot order, a half-dead one included; the round end follows the last
         TurnMonstersStage::Moves => {
             for id_monster in id_monsters.iter().flatten().copied() {
-                state.phase_queue.push_back(Effect {
-                    kind: EffectKind::MoveExecute,
-                    id_source: None,
-                    target: Target::Direct(Some(id_monster)),
-                });
+                state.phase_queue.push_back((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::MoveExecute,
+                        target: Some(Target::Direct(id_monster)),
+                    },
+                ));
             }
-            state.phase_queue.push_back(Effect {
-                kind: EffectKind::TurnMonsters {
-                    stage: TurnMonstersStage::RoundEnd,
+            state.phase_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::TurnMonsters {
+                        stage: TurnMonstersStage::RoundEnd,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            ));
         }
 
         // Every Monster's turn ends, the ones that joined mid-round included, then the Character's next turn starts
         TurnMonstersStage::RoundEnd => {
             for id_monster in id_monsters.iter().flatten().copied() {
-                state.effect_queue.push_back(Effect {
-                    kind: EffectKind::TurnEndMonster,
-                    id_source: None,
-                    target: Target::Direct(Some(id_monster)),
-                });
+                state.effect_queue.push_back((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::TurnEndMonster,
+                        target: Some(Target::Direct(id_monster)),
+                    },
+                ));
             }
-            state.effect_queue.push_back(Effect {
-                kind: EffectKind::TurnStartCharacter,
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            state.effect_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::TurnStartCharacter,
+                    target: None,
+                },
+            ));
         }
     }
 }

@@ -51,6 +51,7 @@ use crate::effect::RelicExclusion;
 use crate::effect::RewardRollTrigger;
 use crate::effect::Rounding;
 use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::CostOverride;
 use crate::entity::Entity;
@@ -103,23 +104,27 @@ pub fn context_focus(state: &GameState) -> Focus {
 
 // Untargeted tail-queue, shared by the reward recipes
 pub fn queue_effect_untargeted(state: &mut GameState, kind: EffectKind) {
-    state.effect_queue.push_back(Effect {
-        kind,
-        id_source: None,
-        target: Target::Direct(None),
-    });
+    state.effect_queue.push_back((
+        None,
+        Effect {
+            effect_kind: kind,
+            target: None,
+        },
+    ));
 }
 
 // The MaxHealthDelta handler queues the matching heal itself
 pub fn increase_max_hp(state: &mut GameState, id_character: usize, amount: u16) {
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::MaxHealthDelta {
-            sign: DeltaSign::Gain,
-            amount: Amount::Absolute(amount),
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::MaxHealthDelta {
+                sign: DeltaSign::Gain,
+                amount: Amount::Absolute(amount),
+            },
+            target: Some(Target::Direct(id_character)),
         },
-        id_source: None,
-        target: Target::Direct(Some(id_character)),
-    });
+    ));
 }
 
 // Append an Entity to the arena; returns the assigned id
@@ -177,9 +182,9 @@ pub fn card_is_non_basic_non_curse(entity: &Entity) -> bool {
 
 // Shift every DamagePhysical amount on the Card, clamped at 0 (Glass Knife, Ritual Dagger)
 pub fn card_damage_delta(card: &mut Entity, delta: i16) {
-    let num_effects = card.card_effects_play_len as usize;
-    for effect in card.card_effects_play[..num_effects].iter_mut() {
-        if let EffectKind::DamagePhysical { amount, .. } = &mut effect.kind {
+    let effects_len = card.card_effects_play_len as usize;
+    for effect in card.card_effects_play[..effects_len].iter_mut() {
+        if let EffectKind::DamagePhysical { amount, .. } = &mut effect.effect_kind {
             *amount = (*amount as i32 + delta as i32).clamp(0, u16::MAX as i32) as u16;
         }
     }
@@ -290,21 +295,21 @@ pub fn is_play_restriction_satisfied(
 }
 
 // A play needs a selected Monster iff any effect resolves against the selection
-pub fn effects_require_target(effects: &[Effect]) -> bool {
+fn effects_require_target(effects: &[Effect]) -> bool {
     effects.iter().any(|effect| {
         matches!(
             effect.target,
-            Target::Resolve {
+            Some(Target::Resolve(TargetRule {
                 candidate_pool: CandidatePool::MonsterSelected,
                 ..
-            }
+            }))
         )
     })
 }
 
 pub fn entity_requires_target(entity: &Entity) -> bool {
     effects_require_target(&entity.card_effects_play[..entity.card_effects_play_len as usize])
-        || effects_require_target(entity.potion_effects)
+        || effects_require_target(&entity.potion_effects[..entity.potion_effects_len as usize])
 }
 
 // Availability checks admit what the purge and transform selections' [NotBottled, NotBoundCurse] admit
@@ -313,7 +318,7 @@ pub fn card_is_purgeable(entity: &Entity) -> bool {
         && entity_matches(CandidateFilter::NotBoundCurse, entity)
 }
 
-// Single source of truth for which candidates a Resolve admits, whatever the
+// Single source of truth for which candidates a TargetRule admits, whatever the
 // pool. Entity predicates are total over the fat Entity; NotSource and NotSourceUnlessAlone
 // compare `id` against the resolve context instead
 // One pass per filter, left to right; Costed and NotSourceUnlessAlone fall back on what survives

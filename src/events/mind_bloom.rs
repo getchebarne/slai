@@ -1,15 +1,15 @@
 use crate::effect::Amount;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RelicRoll;
 use crate::effect::Rounding;
 use crate::effect::SelectionKind;
 use crate::effect::Summon;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventLoot;
 use crate::events::EventOptionTemplate;
@@ -35,18 +35,16 @@ static SUMMON_WAR: Summon = Summon {
 };
 
 // I am War: fight that boss
-const OPTION_WAR: &[Effect] = &[
-    Effect {
-        kind: EffectKind::MonsterSummon {
+const OPTION_WAR: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::MonsterSummon {
             summon: &SUMMON_WAR,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
-    Effect {
-        kind: EffectKind::CombatStart { elite: false },
-        id_source: None,
-        target: Target::Direct(None),
+    EffectTemplate {
+        effect_kind: EffectKind::CombatStart { elite: false },
+        target_rule: None,
     },
 ];
 
@@ -63,53 +61,49 @@ pub const FIGHT_LOOT_A13: EventLoot = EventLoot {
 };
 
 // I am Awake: every upgradable deck Card upgrades, then Mark of the Bloom
-const OPTION_AWAKE: &[Effect] = &[
-    Effect {
-        kind: EffectKind::CardUpgrade,
-        id_source: None,
-        target: Target::Resolve {
+const OPTION_AWAKE: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::CardUpgrade,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::All,
-        },
+        }),
     },
-    Effect {
-        kind: EffectKind::RelicGrantSpecific {
+    EffectTemplate {
+        effect_kind: EffectKind::RelicGrantSpecific {
             name: RelicName::MarkOfTheBloom,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // I am Rich: 999 gold, then two Normality
-const OPTION_RICH: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_RICH: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(999),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
-    Effect {
-        kind: EffectKind::CardAdd {
+    EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Normality,
             card_pile: CardPile::Deck,
             count: 2,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // I am Healthy: heal to full, then a Doubt
-const OPTION_HEALTHY: &[Effect] = &[
-    Effect {
-        kind: EffectKind::HealthDelta {
+const OPTION_HEALTHY: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 1,
@@ -118,18 +112,16 @@ const OPTION_HEALTHY: &[Effect] = &[
                 read_at: ReadAt::Now,
             },
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     },
-    Effect {
-        kind: EffectKind::CardAdd {
+    EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Doubt,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

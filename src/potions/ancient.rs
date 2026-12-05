@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::modifier::ModifierKind;
 use crate::potions::PotionTemplate;
@@ -11,25 +11,23 @@ pub static ANCIENT: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Artifact,
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Artifact,
             stacks: 1,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static ANCIENT_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Artifact,
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Artifact,
             stacks: 2,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
     ..ANCIENT
 };

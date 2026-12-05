@@ -30,9 +30,9 @@ use super::context::snapshot_rest_site;
 use super::context::snapshot_reward;
 use super::context::snapshot_shop;
 use super::effect::PyCardPlay;
-use super::effect::PyEffectPendingObject;
+use super::effect::PyEffect;
 use super::effect::snapshot_card_play;
-use super::effect::snapshot_effect_pending;
+use super::effect::snapshot_effect;
 use super::event::PyEventName;
 use super::event::PyEventOption;
 use super::event::snapshot_event_option;
@@ -105,7 +105,7 @@ pub struct PyGameState {
     pub pool_event_special: Vec<PyEventName>,
 
     // The current halted Effect
-    pub effect_pending: Option<PyEffectPendingObject>,
+    pub effect_pending: Option<Py<PyEffect>>,
 
     // Card plays queued (e.g., Duplication, Burst, Necromonicon, etc.)
     pub card_play_queue: Vec<Py<PyCardPlay>>,
@@ -234,7 +234,7 @@ pub fn snapshot_state(py: Python<'_>, state: &GameState) -> PyResult<PyGameState
         effect_pending: state
             .effect_pending
             .as_ref()
-            .map(|effect| snapshot_effect_pending(py, effect))
+            .map(|(_, effect)| Py::new(py, snapshot_effect(effect)))
             .transpose()?,
 
         card_play_queue: state

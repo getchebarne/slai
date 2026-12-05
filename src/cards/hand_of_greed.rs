@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::entity::CardCostKind;
@@ -23,8 +23,8 @@ pub static HAND_OF_GREED: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::DamagePhysical {
+        EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 20,
                 instances: 1,
                 lifesteal: false,
@@ -32,13 +32,11 @@ pub static HAND_OF_GREED: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
-            kind: EffectKind::HandOfGreedProc { gold: 20 },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+        EffectTemplate {
+            effect_kind: EffectKind::HandOfGreedProc { gold: 20 },
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
     ],
     &[],
@@ -48,9 +46,9 @@ pub static HAND_OF_GREED: CardTemplate = make_card_template(
 // Upgraded
 pub static HAND_OF_GREED_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = HAND_OF_GREED.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = HAND_OF_GREED.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 25,
             instances: 1,
             lifesteal: false,
@@ -58,8 +56,8 @@ pub static HAND_OF_GREED_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +5 damage
-        effects[1].kind = EffectKind::HandOfGreedProc { gold: 25 }; // +5 gold
-        effects
+        effect_templates[1].effect_kind = EffectKind::HandOfGreedProc { gold: 25 }; // +5 gold
+        effect_templates
     },
     ..HAND_OF_GREED
 };

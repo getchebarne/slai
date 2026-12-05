@@ -1,11 +1,10 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RelicRoll;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventLoot;
 use crate::events::EventOptionTemplate;
@@ -18,27 +17,25 @@ use crate::types::DeltaSign;
 use crate::types::MonsterName;
 use crate::types::RelicName;
 
-const fn spawn_fungi(slot: usize) -> Effect {
-    Effect {
-        kind: EffectKind::MonsterSpawn {
+const fn spawn_fungi(slot: usize) -> EffectTemplate {
+    EffectTemplate {
+        effect_kind: EffectKind::MonsterSpawn {
             name: MonsterName::FungiBeast,
             minion: false,
             slot,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }
 }
 
 // Stomp: fight 3 Fungi Beasts — the reward roll gives gold and an Odd Mushroom
-const OPTION_STOMP: &[Effect] = &[
+const OPTION_STOMP: &[EffectTemplate] = &[
     spawn_fungi(0),
     spawn_fungi(1),
     spawn_fungi(2),
-    Effect {
-        kind: EffectKind::CombatStart { elite: false },
-        id_source: None,
-        target: Target::Direct(None),
+    EffectTemplate {
+        effect_kind: EffectKind::CombatStart { elite: false },
+        target_rule: None,
     },
 ];
 
@@ -49,9 +46,9 @@ pub const FIGHT_LOOT: EventLoot = EventLoot {
 };
 
 // Eat: heal 25% of the max HP when chosen, not at the open, and become Cursed w/ Parasite
-const OPTION_EAT: &[Effect] = &[
-    Effect {
-        kind: EffectKind::HealthDelta {
+const OPTION_EAT: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 1,
@@ -60,18 +57,16 @@ const OPTION_EAT: &[Effect] = &[
                 read_at: ReadAt::Now,
             },
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     },
-    Effect {
-        kind: EffectKind::CardAdd {
+    EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Parasite,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

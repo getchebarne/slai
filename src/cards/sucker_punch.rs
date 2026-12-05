@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::entity::CardCostKind;
@@ -24,8 +24,8 @@ pub static SUCKER_PUNCH: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::DamagePhysical {
+        EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 7,
                 instances: 1,
                 lifesteal: false,
@@ -33,16 +33,14 @@ pub static SUCKER_PUNCH: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 1,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
     ],
     &[],
@@ -52,9 +50,9 @@ pub static SUCKER_PUNCH: CardTemplate = make_card_template(
 // Upgraded
 pub static SUCKER_PUNCH_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = SUCKER_PUNCH.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = SUCKER_PUNCH.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 9,
             instances: 1,
             lifesteal: false,
@@ -62,11 +60,11 @@ pub static SUCKER_PUNCH_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +2 damage
-        effects[1].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Weak,
+        effect_templates[1].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Weak,
             stacks: 2, // +1 weak
         };
-        effects
+        effect_templates
     },
     ..SUCKER_PUNCH
 };

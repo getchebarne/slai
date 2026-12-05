@@ -2,10 +2,10 @@ use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -25,21 +25,19 @@ pub static PREPARED: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::CardDraw { count: 1 },
-            id_source: None,
-            target: Target::Direct(None),
+        EffectTemplate {
+            effect_kind: EffectKind::CardDraw { count: 1 },
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::CardDiscard {
+        EffectTemplate {
+            effect_kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Input { count: 1 },
-            },
+            }),
         },
     ],
     &[],
@@ -49,15 +47,15 @@ pub static PREPARED: CardTemplate = make_card_template(
 // Upgraded
 pub static PREPARED_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = PREPARED.effects_play;
-        effects[0].kind = EffectKind::CardDraw { count: 2 }; // +1 Card
-        effects[1].target = Target::Resolve {
+    effect_templates_play: {
+        let mut effect_templates = PREPARED.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::CardDraw { count: 2 }; // +1 Card
+        effect_templates[1].target_rule = Some(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 2 }, // +1 Card
-        };
-        effects
+        });
+        effect_templates
     },
     ..PREPARED
 };

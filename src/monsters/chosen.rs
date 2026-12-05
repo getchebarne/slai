@@ -1,12 +1,12 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
 use crate::monsters::move_debuff;
@@ -15,45 +15,46 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Drain: Weak on the Character, Strength on self
-static MOVE_DRAIN: Move = make_move(
+static MOVE_DRAIN: MonsterMoveTemplate = make_monster_move_template(
     "Drain",
     &[
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 3,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 3,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::Debuff,
 );
 
-static MOVE_POKE_5: Move = move_attack("Poke", 5, 2);
-static MOVE_POKE_6: Move = move_attack("Poke", 6, 2);
-static MOVE_ZAP_18: Move = move_attack("Zap", 18, 1);
-static MOVE_ZAP_21: Move = move_attack("Zap", 21, 1);
-static MOVE_DEBILITATE_10: Move = move_attack_debuff("Debilitate", 10, ModifierKind::Vulnerable, 2);
-static MOVE_DEBILITATE_12: Move = move_attack_debuff("Debilitate", 12, ModifierKind::Vulnerable, 2);
-static MOVE_HEX: Move = move_debuff("Hex", ModifierKind::Hex, 1, IntentKind::DebuffPowerful);
+static MOVE_POKE_5: MonsterMoveTemplate = move_attack("Poke", 5, 2);
+static MOVE_POKE_6: MonsterMoveTemplate = move_attack("Poke", 6, 2);
+static MOVE_ZAP_18: MonsterMoveTemplate = move_attack("Zap", 18, 1);
+static MOVE_ZAP_21: MonsterMoveTemplate = move_attack("Zap", 21, 1);
+static MOVE_DEBILITATE_10: MonsterMoveTemplate =
+    move_attack_debuff("Debilitate", 10, ModifierKind::Vulnerable, 2);
+static MOVE_DEBILITATE_12: MonsterMoveTemplate =
+    move_attack_debuff("Debilitate", 12, ModifierKind::Vulnerable, 2);
+static MOVE_HEX: MonsterMoveTemplate =
+    move_debuff("Hex", ModifierKind::Hex, 1, IntentKind::DebuffPowerful);
 
-static MOVES_ASC0: [Move; 5] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 5] = [
     MOVE_POKE_5,
     MOVE_ZAP_18,
     MOVE_DEBILITATE_10,
     MOVE_DRAIN,
     MOVE_HEX,
 ];
-static MOVES_ASC2: [Move; 5] = [
+static MOVES_ASC2: [MonsterMoveTemplate; 5] = [
     MOVE_POKE_6,
     MOVE_ZAP_21,
     MOVE_DEBILITATE_12,

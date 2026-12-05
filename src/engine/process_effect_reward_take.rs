@@ -65,11 +65,13 @@ pub fn process_effect_reward_take(
             id_relics.retain(|&id| id != id_relic);
 
             // Push Effect to obtain the Sapphire Key
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::KeyObtain { key: Key::Sapphire },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::KeyObtain { key: Key::Sapphire },
+                    target: None,
+                },
+            ));
             return;
         }
 
@@ -92,14 +94,16 @@ pub fn process_effect_reward_take(
                 gold_stolen
             };
             if let Some(amount) = offer.take() {
-                state.effect_queue.push_front(Effect {
-                    kind: EffectKind::GoldDelta {
-                        sign: DeltaSign::Gain,
-                        amount: Amount::Absolute(amount),
+                state.effect_queue.push_front((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::GoldDelta {
+                            sign: DeltaSign::Gain,
+                            amount: Amount::Absolute(amount),
+                        },
+                        target: None,
                     },
-                    id_source: None,
-                    target: Target::Direct(None),
-                });
+                ));
             }
             return;
         }
@@ -110,9 +114,11 @@ pub fn process_effect_reward_take(
         state.reward.active = false;
     }
 
-    state.effect_queue.push_front(Effect {
-        kind: kind_adopt,
-        id_source: None,
-        target: Target::Direct(Some(id_taken)),
-    });
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: kind_adopt,
+            target: Some(Target::Direct(id_taken)),
+        },
+    ));
 }

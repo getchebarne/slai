@@ -1,10 +1,10 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -24,19 +24,18 @@ pub static ENLIGHTENMENT: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::SetCostOverride {
+    &[EffectTemplate {
+        effect_kind: EffectKind::SetCostOverride {
             amount: 1,
             only_reduce: true,
             random: false,
             scope: CostScope::Turn,
         },
-        id_source: None,
-        target: Target::Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::All,
-        },
+        }),
     }],
     &[],
     &[],
@@ -55,34 +54,32 @@ pub static ENLIGHTENMENT_PLUS: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::SetCostOverride {
+        EffectTemplate {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 1,
                 only_reduce: true,
                 random: false,
                 scope: CostScope::Turn,
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,
-            },
+            }),
         },
         // Also discounts for the rest of combat
-        Effect {
-            kind: EffectKind::SetCostOverride {
+        EffectTemplate {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 1,
                 only_reduce: true,
                 random: false,
                 scope: CostScope::Combat,
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,
-            },
+            }),
         },
     ],
     &[],

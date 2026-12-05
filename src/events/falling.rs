@@ -2,10 +2,10 @@ use rand::Rng;
 
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -23,29 +23,28 @@ const CANDIDATE_FILTERS: [&[CandidateFilter]; 3] = [
 ];
 
 // Lose the staked Card of one kind
-const fn lose(filters: &'static [CandidateFilter]) -> [Effect; 2] {
+const fn lose(filters: &'static [CandidateFilter]) -> [EffectTemplate; 2] {
     [
-        Effect {
-            kind: EffectKind::CardPurge,
-            id_source: None,
-            target: Target::Resolve {
+        EffectTemplate {
+            effect_kind: EffectKind::CardPurge,
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileEventRoll,
                 filters,
                 selection_kind: SelectionKind::Single,
-            },
+            }),
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Lose the staked Skill
-const OPTION_SKILL: [Effect; 2] = lose(&[CandidateFilter::CardKindSkill]);
+const OPTION_SKILL: [EffectTemplate; 2] = lose(&[CandidateFilter::CardKindSkill]);
 
 // Lose the staked Power
-const OPTION_POWER: [Effect; 2] = lose(&[CandidateFilter::CardKindPower]);
+const OPTION_POWER: [EffectTemplate; 2] = lose(&[CandidateFilter::CardKindPower]);
 
 // Lose the staked Attack
-const OPTION_ATTACK: [Effect; 2] = lose(&[CandidateFilter::CardKindAttack]);
+const OPTION_ATTACK: [EffectTemplate; 2] = lose(&[CandidateFilter::CardKindAttack]);
 
 // The type rows, then the leave row that is the whole menu when nothing is staked
 static EOTS_BASE: &[EventOptionTemplate] = &[

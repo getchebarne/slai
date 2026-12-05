@@ -2,12 +2,12 @@ use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTERS_ALL;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -27,8 +27,8 @@ pub static ALL_OUT_ATTACK: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::DamagePhysical {
+        EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 10,
                 instances: 1,
                 lifesteal: false,
@@ -36,19 +36,17 @@ pub static ALL_OUT_ATTACK: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTERS_ALL,
+            target_rule: Some(TARGET_MONSTERS_ALL),
         },
-        Effect {
-            kind: EffectKind::CardDiscard {
+        EffectTemplate {
+            effect_kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Random { count: 1 },
-            },
+            }),
         },
     ],
     &[],
@@ -58,9 +56,9 @@ pub static ALL_OUT_ATTACK: CardTemplate = make_card_template(
 // Upgraded
 pub static ALL_OUT_ATTACK_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = ALL_OUT_ATTACK.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = ALL_OUT_ATTACK.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 14,
             instances: 1,
             lifesteal: false,
@@ -68,7 +66,7 @@ pub static ALL_OUT_ATTACK_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +4 damage
-        effects
+        effect_templates
     },
     ..ALL_OUT_ATTACK
 };

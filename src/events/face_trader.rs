@@ -1,10 +1,9 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -15,18 +14,17 @@ use crate::types::DeltaSign;
 use crate::types::RelicName;
 
 // Touch: gold gain first, then health loss; -25 gold gain at A15
-const fn touch(gold: u16) -> [Effect; 3] {
+const fn touch(gold: u16) -> [EffectTemplate; 3] {
     [
-        Effect {
-            kind: EffectKind::GoldDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(gold),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::HealthDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -35,18 +33,17 @@ const fn touch(gold: u16) -> [Effect; 3] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Touch: 75 gold and a face
-const OPTION_TOUCH_BASE: [Effect; 3] = touch(75);
+const OPTION_TOUCH_BASE: [EffectTemplate; 3] = touch(75);
 
 // Touch at A15+: 50 gold
-const OPTION_TOUCH_A15: [Effect; 3] = touch(50);
+const OPTION_TOUCH_A15: [EffectTemplate; 3] = touch(50);
 
 // Trade: gain a random unowned face Relic
 const FACE_POOL: &[RelicName] = &[
@@ -58,11 +55,10 @@ const FACE_POOL: &[RelicName] = &[
 ];
 
 // Trade: one of the face Relics
-const OPTION_TRADE: &[Effect] = &[
-    Effect {
-        kind: EffectKind::RelicGrantPool { pool: FACE_POOL },
-        id_source: None,
-        target: Target::Direct(None),
+const OPTION_TRADE: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::RelicGrantPool { pool: FACE_POOL },
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

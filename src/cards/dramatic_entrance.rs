@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::CardCostKind;
@@ -22,8 +22,8 @@ pub static DRAMATIC_ENTRANCE: CardTemplate = make_card_template(
     true,
     false,
     true,
-    &[Effect {
-        kind: EffectKind::DamagePhysical {
+    &[EffectTemplate {
+        effect_kind: EffectKind::DamagePhysical {
             amount: 8,
             instances: 1,
             lifesteal: false,
@@ -31,8 +31,7 @@ pub static DRAMATIC_ENTRANCE: CardTemplate = make_card_template(
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     &[],
     &[],
@@ -41,9 +40,9 @@ pub static DRAMATIC_ENTRANCE: CardTemplate = make_card_template(
 // Upgraded
 pub static DRAMATIC_ENTRANCE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DRAMATIC_ENTRANCE.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = DRAMATIC_ENTRANCE.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 12,
             instances: 1,
             lifesteal: false,
@@ -51,7 +50,7 @@ pub static DRAMATIC_ENTRANCE_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +4 damage
-        effects
+        effect_templates
     },
     ..DRAMATIC_ENTRANCE
 };

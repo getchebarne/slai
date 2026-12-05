@@ -1,10 +1,9 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -17,42 +16,39 @@ use crate::types::DeltaSign;
 use crate::types::RelicName;
 
 // Take
-const OPTION_TAKE: &[Effect] = &[
-    Effect {
-        kind: EffectKind::RelicGrantSpecific {
+const OPTION_TAKE: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::RelicGrantSpecific {
             name: RelicName::GoldenIdol,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
-    Effect {
-        kind: EffectKind::EventAdvanceStage { delta: 1 }, // Outrun / Smash / Hide
-        id_source: None,
-        target: Target::Direct(None),
+    EffectTemplate {
+        effect_kind: EffectKind::EventAdvanceStage { delta: 1 }, // Outrun / Smash / Hide
+        target_rule: None,
     },
 ];
 
 // Leave
 // Outrun
-const OPTION_OUTRUN: &[Effect] = &[
-    Effect {
-        kind: EffectKind::CardAdd {
+const OPTION_OUTRUN: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Injury,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Smash: 25% -> 35% max HP loss at A15
-const fn smash(numerator: u8, denominator: u8) -> [Effect; 2] {
+const fn smash(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
     [
-        Effect {
-            kind: EffectKind::HealthDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator,
@@ -61,24 +57,23 @@ const fn smash(numerator: u8, denominator: u8) -> [Effect; 2] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Smash the trap: light damage below A15
-const OPTION_SMASH_BASE: [Effect; 2] = smash(1, 4);
+const OPTION_SMASH_BASE: [EffectTemplate; 2] = smash(1, 4);
 
 // Smash at A15+: 35% max HP
-const OPTION_SMASH_A15: [Effect; 2] = smash(35, 100);
+const OPTION_SMASH_A15: [EffectTemplate; 2] = smash(35, 100);
 
 // Hide: 8% -> 10% max HP cap loss at A15
-const fn hide(numerator: u8, denominator: u8) -> [Effect; 2] {
+const fn hide(numerator: u8, denominator: u8) -> [EffectTemplate; 2] {
     [
-        Effect {
-            kind: EffectKind::MaxHealthDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Relative {
                     numerator,
@@ -87,18 +82,17 @@ const fn hide(numerator: u8, denominator: u8) -> [Effect; 2] {
                     read_at: ReadAt::EventOpen,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Hide: 8% max HP
-const OPTION_HIDE_BASE: [Effect; 2] = hide(8, 100);
+const OPTION_HIDE_BASE: [EffectTemplate; 2] = hide(8, 100);
 
 // Hide at A15+: 10% max HP
-const OPTION_HIDE_A15: [Effect; 2] = hide(10, 100);
+const OPTION_HIDE_A15: [EffectTemplate; 2] = hide(10, 100);
 
 static EOTS_BASE: &[EventOptionTemplate] = &[
     make_event_option_template(OPTION_TAKE),

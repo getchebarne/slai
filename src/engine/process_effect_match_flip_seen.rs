@@ -1,6 +1,6 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::effect_from_template;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::game::GameState;
 use crate::types::CardPile;
@@ -39,16 +39,18 @@ pub fn process_effect_match_flip_seen(id_target: Option<usize>, state: &mut Game
     let card_name = state.entities[id_card].card_name;
     if state.entities[id_card_first].card_name == card_name {
         event.id_card_match_pairs.push(id_card_first);
-        state.effect_queue.push_back(Effect {
-            kind: EffectKind::CardAdd {
-                card_name,
-                card_pile: CardPile::Deck,
-                count: 1,
-                upgraded: false,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardAdd {
+                    card_name,
+                    card_pile: CardPile::Deck,
+                    count: 1,
+                    upgraded: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        ));
     } else {
         // A miss goes back face down, among the seen Cards
         event.id_card_pile_event_roll.push(id_card_first);
@@ -58,6 +60,8 @@ pub fn process_effect_match_flip_seen(id_target: Option<usize>, state: &mut Game
 
     // The event ends after the last attempt
     if event.match_attempts == 0 {
-        state.effect_queue.push_back(EFFECT_EVENT_CONSUME);
+        state
+            .effect_queue
+            .push_back((None, effect_from_template(EFFECT_EVENT_CONSUME)));
     }
 }

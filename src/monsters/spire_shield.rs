@@ -1,14 +1,14 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack_debuff;
 use crate::types::MonsterKind;
@@ -16,11 +16,11 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Smash: one hit, then the Shield gains block equal to the hit as computed
-const fn move_smash(damage: u16) -> Move {
-    make_move(
+const fn move_smash(damage: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Smash",
-        &[Effect {
-            kind: EffectKind::DamagePhysical {
+        &[EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: damage,
                 instances: 1,
                 lifesteal: false,
@@ -28,19 +28,18 @@ const fn move_smash(damage: u16) -> Move {
                 block_from_hit: true,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         }],
         IntentKind::AttackBlock,
     )
 }
 
 // The A18 Smash: one hit, then a flat 99 block on the Shield
-static MOVE_SMASH_38_BLOCK_99: Move = make_move(
+static MOVE_SMASH_38_BLOCK_99: MonsterMoveTemplate = make_monster_move_template(
     "Smash",
     &[
-        Effect {
-            kind: EffectKind::DamagePhysical {
+        EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 38,
                 instances: 1,
                 lifesteal: false,
@@ -48,37 +47,36 @@ static MOVE_SMASH_38_BLOCK_99: Move = make_move(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::BlockGain { amount: 99 },
-            id_source: None,
-            target: TARGET_SOURCE,
+        EffectTemplate {
+            effect_kind: EffectKind::BlockGain { amount: 99 },
+            target_rule: Some(TARGET_SOURCE),
         },
     ],
     IntentKind::AttackBlock,
 );
 
 // Fortify: 30 block to every living Monster, the Shield included
-static MOVE_FORTIFY: Move = make_move(
+static MOVE_FORTIFY: MonsterMoveTemplate = make_monster_move_template(
     "Fortify",
-    &[Effect {
-        kind: EffectKind::BlockGain { amount: 30 },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+    &[EffectTemplate {
+        effect_kind: EffectKind::BlockGain { amount: 30 },
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Block,
 );
 
-static MOVE_BASH_12: Move = move_attack_debuff("Bash", 12, ModifierKind::Strength, -1);
-static MOVE_BASH_14: Move = move_attack_debuff("Bash", 14, ModifierKind::Strength, -1);
-static MOVE_SMASH_34: Move = move_smash(34);
-static MOVE_SMASH_38: Move = move_smash(38);
+static MOVE_BASH_12: MonsterMoveTemplate =
+    move_attack_debuff("Bash", 12, ModifierKind::Strength, -1);
+static MOVE_BASH_14: MonsterMoveTemplate =
+    move_attack_debuff("Bash", 14, ModifierKind::Strength, -1);
+static MOVE_SMASH_34: MonsterMoveTemplate = move_smash(34);
+static MOVE_SMASH_38: MonsterMoveTemplate = move_smash(38);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_BASH_12, MOVE_FORTIFY, MOVE_SMASH_34];
-static MOVES_ASC3: [Move; 3] = [MOVE_BASH_14, MOVE_FORTIFY, MOVE_SMASH_38];
-static MOVES_ASC18: [Move; 3] = [MOVE_BASH_14, MOVE_FORTIFY, MOVE_SMASH_38_BLOCK_99];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_BASH_12, MOVE_FORTIFY, MOVE_SMASH_34];
+static MOVES_ASC3: [MonsterMoveTemplate; 3] = [MOVE_BASH_14, MOVE_FORTIFY, MOVE_SMASH_38];
+static MOVES_ASC18: [MonsterMoveTemplate; 3] = [MOVE_BASH_14, MOVE_FORTIFY, MOVE_SMASH_38_BLOCK_99];
 
 const IDX_MOVE_BASH: usize = 0;
 const IDX_MOVE_FORTIFY: usize = 1;

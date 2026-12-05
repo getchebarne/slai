@@ -1,7 +1,6 @@
 use crate::effect::Amount;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::events::JOUST_OWNER_WIN_CHANCE;
 use crate::events::JOUST_PAYOUT_MURDERER;
 use crate::events::JOUST_PAYOUT_OWNER;
@@ -22,21 +21,25 @@ pub fn process_effect_joust_bet(state: &mut GameState, on_owner: bool) {
         } else {
             JOUST_PAYOUT_MURDERER
         };
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::GoldDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(payout),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::GoldDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(payout),
+                },
+                target: None,
             },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        ));
     }
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::GoldDelta {
-            sign: DeltaSign::Loss,
-            amount: Amount::Absolute(JOUST_STAKE),
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::GoldDelta {
+                sign: DeltaSign::Loss,
+                amount: Amount::Absolute(JOUST_STAKE),
+            },
+            target: None,
         },
-        id_source: None,
-        target: Target::Direct(None),
-    });
+    ));
 }

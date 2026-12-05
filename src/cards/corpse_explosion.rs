@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -23,21 +23,19 @@ pub static CORPSE_EXPLOSION: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Poison,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Poison,
                 stacks: 6,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::CorpseExplosion,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::CorpseExplosion,
                 stacks: 1,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
     ],
     &[],
@@ -47,13 +45,13 @@ pub static CORPSE_EXPLOSION: CardTemplate = make_card_template(
 // Upgraded
 pub static CORPSE_EXPLOSION_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = CORPSE_EXPLOSION.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
+    effect_templates_play: {
+        let mut effect_templates = CORPSE_EXPLOSION.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Poison,
             stacks: 9, // +3 poison
         };
-        effects
+        effect_templates
     },
     ..CORPSE_EXPLOSION
 };

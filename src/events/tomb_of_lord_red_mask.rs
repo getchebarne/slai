@@ -1,9 +1,8 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CLOSE;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
@@ -15,22 +14,21 @@ use crate::types::RelicName;
 use crate::utils::has_relic;
 
 // Don: 222 gold, and the Red Mask is kept
-const OPTION_DON: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_DON: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(222),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Offer: every coin held buys the Red Mask, allowed at 0 gold
-const OPTION_OFFER: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_OFFER: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Relative {
                 numerator: 1,
@@ -39,15 +37,13 @@ const OPTION_OFFER: &[Effect] = &[
                 read_at: ReadAt::Now,
             },
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
-    Effect {
-        kind: EffectKind::RelicGrantSpecific {
+    EffectTemplate {
+        effect_kind: EffectKind::RelicGrantSpecific {
             name: RelicName::RedMask,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

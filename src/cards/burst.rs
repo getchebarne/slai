@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -22,13 +22,12 @@ pub static BURST: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Burst,
+    &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Burst,
             stacks: 1,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -37,13 +36,13 @@ pub static BURST: CardTemplate = make_card_template(
 // Upgraded
 pub static BURST_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BURST.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Burst,
+    effect_templates_play: {
+        let mut effect_templates = BURST.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Burst,
             stacks: 2, // +1 stack
         };
-        effects
+        effect_templates
     },
     ..BURST
 };

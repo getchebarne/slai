@@ -1,8 +1,8 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTER_SELECTED;
@@ -26,8 +26,8 @@ pub static BITE: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::DamagePhysical {
+        EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 7,
                 instances: 1,
                 lifesteal: false,
@@ -35,16 +35,14 @@ pub static BITE: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
-            kind: EffectKind::HealthDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(2),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],
@@ -54,9 +52,9 @@ pub static BITE: CardTemplate = make_card_template(
 // Upgraded
 pub static BITE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BITE.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = BITE.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 8,
             instances: 1,
             lifesteal: false,
@@ -64,11 +62,11 @@ pub static BITE_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +1 damage
-        effects[1].kind = EffectKind::HealthDelta {
+        effect_templates[1].effect_kind = EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(3),
         }; // +1 heal
-        effects
+        effect_templates
     },
     ..BITE
 };

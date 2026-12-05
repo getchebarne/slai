@@ -49,7 +49,11 @@ pub(crate) fn snapshot_potion(state: &GameState, id: usize) -> PyPotion {
         requires_target: entity_requires_target(entity),
         combat_only: entity.potion_combat_only,
         doubled: entity.potion_doubled,
-        effects: snapshot_effects(state, entity.potion_effects, None),
+        effects: snapshot_effects(
+            state,
+            &entity.potion_effects[..entity.potion_effects_len as usize],
+            None,
+        ),
         price: entity.price,
         usable: state.legal_actions.iter().any(
             |action| matches!(action, Action::PotionUse { id_potion, .. } if *id_potion == id),

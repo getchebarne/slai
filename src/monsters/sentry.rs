@@ -1,12 +1,11 @@
 use crate::consts::MAX_MONSTERS;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::CardName;
@@ -14,40 +13,38 @@ use crate::types::CardPile;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_BEAM_9: Move = move_attack("Beam", 9, 1);
-static MOVE_BEAM_10: Move = move_attack("Beam", 10, 1);
-static MOVE_BOLT_2: Move = make_move(
+static MOVE_BEAM_9: MonsterMoveTemplate = move_attack("Beam", 9, 1);
+static MOVE_BEAM_10: MonsterMoveTemplate = move_attack("Beam", 10, 1);
+static MOVE_BOLT_2: MonsterMoveTemplate = make_monster_move_template(
     "Bolt",
-    &[Effect {
-        kind: EffectKind::CardAdd {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Dazed,
             card_pile: CardPile::Discard,
             count: 2,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }],
     IntentKind::Debuff,
 );
-static MOVE_BOLT_3: Move = make_move(
+static MOVE_BOLT_3: MonsterMoveTemplate = make_monster_move_template(
     "Bolt",
-    &[Effect {
-        kind: EffectKind::CardAdd {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Dazed,
             card_pile: CardPile::Discard,
             count: 3,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }],
     IntentKind::Debuff,
 );
 
-static MOVES_ASC0: [Move; 2] = [MOVE_BEAM_9, MOVE_BOLT_2];
-static MOVES_ASC3: [Move; 2] = [MOVE_BEAM_10, MOVE_BOLT_2];
-static MOVES_ASC18: [Move; 2] = [MOVE_BEAM_10, MOVE_BOLT_3];
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_BEAM_9, MOVE_BOLT_2];
+static MOVES_ASC3: [MonsterMoveTemplate; 2] = [MOVE_BEAM_10, MOVE_BOLT_2];
+static MOVES_ASC18: [MonsterMoveTemplate; 2] = [MOVE_BEAM_10, MOVE_BOLT_3];
 
 const IDX_MOVE_BEAM: usize = 0;
 const IDX_MOVE_BOLT: usize = 1;

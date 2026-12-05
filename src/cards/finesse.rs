@@ -1,9 +1,8 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -23,15 +22,13 @@ pub static FINESSE: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::BlockGain { amount: 2 },
-            id_source: None,
-            target: TARGET_CHARACTER,
+        EffectTemplate {
+            effect_kind: EffectKind::BlockGain { amount: 2 },
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::CardDraw { count: 1 },
-            id_source: None,
-            target: Target::Direct(None),
+        EffectTemplate {
+            effect_kind: EffectKind::CardDraw { count: 1 },
+            target_rule: None,
         },
     ],
     &[],
@@ -41,10 +38,10 @@ pub static FINESSE: CardTemplate = make_card_template(
 // Upgraded
 pub static FINESSE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = FINESSE.effects_play;
-        effects[0].kind = EffectKind::BlockGain { amount: 4 }; // +2 block
-        effects
+    effect_templates_play: {
+        let mut effect_templates = FINESSE.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::BlockGain { amount: 4 }; // +2 block
+        effect_templates
     },
     ..FINESSE
 };

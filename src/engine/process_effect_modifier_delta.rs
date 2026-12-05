@@ -61,7 +61,7 @@ pub fn process_effect_modifier_delta(
         ] {
             state
                 .effect_queue
-                .push_front(effect_accuracy_resync(candidate_pool));
+                .push_front((None, effect_accuracy_resync(candidate_pool)));
         }
     }
 
@@ -137,13 +137,15 @@ pub fn process_effect_modifier_delta(
         && !has_modifier(modifiers, ModifierKind::PlatedArmor)
         && state.entities[id_target].monster_name == MonsterName::ShelledParasite
     {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::MoveUpdate {
-                move_override: Some(shelled_parasite::IDX_MOVE_STUNNED),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::MoveUpdate {
+                    move_override: Some(shelled_parasite::IDX_MOVE_STUNNED),
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Target::Direct(Some(id_target)),
-        });
+        ));
     }
 
     // Byrd: losing its last Flight stack grounds it and stuns
@@ -152,13 +154,15 @@ pub fn process_effect_modifier_delta(
         && !has_modifier(&state.entities[id_target].modifiers, ModifierKind::Flight)
         && state.entities[id_target].monster_name == MonsterName::Byrd
     {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::MoveUpdate {
-                move_override: Some(byrd::IDX_MOVE_STUNNED),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::MoveUpdate {
+                    move_override: Some(byrd::IDX_MOVE_STUNNED),
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Target::Direct(Some(id_target)),
-        });
+        ));
     }
 
     // Sadistic Nature: player-applied debuffs landing on a Monster proc THORNS-type damage
@@ -172,14 +176,16 @@ pub fn process_effect_modifier_delta(
             let dmg = modifier_stacks(mods_char, ModifierKind::SadisticNature);
 
             // The hit waits behind everything queued
-            state.effect_queue.push_back(Effect {
-                kind: EffectKind::DamageDeal {
-                    amount: dmg.max(0) as u16,
-                    lifesteal: false,
+            state.effect_queue.push_back((
+                None,
+                Effect {
+                    effect_kind: EffectKind::DamageDeal {
+                        amount: dmg.max(0) as u16,
+                        lifesteal: false,
+                    },
+                    target: Some(Target::Direct(id_target)),
                 },
-                id_source: None,
-                target: Target::Direct(Some(id_target)),
-            });
+            ));
         }
     }
 }

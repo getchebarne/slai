@@ -1,7 +1,6 @@
 use crate::consts::DISCOVER_ROLL_COUNT;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::effect::effect_discover_select;
 use crate::potions::PotionTemplate;
 use crate::types::CardColor;
@@ -16,16 +15,15 @@ pub static POWER: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Common,
     combat_only: true,
     doubled: false,
-    effects: &[
-        Effect {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: Some(CardKind::Power),
+    effect_templates: &[
+        EffectTemplate {
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: Some(CardKind::Power),
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 1, true),
     ],
@@ -33,16 +31,15 @@ pub static POWER: PotionTemplate = PotionTemplate {
 // Doubled
 pub static POWER_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[
-        Effect {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: Some(CardKind::Power),
+    effect_templates: &[
+        EffectTemplate {
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: Some(CardKind::Power),
                 color: CardColor::Green,
                 exclude: &[],
                 count: DISCOVER_ROLL_COUNT,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 2, true),
     ],

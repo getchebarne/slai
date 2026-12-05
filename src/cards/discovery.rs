@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::effect::effect_discover_select;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -25,15 +24,14 @@ pub static DISCOVERY: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::CardDiscoverRoll {
-                kind: None,
+        EffectTemplate {
+            effect_kind: EffectKind::CardDiscoverRoll {
+                card_kind: None,
                 color: CardColor::Green,
                 exclude: &[],
                 count: 3,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
         effect_discover_select(Some(CostScope::Turn), CardPile::Hand, 1, false),
     ],

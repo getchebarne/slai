@@ -1,6 +1,6 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::modifier_rolled;
 use crate::monsters::move_attack;
@@ -9,20 +9,21 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_BITE_5: Move = move_attack("Bite", 5, 1);
-static MOVE_BITE_6: Move = move_attack("Bite", 6, 1);
-static MOVE_BITE_7: Move = move_attack("Bite", 7, 1);
-static MOVE_BITE_8: Move = move_attack("Bite", 8, 1);
-static MOVE_WEB: Move = move_debuff("Spit Web", ModifierKind::Weak, 2, IntentKind::Debuff);
+static MOVE_BITE_5: MonsterMoveTemplate = move_attack("Bite", 5, 1);
+static MOVE_BITE_6: MonsterMoveTemplate = move_attack("Bite", 6, 1);
+static MOVE_BITE_7: MonsterMoveTemplate = move_attack("Bite", 7, 1);
+static MOVE_BITE_8: MonsterMoveTemplate = move_attack("Bite", 8, 1);
+static MOVE_WEB: MonsterMoveTemplate =
+    move_debuff("Spit Web", ModifierKind::Weak, 2, IntentKind::Debuff);
 
-static MOVES_BITE5: [Move; 2] = [MOVE_BITE_5, MOVE_WEB];
-static MOVES_BITE6: [Move; 2] = [MOVE_BITE_6, MOVE_WEB];
-static MOVES_BITE7: [Move; 2] = [MOVE_BITE_7, MOVE_WEB];
-static MOVES_BITE8: [Move; 2] = [MOVE_BITE_8, MOVE_WEB];
+static MOVES_BITE5: [MonsterMoveTemplate; 2] = [MOVE_BITE_5, MOVE_WEB];
+static MOVES_BITE6: [MonsterMoveTemplate; 2] = [MOVE_BITE_6, MOVE_WEB];
+static MOVES_BITE7: [MonsterMoveTemplate; 2] = [MOVE_BITE_7, MOVE_WEB];
+static MOVES_BITE8: [MonsterMoveTemplate; 2] = [MOVE_BITE_8, MOVE_WEB];
 
 // Bite damage is spawn-rolled; ascension only shifts the range
-static MOVES_ASC0: [&[Move]; 3] = [&MOVES_BITE5, &MOVES_BITE6, &MOVES_BITE7];
-static MOVES_ASC2: [&[Move]; 3] = [&MOVES_BITE6, &MOVES_BITE7, &MOVES_BITE8];
+static MOVES_ASC0: [&[MonsterMoveTemplate]; 3] = [&MOVES_BITE5, &MOVES_BITE6, &MOVES_BITE7];
+static MOVES_ASC2: [&[MonsterMoveTemplate]; 3] = [&MOVES_BITE6, &MOVES_BITE7, &MOVES_BITE8];
 
 const IDX_MOVE_BITE: usize = 0;
 const IDX_MOVE_WEB: usize = 1;

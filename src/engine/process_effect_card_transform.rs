@@ -52,19 +52,23 @@ pub fn process_effect_card_transform(
     // Executes in reverse:
     //     1. CardPurge
     //     2. CardAdd (into deck)
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::CardAdd {
-            card_name,
-            card_pile: CardPile::Deck,
-            count: 1,
-            upgraded: upgraded && upgradable,
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::CardAdd {
+                card_name,
+                card_pile: CardPile::Deck,
+                count: 1,
+                upgraded: upgraded && upgradable,
+            },
+            target: None,
         },
-        id_source: None,
-        target: Target::Direct(None),
-    });
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::CardPurge,
-        id_source: None,
-        target: Target::Direct(Some(id_card)),
-    });
+    ));
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::CardPurge,
+            target: Some(Target::Direct(id_card)),
+        },
+    ));
 }

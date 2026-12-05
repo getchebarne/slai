@@ -1,6 +1,5 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 
 // Gamble's draw: one Card per discard made since it began
@@ -14,10 +13,12 @@ pub fn process_effect_gamble_draw(state: &mut GameState, discards_before: u16) {
         .this_turn_discards
         .saturating_sub(discards_before);
     if count > 0 {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardDraw { count },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardDraw { count },
+                target: None,
+            },
+        ));
     }
 }

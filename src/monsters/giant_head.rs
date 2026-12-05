@@ -1,7 +1,7 @@
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
@@ -10,11 +10,12 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_GLARE: Move = move_debuff("Glare", ModifierKind::Weak, 1, IntentKind::Debuff);
-static MOVE_COUNT: Move = move_attack("Count", 13, 1);
+static MOVE_GLARE: MonsterMoveTemplate =
+    move_debuff("Glare", ModifierKind::Weak, 1, IntentKind::Debuff);
+static MOVE_COUNT: MonsterMoveTemplate = move_attack("Count", 13, 1);
 
 // It Is Time hits 5 more each time, up to 30 more; one entry per step
-static MOVES_ASC0: [Move; 9] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 9] = [
     MOVE_GLARE,
     MOVE_COUNT,
     move_attack("It Is Time", 30, 1),
@@ -25,7 +26,7 @@ static MOVES_ASC0: [Move; 9] = [
     move_attack("It Is Time", 55, 1),
     move_attack("It Is Time", 60, 1),
 ];
-static MOVES_ASC3: [Move; 9] = [
+static MOVES_ASC3: [MonsterMoveTemplate; 9] = [
     MOVE_GLARE,
     MOVE_COUNT,
     move_attack("It Is Time", 40, 1),

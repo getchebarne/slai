@@ -1,8 +1,8 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -23,13 +23,12 @@ pub static BANDAGE_UP: CardTemplate = make_card_template(
     true,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::HealthDelta {
+    &[EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(4),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -38,13 +37,13 @@ pub static BANDAGE_UP: CardTemplate = make_card_template(
 // Upgraded
 pub static BANDAGE_UP_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BANDAGE_UP.effects_play;
-        effects[0].kind = EffectKind::HealthDelta {
+    effect_templates_play: {
+        let mut effect_templates = BANDAGE_UP.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(6),
         }; // +2 heal
-        effects
+        effect_templates
     },
     ..BANDAGE_UP
 };

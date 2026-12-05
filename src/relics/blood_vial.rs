@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::relics::RelicTemplate;
 use crate::types::DeltaSign;
@@ -14,18 +14,17 @@ pub static BLOOD_VIAL: RelicTemplate = RelicTemplate {
     tier: RelicTier::Common,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[Effect {
-        kind: EffectKind::HealthDelta {
+    effect_templates_combat_start: &[EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(2),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };

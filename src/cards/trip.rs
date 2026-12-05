@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::CardCostKind;
@@ -23,13 +23,12 @@ pub static TRIP: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Vulnerable,
+    &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Vulnerable,
             stacks: 2,
         },
-        id_source: None,
-        target: TARGET_MONSTER_SELECTED,
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -38,10 +37,10 @@ pub static TRIP: CardTemplate = make_card_template(
 // Upgraded
 pub static TRIP_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = TRIP.effects_play;
-        effects[0].target = TARGET_MONSTERS_ALL; // Targets all Monsters
-        effects
+    effect_templates_play: {
+        let mut effect_templates = TRIP.effect_templates_play;
+        effect_templates[0].target_rule = Some(TARGET_MONSTERS_ALL); // Targets all Monsters
+        effect_templates
     },
     ..TRIP
 };

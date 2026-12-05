@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -23,18 +22,17 @@ pub static TRANSMUTATION: CardTemplate = make_card_template(
     true,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::CardAddRandom {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardAddRandom {
             color: CardColor::Colorless,
-            kind: None,
+            card_kind: None,
             card_pile: CardPile::Hand,
             count: 1,
             cost_zero: Some(CostScope::Turn),
             upgraded: false,
             rarity: None,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }],
     &[],
     &[],
@@ -43,18 +41,18 @@ pub static TRANSMUTATION: CardTemplate = make_card_template(
 // Upgraded
 pub static TRANSMUTATION_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = TRANSMUTATION.effects_play;
-        effects[0].kind = EffectKind::CardAddRandom {
+    effect_templates_play: {
+        let mut effect_templates = TRANSMUTATION.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::CardAddRandom {
             color: CardColor::Colorless,
-            kind: None,
+            card_kind: None,
             card_pile: CardPile::Hand,
             count: 1,
             cost_zero: Some(CostScope::Turn),
             upgraded: true, // Added Cards are upgraded
             rarity: None,
         };
-        effects
+        effect_templates
     },
     ..TRANSMUTATION
 };

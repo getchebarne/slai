@@ -48,48 +48,56 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
         if let Some(id) = state.id_relics[RelicName::MawBank as usize]
             && !state.entities[id].relic_used_up
         {
-            state.effect_buf.push(Effect {
-                kind: EffectKind::GoldDelta {
-                    sign: DeltaSign::Gain,
-                    amount: Amount::Absolute(12),
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::GoldDelta {
+                        sign: DeltaSign::Gain,
+                        amount: Amount::Absolute(12),
+                    },
+                    target: Some(Target::Direct(state.id_character)),
                 },
-                id_source: None,
-                target: Target::Direct(Some(state.id_character)),
-            });
+            ));
         }
 
         // Ssserpent Head: gain 50 gold on entering a "?" Room, whatever it resolves to
         if room_kind == Some(RoomKind::Unknown)
             && has_relic(&state.id_relics, RelicName::SsserpentHead)
         {
-            state.effect_buf.push(Effect {
-                kind: EffectKind::GoldDelta {
-                    sign: DeltaSign::Gain,
-                    amount: Amount::Absolute(50),
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::GoldDelta {
+                        sign: DeltaSign::Gain,
+                        amount: Amount::Absolute(50),
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            ));
         }
-        state.effect_buf.push(Effect {
-            kind: EffectKind::RoomEnter {
-                location,
-                landing: true,
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: EffectKind::RoomEnter {
+                    location,
+                    landing: true,
+                },
+                target: None,
             },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        ));
         flush_effects_from_buf_to_queue_front(state);
         return;
     }
 
     // The victory room holds nothing: its landing starts the act transition
     let Some(room_kind) = room_kind else {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::ActTransition,
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ActTransition,
+                target: None,
+            },
+        ));
         return;
     };
 
@@ -129,14 +137,16 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
             // Eternal Feather: 3 HP per 5 deck Cards on arrival
             if has_relic(&state.id_relics, RelicName::EternalFeather) {
                 let heal = (state.id_card_pile_deck.len() / 5) * 3;
-                state.effect_queue.push_back(Effect {
-                    kind: EffectKind::HealthDelta {
-                        sign: DeltaSign::Gain,
-                        amount: Amount::Absolute(heal as u16),
+                state.effect_queue.push_back((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::HealthDelta {
+                            sign: DeltaSign::Gain,
+                            amount: Amount::Absolute(heal as u16),
+                        },
+                        target: Some(Target::Direct(state.id_character)),
                     },
-                    id_source: None,
-                    target: Target::Direct(Some(state.id_character)),
-                });
+                ));
             }
 
             // Ancient Tea Set: prime for the next combat
@@ -179,20 +189,24 @@ pub fn process_effect_room_enter(state: &mut GameState, location: Location, land
         RoomKind::Shop => {
             // Meal Ticket: Heal 15 on shop enter
             if has_relic(&state.id_relics, RelicName::MealTicket) {
-                state.effect_queue.push_back(Effect {
-                    kind: EffectKind::HealthDelta {
-                        sign: DeltaSign::Gain,
-                        amount: Amount::Absolute(15),
+                state.effect_queue.push_back((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::HealthDelta {
+                            sign: DeltaSign::Gain,
+                            amount: Amount::Absolute(15),
+                        },
+                        target: Some(Target::Direct(state.id_character)),
                     },
-                    id_source: None,
-                    target: Target::Direct(Some(state.id_character)),
-                });
+                ));
             }
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::ShopBuild,
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::ShopBuild,
+                    target: None,
+                },
+            ));
         }
         RoomKind::Unknown => {
             unreachable!("Unknown is resolved into a concrete kind before dispatch")

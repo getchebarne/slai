@@ -2,12 +2,12 @@ use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
 use crate::effect::DiscardSource;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_MONSTER_SELECTED;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -27,8 +27,8 @@ pub static DAGGER_THROW: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::DamagePhysical {
+        EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 9,
                 instances: 1,
                 lifesteal: false,
@@ -36,24 +36,21 @@ pub static DAGGER_THROW: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
-            kind: EffectKind::CardDraw { count: 1 },
-            id_source: None,
-            target: Target::Direct(None),
+        EffectTemplate {
+            effect_kind: EffectKind::CardDraw { count: 1 },
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::CardDiscard {
+        EffectTemplate {
+            effect_kind: EffectKind::CardDiscard {
                 source: DiscardSource::Explicit, // Triggers on-discard synergies
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::Input { count: 1 },
-            },
+            }),
         },
     ],
     &[],
@@ -63,9 +60,9 @@ pub static DAGGER_THROW: CardTemplate = make_card_template(
 // Upgraded
 pub static DAGGER_THROW_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = DAGGER_THROW.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = DAGGER_THROW.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 12,
             instances: 1,
             lifesteal: false,
@@ -73,7 +70,7 @@ pub static DAGGER_THROW_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +3 damage
-        effects
+        effect_templates
     },
     ..DAGGER_THROW
 };

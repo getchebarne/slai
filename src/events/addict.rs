@@ -1,8 +1,7 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RelicExclusion;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CLOSE;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
@@ -16,45 +15,41 @@ use crate::types::DeltaSign;
 const COST_RELIC: u16 = 85;
 
 // Pay: 85 gold buys the Relic
-const OPTION_PAY: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_PAY: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(COST_RELIC),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
-    Effect {
-        kind: EffectKind::RelicGrantRandom {
+    EffectTemplate {
+        effect_kind: EffectKind::RelicGrantRandom {
             tier: None,
             exclusion: RelicExclusion::Screenless,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Steal: the Relic, plus a Shame curse; Omamori judges the Shame before the Relic arrives
-const OPTION_STEAL: &[Effect] = &[
-    Effect {
-        kind: EffectKind::CardAdd {
+const OPTION_STEAL: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Shame,
             card_pile: CardPile::Deck,
             count: 1,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
-    Effect {
-        kind: EffectKind::RelicGrantRandom {
+    EffectTemplate {
+        effect_kind: EffectKind::RelicGrantRandom {
             tier: None,
             exclusion: RelicExclusion::Screenless,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

@@ -123,16 +123,18 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
             ModifierKind::PainfulStabs,
         )
     {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardAdd {
-                card_name: CardName::Wound,
-                card_pile: CardPile::Discard,
-                count: 1,
-                upgraded: false,
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardAdd {
+                    card_name: CardName::Wound,
+                    card_pile: CardPile::Discard,
+                    count: 1,
+                    upgraded: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        ));
     }
 
     // Centennial Puzzle: the first actual HP loss each combat draws 3 while a Monster is left
@@ -144,11 +146,13 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
     {
         state.entities[id_relic].relic_counter = 1;
         if state.combat.id_monsters.iter().any(Option::is_some) {
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::CardDraw { count: 3 },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::CardDraw { count: 3 },
+                    target: None,
+                },
+            ));
         }
     }
 
@@ -172,14 +176,16 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
     let target = &mut state.entities[id_target];
     if from_attack && amount > 0 && has_modifier(&target.modifiers, ModifierKind::PlatedArmor) {
         // The strip lands behind everything queued, the rest of a Card included
-        state.effect_queue.push_back(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::PlatedArmor,
-                stacks: -1,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::PlatedArmor,
+                    stacks: -1,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Target::Direct(Some(id_target)),
-        });
+        ));
     }
 
     // Substract health
@@ -191,11 +197,13 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
 
     // Check if the target's dead. If so, queue death effect and return early
     if target.vitals.health == 0 {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::Death { with_leader: false },
-            id_source: None,
-            target: Target::Direct(Some(id_target)),
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::Death { with_leader: false },
+                target: Some(Target::Direct(id_target)),
+            },
+        ));
         return;
     }
 
@@ -214,13 +222,15 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
             ),
         };
         if target.monster_move_current != Some(idx_split) {
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::MoveUpdate {
-                    move_override: Some(idx_split),
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::MoveUpdate {
+                        move_override: Some(idx_split),
+                    },
+                    target: Some(Target::Direct(id_target)),
                 },
-                id_source: None,
-                target: Target::Direct(Some(id_target)),
-            });
+            ));
         }
     }
 
@@ -236,27 +246,33 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
         // Executes in reverse:
         //     1. ModifierRemove Asleep
         //     2. MoveUpdate (stunned)
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::MoveUpdate {
-                move_override: Some(idx_stunned),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::MoveUpdate {
+                    move_override: Some(idx_stunned),
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Target::Direct(Some(id_target)),
-        });
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierRemove {
-                kind: ModifierKind::Asleep,
+        ));
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::Asleep,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: None,
-            target: Target::Direct(Some(id_target)),
-        });
+        ));
 
         // It comes out of its shell behind everything queued; its Metallicize stays until the wake's -8 lands
-        state.effect_queue.push_back(Effect {
-            kind: EffectKind::LagavulinWake,
-            id_source: None,
-            target: Target::Direct(Some(id_target)),
-        });
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::LagavulinWake,
+                target: Some(Target::Direct(id_target)),
+            },
+        ));
     }
 
     // Mode Shift (The Guardian): HP lost counts it down; the loss that spends it queues the switch behind everything queued, and the spent counter stays on, counting nothing more, until the removal the switch queues lands
@@ -265,23 +281,27 @@ fn apply_loss(id_source: Option<usize>, id_target: usize, state: &mut GameState,
         if stacks > 0 {
             target.modifiers.stacks[ModifierKind::ModeShift as usize] = stacks - amount as i16;
             if stacks <= amount as i16 {
-                state.effect_queue.push_back(Effect {
-                    kind: EffectKind::DefensiveMode,
-                    id_source: None,
-                    target: Target::Direct(Some(id_target)),
-                });
+                state.effect_queue.push_back((
+                    None,
+                    Effect {
+                        effect_kind: EffectKind::DefensiveMode,
+                        target: Some(Target::Direct(id_target)),
+                    },
+                ));
             }
         }
     }
 
     // Shifting: every HP loss lowers Strength until the owner's turn end
     if amount > 0 && has_modifier(&target.modifiers, ModifierKind::Shifting) {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::StrengthLoseTemp {
-                stacks: amount as i16,
+        state.effect_queue.push_front((
+            Some(id_target),
+            Effect {
+                effect_kind: EffectKind::StrengthLoseTemp {
+                    stacks: amount as i16,
+                },
+                target: Some(Target::Direct(id_target)),
             },
-            id_source: Some(id_target),
-            target: Target::Direct(Some(id_target)),
-        });
+        ));
     }
 }

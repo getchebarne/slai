@@ -1,14 +1,13 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTERS_ALL;
-use crate::effect::Target;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::CardName;
@@ -18,12 +17,12 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Burn Strike: two hits, then 2 Burns into the discard pile, or on top of the draw pile from A18
-const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
-    make_move(
+const fn move_burn_strike(damage: u16, card_pile: CardPile) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Burn Strike",
         &[
-            Effect {
-                kind: EffectKind::DamagePhysical {
+            EffectTemplate {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 2,
                     lifesteal: false,
@@ -31,18 +30,16 @@ const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
-            Effect {
-                kind: EffectKind::CardAdd {
+            EffectTemplate {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile,
                     count: 2,
                     upgraded: false,
                 },
-                id_source: None,
-                target: Target::Direct(None),
+                target_rule: None,
             },
         ],
         IntentKind::AttackDebuff,
@@ -50,28 +47,28 @@ const fn move_burn_strike(damage: u16, card_pile: CardPile) -> Move {
 }
 
 // Piercer: 2 Strength to every living Monster, the Spear included
-static MOVE_PIERCER: Move = make_move(
+static MOVE_PIERCER: MonsterMoveTemplate = make_monster_move_template(
     "Piercer",
-    &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+    &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: 2,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Buff,
 );
 
-static MOVE_BURN_STRIKE_5: Move = move_burn_strike(5, CardPile::Discard);
-static MOVE_BURN_STRIKE_6: Move = move_burn_strike(6, CardPile::Discard);
-static MOVE_BURN_STRIKE_6_DRAW_TOP: Move = move_burn_strike(6, CardPile::DrawTop);
-static MOVE_SKEWER_3: Move = move_attack("Skewer", 10, 3);
-static MOVE_SKEWER_4: Move = move_attack("Skewer", 10, 4);
+static MOVE_BURN_STRIKE_5: MonsterMoveTemplate = move_burn_strike(5, CardPile::Discard);
+static MOVE_BURN_STRIKE_6: MonsterMoveTemplate = move_burn_strike(6, CardPile::Discard);
+static MOVE_BURN_STRIKE_6_DRAW_TOP: MonsterMoveTemplate = move_burn_strike(6, CardPile::DrawTop);
+static MOVE_SKEWER_3: MonsterMoveTemplate = move_attack("Skewer", 10, 3);
+static MOVE_SKEWER_4: MonsterMoveTemplate = move_attack("Skewer", 10, 4);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_BURN_STRIKE_5, MOVE_PIERCER, MOVE_SKEWER_3];
-static MOVES_ASC3: [Move; 3] = [MOVE_BURN_STRIKE_6, MOVE_PIERCER, MOVE_SKEWER_4];
-static MOVES_ASC18: [Move; 3] = [MOVE_BURN_STRIKE_6_DRAW_TOP, MOVE_PIERCER, MOVE_SKEWER_4];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_BURN_STRIKE_5, MOVE_PIERCER, MOVE_SKEWER_3];
+static MOVES_ASC3: [MonsterMoveTemplate; 3] = [MOVE_BURN_STRIKE_6, MOVE_PIERCER, MOVE_SKEWER_4];
+static MOVES_ASC18: [MonsterMoveTemplate; 3] =
+    [MOVE_BURN_STRIKE_6_DRAW_TOP, MOVE_PIERCER, MOVE_SKEWER_4];
 
 const IDX_MOVE_BURN_STRIKE: usize = 0;
 const IDX_MOVE_PIERCER: usize = 1;

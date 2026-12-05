@@ -2,10 +2,10 @@ use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -25,17 +25,16 @@ pub static SECRET_TECHNIQUE: CardTemplate = make_card_template(
     true,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::CardMove {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardMove {
             card_pile: CardPile::Hand,
             cost_zero: None,
         },
-        id_source: None,
-        target: Target::Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDraw,
             filters: &[CandidateFilter::CardKindSkill],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        }),
     }],
     &[],
     &[],

@@ -1,8 +1,7 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -17,45 +16,42 @@ const KNOWING_SKULL_COST_START: u16 = 6;
 const KNOWING_SKULL_GOLD: u16 = 90;
 const KNOWING_SKULL_COST_LEAVE: u16 = 6;
 
-const fn wish(effect_kind_reward: EffectKind) -> [Effect; 3] {
+const fn wish(effect_kind_reward: EffectKind) -> [EffectTemplate; 3] {
     [
-        Effect {
-            kind: EffectKind::HealthDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(KNOWING_SKULL_COST_START),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: effect_kind_reward,
-            id_source: None,
-            target: Target::Direct(None),
+        EffectTemplate {
+            effect_kind: effect_kind_reward,
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::KnowingSkullCostBump,
-            id_source: None,
-            target: Target::Direct(None),
+        EffectTemplate {
+            effect_kind: EffectKind::KnowingSkullCostBump,
+            target_rule: None,
         },
     ]
 }
 
 // Potion: a random one, at a rising HP cost
-const OPTION_POTION: [Effect; 3] = wish(EffectKind::PotionAddRandom {
+const OPTION_POTION: [EffectTemplate; 3] = wish(EffectKind::PotionAddRandom {
     limited: false,
     uniform: true,
 });
 
 // Gold: 90, at a rising HP cost
-const OPTION_GOLD: [Effect; 3] = wish(EffectKind::GoldDelta {
+const OPTION_GOLD: [EffectTemplate; 3] = wish(EffectKind::GoldDelta {
     sign: DeltaSign::Gain,
     amount: Amount::Absolute(KNOWING_SKULL_GOLD),
 });
 
 // Card: a random colorless one, at a rising HP cost
-const OPTION_CARD: [Effect; 3] = wish(EffectKind::CardAddRandom {
+const OPTION_CARD: [EffectTemplate; 3] = wish(EffectKind::CardAddRandom {
     color: CardColor::Colorless,
-    kind: None,
+    card_kind: None,
     card_pile: CardPile::Deck,
     count: 1,
     cost_zero: None,
@@ -64,14 +60,13 @@ const OPTION_CARD: [Effect; 3] = wish(EffectKind::CardAddRandom {
 });
 
 // Leaving costs a flat 6 HP
-const OPTION_LEAVE_PAID: &[Effect] = &[
-    Effect {
-        kind: EffectKind::HealthDelta {
+const OPTION_LEAVE_PAID: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(KNOWING_SKULL_COST_LEAVE),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];

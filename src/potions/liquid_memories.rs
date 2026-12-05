@@ -1,8 +1,8 @@
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::potions::PotionTemplate;
 use crate::types::CardPile;
 use crate::types::CostScope;
@@ -14,33 +14,31 @@ pub static LIQUID_MEMORIES: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Uncommon,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
-        kind: EffectKind::CardMove {
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::CardMove {
             card_pile: CardPile::Hand,
             cost_zero: Some(CostScope::Turn),
         },
-        id_source: None,
-        target: Target::Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDiscard,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        }),
     }],
 };
 // Doubled
 pub static LIQUID_MEMORIES_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
-        kind: EffectKind::CardMove {
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::CardMove {
             card_pile: CardPile::Hand,
             cost_zero: Some(CostScope::Turn),
         },
-        id_source: None,
-        target: Target::Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDiscard,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 2 },
-        },
+        }),
     }],
     ..LIQUID_MEMORIES
 };

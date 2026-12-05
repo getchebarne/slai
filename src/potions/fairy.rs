@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
@@ -15,8 +15,8 @@ pub static FAIRY: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: true,
     doubled: false,
-    effects: &[Effect {
-        kind: EffectKind::HealthDelta {
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 30,
@@ -25,15 +25,14 @@ pub static FAIRY: PotionTemplate = PotionTemplate {
                 read_at: ReadAt::Now,
             },
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static FAIRY_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
-        kind: EffectKind::HealthDelta {
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 60,
@@ -42,8 +41,7 @@ pub static FAIRY_DOUBLED: PotionTemplate = PotionTemplate {
                 read_at: ReadAt::Now,
             },
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
     ..FAIRY
 };

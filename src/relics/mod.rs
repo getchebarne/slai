@@ -150,7 +150,15 @@ mod wrist_blade;
 
 use strum::EnumCount;
 
-use crate::effect::Effect;
+use crate::consts::MAX_EFFECTS_PER_RELIC_COMBAT_END;
+use crate::consts::MAX_EFFECTS_PER_RELIC_COMBAT_START;
+use crate::consts::MAX_EFFECTS_PER_RELIC_COUNTER;
+use crate::consts::MAX_EFFECTS_PER_RELIC_ON_PICKUP;
+use crate::consts::MAX_EFFECTS_PER_RELIC_ON_REST;
+use crate::consts::MAX_EFFECTS_PER_RELIC_TURN_END;
+use crate::consts::MAX_EFFECTS_PER_RELIC_TURN_START;
+use crate::effect::EffectTemplate;
+use crate::effect::effects_from_templates;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -429,6 +437,25 @@ const _: () = {
     }
 };
 
+// Every Relic's lists fit an Entity's arrays
+const _: () = {
+    let mut idx = 0;
+    while idx < ALL_RELICS.len() {
+        let relic = ALL_RELICS[idx];
+        assert!(
+            relic.effect_templates_combat_start.len() <= MAX_EFFECTS_PER_RELIC_COMBAT_START
+                && relic.effect_templates_turn_start.len() <= MAX_EFFECTS_PER_RELIC_TURN_START
+                && relic.effect_templates_turn_end.len() <= MAX_EFFECTS_PER_RELIC_TURN_END
+                && relic.effect_templates_combat_end.len() <= MAX_EFFECTS_PER_RELIC_COMBAT_END
+                && relic.effect_templates_pickup.len() <= MAX_EFFECTS_PER_RELIC_ON_PICKUP
+                && relic.effect_templates_rest.len() <= MAX_EFFECTS_PER_RELIC_ON_REST
+                && relic.effect_templates_counter.len() <= MAX_EFFECTS_PER_RELIC_COUNTER,
+            "A Relic's list is longer than its Entity array"
+        );
+        idx += 1;
+    }
+};
+
 const fn relic_tier_eq(lhs: RelicTier, rhs: RelicTier) -> bool {
     lhs as u8 == rhs as u8
 }
@@ -479,13 +506,13 @@ pub struct RelicTemplate {
     pub tier: RelicTier,
     pub counter_init: i16,
     pub counter_reset: i16, // Threshold the counter fires at; 0 = no firing counter
-    pub effects_combat_start: &'static [Effect],
-    pub effects_turn_start: &'static [Effect],
-    pub effects_turn_end: &'static [Effect],
-    pub effects_combat_end: &'static [Effect],
-    pub effects_pickup: &'static [Effect],
-    pub effects_rest: &'static [Effect],
-    pub effects_counter: &'static [Effect],
+    pub effect_templates_combat_start: &'static [EffectTemplate],
+    pub effect_templates_turn_start: &'static [EffectTemplate],
+    pub effect_templates_turn_end: &'static [EffectTemplate],
+    pub effect_templates_combat_end: &'static [EffectTemplate],
+    pub effect_templates_pickup: &'static [EffectTemplate],
+    pub effect_templates_rest: &'static [EffectTemplate],
+    pub effect_templates_counter: &'static [EffectTemplate],
 }
 
 pub const fn instance_relic_from_template(template: &RelicTemplate) -> Entity {
@@ -495,14 +522,21 @@ pub const fn instance_relic_from_template(template: &RelicTemplate) -> Entity {
         relic_tier: template.tier,
         relic_counter: template.counter_init,
         relic_used_up: false,
-        relic_effects_combat_start: template.effects_combat_start,
-        relic_effects_turn_start: template.effects_turn_start,
-        relic_effects_turn_end: template.effects_turn_end,
-        relic_effects_combat_end: template.effects_combat_end,
-        relic_effects_on_rest: template.effects_rest,
-        relic_effects_on_pickup: template.effects_pickup,
+        relic_effects_combat_start: effects_from_templates(template.effect_templates_combat_start),
+        relic_effects_combat_start_len: template.effect_templates_combat_start.len() as u8,
+        relic_effects_turn_start: effects_from_templates(template.effect_templates_turn_start),
+        relic_effects_turn_start_len: template.effect_templates_turn_start.len() as u8,
+        relic_effects_turn_end: effects_from_templates(template.effect_templates_turn_end),
+        relic_effects_turn_end_len: template.effect_templates_turn_end.len() as u8,
+        relic_effects_combat_end: effects_from_templates(template.effect_templates_combat_end),
+        relic_effects_combat_end_len: template.effect_templates_combat_end.len() as u8,
+        relic_effects_on_rest: effects_from_templates(template.effect_templates_rest),
+        relic_effects_on_rest_len: template.effect_templates_rest.len() as u8,
+        relic_effects_on_pickup: effects_from_templates(template.effect_templates_pickup),
+        relic_effects_on_pickup_len: template.effect_templates_pickup.len() as u8,
         relic_counter_reset: template.counter_reset,
-        relic_effects_counter: template.effects_counter,
+        relic_effects_counter: effects_from_templates(template.effect_templates_counter),
+        relic_effects_counter_len: template.effect_templates_counter.len() as u8,
         ..ENTITY_ZERO
     }
 }

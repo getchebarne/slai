@@ -1,16 +1,16 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::types::CardName;
 use crate::types::CardPile;
 use crate::types::MonsterKind;
@@ -18,25 +18,28 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Every move ends with Intangible 1 on Nemesis, unless it already holds Intangible
-const EFFECT_INTANGIBLE_GAIN: Effect = Effect {
-    kind: EffectKind::ModifierDelta {
-        kind: ModifierKind::Intangible,
+const EFFECT_INTANGIBLE_GAIN: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::ModifierDelta {
+        modifier_kind: ModifierKind::Intangible,
         stacks: 1,
     },
-    id_source: None,
-    target: Target::Resolve {
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::Source,
         filters: &[CandidateFilter::NotIntangible],
         selection_kind: SelectionKind::All,
-    },
+    }),
 };
 
-const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) -> Move {
-    make_move(
+const fn move_attack_intangible(
+    name: &'static str,
+    damage: u16,
+    instances: u8,
+) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[
-            Effect {
-                kind: EffectKind::DamagePhysical {
+            EffectTemplate {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: instances as u16,
                     lifesteal: false,
@@ -44,8 +47,7 @@ const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) 
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
             EFFECT_INTANGIBLE_GAIN,
         ],
@@ -53,19 +55,18 @@ const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) 
     )
 }
 
-const fn move_tri_burn(count: u16) -> Move {
-    make_move(
+const fn move_tri_burn(count: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Tri Burn",
         &[
-            Effect {
-                kind: EffectKind::CardAdd {
+            EffectTemplate {
+                effect_kind: EffectKind::CardAdd {
                     card_name: CardName::Burn,
                     card_pile: CardPile::Discard,
                     count,
                     upgraded: false,
                 },
-                id_source: None,
-                target: Target::Direct(None),
+                target_rule: None,
             },
             EFFECT_INTANGIBLE_GAIN,
         ],
@@ -73,15 +74,15 @@ const fn move_tri_burn(count: u16) -> Move {
     )
 }
 
-static MOVE_TRI_ATTACK_6: Move = move_attack_intangible("Tri Attack", 6, 3);
-static MOVE_TRI_ATTACK_7: Move = move_attack_intangible("Tri Attack", 7, 3);
-static MOVE_SCYTHE: Move = move_attack_intangible("Scythe", 45, 1);
-static MOVE_TRI_BURN_3: Move = move_tri_burn(3);
-static MOVE_TRI_BURN_5: Move = move_tri_burn(5);
+static MOVE_TRI_ATTACK_6: MonsterMoveTemplate = move_attack_intangible("Tri Attack", 6, 3);
+static MOVE_TRI_ATTACK_7: MonsterMoveTemplate = move_attack_intangible("Tri Attack", 7, 3);
+static MOVE_SCYTHE: MonsterMoveTemplate = move_attack_intangible("Scythe", 45, 1);
+static MOVE_TRI_BURN_3: MonsterMoveTemplate = move_tri_burn(3);
+static MOVE_TRI_BURN_5: MonsterMoveTemplate = move_tri_burn(5);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_TRI_ATTACK_6, MOVE_SCYTHE, MOVE_TRI_BURN_3];
-static MOVES_ASC3: [Move; 3] = [MOVE_TRI_ATTACK_7, MOVE_SCYTHE, MOVE_TRI_BURN_3];
-static MOVES_ASC18: [Move; 3] = [MOVE_TRI_ATTACK_7, MOVE_SCYTHE, MOVE_TRI_BURN_5];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_TRI_ATTACK_6, MOVE_SCYTHE, MOVE_TRI_BURN_3];
+static MOVES_ASC3: [MonsterMoveTemplate; 3] = [MOVE_TRI_ATTACK_7, MOVE_SCYTHE, MOVE_TRI_BURN_3];
+static MOVES_ASC18: [MonsterMoveTemplate; 3] = [MOVE_TRI_ATTACK_7, MOVE_SCYTHE, MOVE_TRI_BURN_5];
 
 const IDX_MOVE_TRI_ATTACK: usize = 0;
 const IDX_MOVE_SCYTHE: usize = 1;

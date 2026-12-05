@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -22,13 +22,12 @@ pub static APPARITION: CardTemplate = make_card_template(
     true,
     true,
     false,
-    &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Intangible,
+    &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Intangible,
             stacks: 1,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],

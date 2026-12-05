@@ -1,7 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_DECK_PURGE_SELECT_1;
 use crate::events::EFFECT_EVENT_CLOSE;
 use crate::events::EFFECT_EVENT_CONSUME;
@@ -16,14 +15,13 @@ use crate::types::DeltaSign;
 pub const BEGGAR_COST_PURGE: u16 = 75;
 
 // Give: 75 gold buys a Card purge; consume after the cost, so the selection lands over the spent event, and close once it resolves
-const OPTION_GIVE: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_GIVE: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(BEGGAR_COST_PURGE),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
     EFFECT_DECK_PURGE_SELECT_1,

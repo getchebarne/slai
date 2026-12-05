@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -21,10 +21,9 @@ pub static FINISHER: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::DamageFinisher { damage: 6 },
-        id_source: None,
-        target: TARGET_MONSTER_SELECTED,
+    &[EffectTemplate {
+        effect_kind: EffectKind::DamageFinisher { damage: 6 },
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -33,10 +32,10 @@ pub static FINISHER: CardTemplate = make_card_template(
 // Upgraded
 pub static FINISHER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = FINISHER.effects_play;
-        effects[0].kind = EffectKind::DamageFinisher { damage: 8 }; // +2 damage
-        effects
+    effect_templates_play: {
+        let mut effect_templates = FINISHER.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamageFinisher { damage: 8 }; // +2 damage
+        effect_templates
     },
     ..FINISHER
 };

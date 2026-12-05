@@ -13,20 +13,24 @@ pub fn process_effect_poison_tick(id_target: Option<usize>, state: &mut GameStat
     // Executes in reverse:
     //     1. HealthDelta (a kill still holds every stack for The Specimen)
     //     2. ModifierDelta Poison -1
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Poison,
-            stacks: -1,
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Poison,
+                stacks: -1,
+            },
+            target: Some(Target::Direct(id_target)),
         },
-        id_source: None,
-        target: Target::Direct(Some(id_target)),
-    });
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::HealthDelta {
-            sign: DeltaSign::Loss,
-            amount: Amount::Absolute(amount),
+    ));
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::HealthDelta {
+                sign: DeltaSign::Loss,
+                amount: Amount::Absolute(amount),
+            },
+            target: Some(Target::Direct(id_target)),
         },
-        id_source: None,
-        target: Target::Direct(Some(id_target)),
-    });
+    ));
 }

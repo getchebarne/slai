@@ -22,17 +22,19 @@ pub fn process_effect_damage_finisher(
     let id_target = id_target.expect("DamageFinisher requires id_target");
     let num_attacks = this_turn_attacks.saturating_sub(1);
     if num_attacks > 0 {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::DamagePhysical {
-                amount: damage,
-                instances: num_attacks,
-                lifesteal: false,
-                if_poisoned: false,
-                block_from_hit: false,
-                scaled_at: ScaledAt::Now,
-            },
+        state.effect_queue.push_front((
             id_source,
-            target: Target::Direct(Some(id_target)),
-        });
+            Effect {
+                effect_kind: EffectKind::DamagePhysical {
+                    amount: damage,
+                    instances: num_attacks,
+                    lifesteal: false,
+                    if_poisoned: false,
+                    block_from_hit: false,
+                    scaled_at: ScaledAt::Now,
+                },
+                target: Some(Target::Direct(id_target)),
+            },
+        ));
     }
 }

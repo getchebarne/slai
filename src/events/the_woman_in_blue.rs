@@ -1,11 +1,10 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::RewardRollTrigger;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -13,45 +12,43 @@ use crate::events::make_event_option_template;
 use crate::game::GameState;
 use crate::types::DeltaSign;
 
-const fn buy(cost: u16, count: u8) -> [Effect; 3] {
+const fn buy(cost: u16, count: u8) -> [EffectTemplate; 3] {
     [
-        Effect {
-            kind: EffectKind::GoldDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(cost),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
         // Consume first: the staged Reward overlays this frame until RoomExit
         EFFECT_EVENT_CONSUME,
-        Effect {
-            kind: EffectKind::RewardRollPotions {
+        EffectTemplate {
+            effect_kind: EffectKind::RewardRollPotions {
                 count,
                 trigger: RewardRollTrigger::WomanInBlue,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
     ]
 }
 
 // Buy one Potion: 20 gold
-const OPTION_BUY_1: [Effect; 3] = buy(20, 1);
+const OPTION_BUY_1: [EffectTemplate; 3] = buy(20, 1);
 
 // Buy two Potions: 30 gold
-const OPTION_BUY_2: [Effect; 3] = buy(30, 2);
+const OPTION_BUY_2: [EffectTemplate; 3] = buy(30, 2);
 
 // Buy three Potions: 40 gold
-const OPTION_BUY_3: [Effect; 3] = buy(40, 3);
+const OPTION_BUY_3: [EffectTemplate; 3] = buy(40, 3);
 
 // Leave: free below A15; costs ceil(5% max HP) at A15+
-const OPTION_LEAVE_BASE: &[Effect] = &[EFFECT_EVENT_CONSUME];
+const OPTION_LEAVE_BASE: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME];
 
 // Leave at A15+: costs 5% of the max HP when chosen, not at the open
-const OPTION_LEAVE_A15: &[Effect] = &[
-    Effect {
-        kind: EffectKind::HealthDelta {
+const OPTION_LEAVE_A15: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Relative {
                 numerator: 1,
@@ -60,8 +57,7 @@ const OPTION_LEAVE_A15: &[Effect] = &[
                 read_at: ReadAt::Now,
             },
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];

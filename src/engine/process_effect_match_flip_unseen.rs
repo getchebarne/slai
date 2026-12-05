@@ -20,9 +20,11 @@ pub fn process_effect_match_flip_unseen(state: &mut GameState) {
     // The board is shuffled, so the next unseen Card is as good as any
     let id_card = state.event.id_card_match_unseen.remove(0);
     state.event.id_card_pile_event_roll.push(id_card);
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::MatchFlipSeen,
-        id_source: None,
-        target: Target::Direct(Some(id_card)),
-    });
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::MatchFlipSeen,
+            target: Some(Target::Direct(id_card)),
+        },
+    ));
 }

@@ -1,5 +1,5 @@
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
@@ -7,14 +7,14 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_STAB_12: Move = move_attack("Stab", 12, 1);
-static MOVE_STAB_13: Move = move_attack("Stab", 13, 1);
-static MOVE_RAKE_7_W1: Move = move_attack_debuff("Rake", 7, ModifierKind::Weak, 1);
-static MOVE_RAKE_8_W1: Move = move_attack_debuff("Rake", 8, ModifierKind::Weak, 1);
-static MOVE_RAKE_8_W2: Move = move_attack_debuff("Rake", 8, ModifierKind::Weak, 2);
-static MOVES_ASC0: [Move; 2] = [MOVE_STAB_12, MOVE_RAKE_7_W1];
-static MOVES_ASC2: [Move; 2] = [MOVE_STAB_13, MOVE_RAKE_8_W1];
-static MOVES_ASC17: [Move; 2] = [MOVE_STAB_13, MOVE_RAKE_8_W2];
+static MOVE_STAB_12: MonsterMoveTemplate = move_attack("Stab", 12, 1);
+static MOVE_STAB_13: MonsterMoveTemplate = move_attack("Stab", 13, 1);
+static MOVE_RAKE_7_W1: MonsterMoveTemplate = move_attack_debuff("Rake", 7, ModifierKind::Weak, 1);
+static MOVE_RAKE_8_W1: MonsterMoveTemplate = move_attack_debuff("Rake", 8, ModifierKind::Weak, 1);
+static MOVE_RAKE_8_W2: MonsterMoveTemplate = move_attack_debuff("Rake", 8, ModifierKind::Weak, 2);
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_STAB_12, MOVE_RAKE_7_W1];
+static MOVES_ASC2: [MonsterMoveTemplate; 2] = [MOVE_STAB_13, MOVE_RAKE_8_W1];
+static MOVES_ASC17: [MonsterMoveTemplate; 2] = [MOVE_STAB_13, MOVE_RAKE_8_W2];
 
 const IDX_MOVE_STAB: usize = 0;
 const IDX_MOVE_RAKE: usize = 1;

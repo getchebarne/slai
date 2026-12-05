@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
@@ -17,21 +17,20 @@ pub static LEES_WAFFLE: RelicTemplate = RelicTemplate {
     tier: RelicTier::Shop,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[
-        Effect {
-            kind: EffectKind::MaxHealthDelta {
+    effect_templates_combat_start: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[
+        EffectTemplate {
+            effect_kind: EffectKind::MaxHealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(7),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::HealthDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Relative {
                     numerator: 1,
@@ -40,10 +39,9 @@ pub static LEES_WAFFLE: RelicTemplate = RelicTemplate {
                     read_at: ReadAt::Now,
                 },
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };

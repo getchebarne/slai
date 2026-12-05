@@ -1,6 +1,6 @@
 use crate::consts::MAX_MONSTER_MOVES;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
@@ -9,12 +9,12 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_ATTACK_7: Move = move_attack("Attack", 7, 1);
-static MOVE_ATTACK_9: Move = move_attack("Attack", 9, 1);
-static MOVE_BUFF: Move = move_buff("Buff", ModifierKind::Thorns, 2);
+static MOVE_ATTACK_7: MonsterMoveTemplate = move_attack("Attack", 7, 1);
+static MOVE_ATTACK_9: MonsterMoveTemplate = move_attack("Attack", 9, 1);
+static MOVE_BUFF: MonsterMoveTemplate = move_buff("Buff", ModifierKind::Thorns, 2);
 
-static MOVES_ASC0: [Move; 2] = [MOVE_ATTACK_7, MOVE_BUFF];
-static MOVES_ASC2: [Move; 2] = [MOVE_ATTACK_9, MOVE_BUFF];
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_ATTACK_7, MOVE_BUFF];
+static MOVES_ASC2: [MonsterMoveTemplate; 2] = [MOVE_ATTACK_9, MOVE_BUFF];
 
 const IDX_MOVE_ATTACK: usize = 0;
 const IDX_MOVE_BUFF: usize = 1;

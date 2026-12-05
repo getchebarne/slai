@@ -32,21 +32,27 @@ pub fn process_effect_card_play_from_card_pile_draw_top(
         //     1. ShuffleRelicHooks
         //     2. ShuffleCardPileDiscardIntoCardPileDraw
         //     3. CardPlayFromCardPileDrawTop (re-queued)
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardPlayFromCardPileDrawTop,
-            id_source: None,
-            target: Target::Direct(id_target),
-        });
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::ShuffleCardPileDiscardIntoCardPileDraw,
-            id_source: None,
-            target: Target::Direct(None),
-        });
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::ShuffleRelicHooks,
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardPlayFromCardPileDrawTop,
+                target: id_target.map(Target::Direct),
+            },
+        ));
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ShuffleCardPileDiscardIntoCardPileDraw,
+                target: None,
+            },
+        ));
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ShuffleRelicHooks,
+                target: None,
+            },
+        ));
         return;
     }
 

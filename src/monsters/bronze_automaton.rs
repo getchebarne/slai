@@ -1,90 +1,86 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
 // Spawn Orbs: one Orb on each side of the Automaton's slot 1
-static MOVE_SPAWN_ORBS: Move = make_move(
+static MOVE_SPAWN_ORBS: MonsterMoveTemplate = make_monster_move_template(
     "Spawn Orbs",
     &[
-        Effect {
-            kind: EffectKind::MonsterSpawn {
+        EffectTemplate {
+            effect_kind: EffectKind::MonsterSpawn {
                 name: MonsterName::BronzeOrb,
                 minion: false,
                 slot: 0,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::MonsterSpawn {
+        EffectTemplate {
+            effect_kind: EffectKind::MonsterSpawn {
                 name: MonsterName::BronzeOrb,
                 minion: false,
                 slot: 2,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
     ],
     IntentKind::Unknown,
 );
-static MOVE_STUNNED: Move = make_move("Stunned", &[], IntentKind::Stunned);
-static MOVE_FLAIL_7: Move = move_attack("Flail", 7, 2);
-static MOVE_FLAIL_8: Move = move_attack("Flail", 8, 2);
-static MOVE_HYPER_BEAM_45: Move = move_attack("Hyper Beam", 45, 1);
-static MOVE_HYPER_BEAM_50: Move = move_attack("Hyper Beam", 50, 1);
+static MOVE_STUNNED: MonsterMoveTemplate =
+    make_monster_move_template("Stunned", &[], IntentKind::Stunned);
+static MOVE_FLAIL_7: MonsterMoveTemplate = move_attack("Flail", 7, 2);
+static MOVE_FLAIL_8: MonsterMoveTemplate = move_attack("Flail", 8, 2);
+static MOVE_HYPER_BEAM_45: MonsterMoveTemplate = move_attack("Hyper Beam", 45, 1);
+static MOVE_HYPER_BEAM_50: MonsterMoveTemplate = move_attack("Hyper Beam", 50, 1);
 
 // Boost: block, then Strength
-const fn move_boost(block: u16, strength: i16) -> Move {
-    make_move(
+const fn move_boost(block: u16, strength: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Boost",
         &[
-            Effect {
-                kind: EffectKind::BlockGain { amount: block },
-                id_source: None,
-                target: TARGET_SOURCE,
+            EffectTemplate {
+                effect_kind: EffectKind::BlockGain { amount: block },
+                target_rule: Some(TARGET_SOURCE),
             },
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target_rule: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::BlockBuff,
     )
 }
 
-static MOVE_BOOST_9_3: Move = move_boost(9, 3);
-static MOVE_BOOST_9_4: Move = move_boost(9, 4);
-static MOVE_BOOST_12_4: Move = move_boost(12, 4);
+static MOVE_BOOST_9_3: MonsterMoveTemplate = move_boost(9, 3);
+static MOVE_BOOST_9_4: MonsterMoveTemplate = move_boost(9, 4);
+static MOVE_BOOST_12_4: MonsterMoveTemplate = move_boost(12, 4);
 
-static MOVES_ASC0: [Move; 5] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 5] = [
     MOVE_SPAWN_ORBS,
     MOVE_FLAIL_7,
     MOVE_BOOST_9_3,
     MOVE_HYPER_BEAM_45,
     MOVE_STUNNED,
 ];
-static MOVES_ASC4: [Move; 5] = [
+static MOVES_ASC4: [MonsterMoveTemplate; 5] = [
     MOVE_SPAWN_ORBS,
     MOVE_FLAIL_8,
     MOVE_BOOST_9_4,
     MOVE_HYPER_BEAM_50,
     MOVE_STUNNED,
 ];
-static MOVES_ASC9: [Move; 5] = [
+static MOVES_ASC9: [MonsterMoveTemplate; 5] = [
     MOVE_SPAWN_ORBS,
     MOVE_FLAIL_8,
     MOVE_BOOST_12_4,

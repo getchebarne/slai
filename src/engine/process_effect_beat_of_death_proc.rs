@@ -14,12 +14,14 @@ pub fn process_effect_beat_of_death_proc(id_target: Option<usize>, state: &mut G
     );
 
     // An unscaled hit with no source, so Torii, Thorns, Plated Armor and Painful Stabs ignore it
-    state.effect_queue.push_back(Effect {
-        kind: EffectKind::DamageDeal {
-            amount: stacks as u16,
-            lifesteal: false,
+    state.effect_queue.push_back((
+        None,
+        Effect {
+            effect_kind: EffectKind::DamageDeal {
+                amount: stacks as u16,
+                lifesteal: false,
+            },
+            target: Some(Target::Direct(state.id_character)),
         },
-        id_source: None,
-        target: Target::Direct(Some(state.id_character)),
-    });
+    ));
 }

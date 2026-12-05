@@ -1,11 +1,11 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::modifier::ModifierKind;
@@ -27,27 +27,25 @@ pub static BULLET_TIME: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::SetCostOverride {
+        EffectTemplate {
+            effect_kind: EffectKind::SetCostOverride {
                 amount: 0,
                 only_reduce: false,
                 random: false,
                 scope: CostScope::Turn,
             },
-            id_source: None,
-            target: Target::Resolve {
+            target_rule: Some(TargetRule {
                 candidate_pool: CandidatePool::CardPileHand,
                 filters: &[],
                 selection_kind: SelectionKind::All,
-            },
+            }),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::NoDraw,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::NoDraw,
                 stacks: 1,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],

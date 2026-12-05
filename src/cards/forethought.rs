@@ -2,10 +2,10 @@ use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::consts::MAX_SIZE_CARD_PILE_HAND;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -24,17 +24,16 @@ pub static FORETHOUGHT: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::CardSetupSelect {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardSetupSelect {
             free: true,
             bottom: true,
         },
-        id_source: None,
-        target: Target::Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        }),
     }],
     &[],
     &[],
@@ -43,16 +42,16 @@ pub static FORETHOUGHT: CardTemplate = make_card_template(
 // Upgraded
 pub static FORETHOUGHT_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = FORETHOUGHT.effects_play;
-        effects[0].target = Target::Resolve {
+    effect_templates_play: {
+        let mut effect_templates = FORETHOUGHT.effect_templates_play;
+        effect_templates[0].target_rule = Some(TargetRule {
             candidate_pool: CandidatePool::CardPileHand,
             filters: &[],
             selection_kind: SelectionKind::InputUpTo {
                 count: MAX_SIZE_CARD_PILE_HAND as u16,
             },
-        }; // Any number of Cards
-        effects
+        }); // Any number of Cards
+        effect_templates
     },
     ..FORETHOUGHT
 };

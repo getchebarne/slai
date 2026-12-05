@@ -1,6 +1,6 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
@@ -12,14 +12,15 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_SLIME_TACKLE_11: Move =
+static MOVE_SLIME_TACKLE_11: MonsterMoveTemplate =
     move_attack_card_add("Corrosive Spit", 11, CardName::Slimed, 2, false);
-static MOVE_SLIME_TACKLE_12: Move =
+static MOVE_SLIME_TACKLE_12: MonsterMoveTemplate =
     move_attack_card_add("Corrosive Spit", 12, CardName::Slimed, 2, false);
-static MOVE_HEAVY_TACKLE_16: Move = move_attack("Tackle", 16, 1);
-static MOVE_HEAVY_TACKLE_18: Move = move_attack("Tackle", 18, 1);
-static MOVE_LICK: Move = move_debuff("Lick", ModifierKind::Weak, 2, IntentKind::Debuff);
-static MOVE_SPLIT: Move = move_split(
+static MOVE_HEAVY_TACKLE_16: MonsterMoveTemplate = move_attack("Tackle", 16, 1);
+static MOVE_HEAVY_TACKLE_18: MonsterMoveTemplate = move_attack("Tackle", 18, 1);
+static MOVE_LICK: MonsterMoveTemplate =
+    move_debuff("Lick", ModifierKind::Weak, 2, IntentKind::Debuff);
+static MOVE_SPLIT: MonsterMoveTemplate = move_split(
     "Split",
     MonsterName::SlimeAcidMedium,
     -1,
@@ -27,13 +28,13 @@ static MOVE_SPLIT: Move = move_split(
     0,
 );
 
-static MOVES_ASC0: [Move; 4] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 4] = [
     MOVE_SLIME_TACKLE_11,
     MOVE_HEAVY_TACKLE_16,
     MOVE_LICK,
     MOVE_SPLIT,
 ];
-static MOVES_ASC2: [Move; 4] = [
+static MOVES_ASC2: [MonsterMoveTemplate; 4] = [
     MOVE_SLIME_TACKLE_12,
     MOVE_HEAVY_TACKLE_18,
     MOVE_LICK,

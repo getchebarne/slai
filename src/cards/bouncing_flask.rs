@@ -1,10 +1,10 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::modifier::ModifierKind;
@@ -13,17 +13,16 @@ use crate::types::CardKind;
 use crate::types::CardName;
 use crate::types::CardRarity;
 
-const BOUNCE: Effect = Effect {
-    kind: EffectKind::ModifierDelta {
-        kind: ModifierKind::Poison,
+const BOUNCE: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::ModifierDelta {
+        modifier_kind: ModifierKind::Poison,
         stacks: 3,
     },
-    id_source: None,
-    target: Target::Resolve {
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::Monsters,
         filters: &[],
         selection_kind: SelectionKind::Random { count: 1 },
-    },
+    }),
 };
 
 pub static BOUNCING_FLASK: CardTemplate = make_card_template(
@@ -45,11 +44,11 @@ pub static BOUNCING_FLASK: CardTemplate = make_card_template(
 // Upgraded: one more bounce
 pub static BOUNCING_FLASK_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BOUNCING_FLASK.effects_play;
-        effects[3] = BOUNCE; // +1 bounce
-        effects
+    effect_templates_play: {
+        let mut effect_templates = BOUNCING_FLASK.effect_templates_play;
+        effect_templates[3] = BOUNCE; // +1 bounce
+        effect_templates
     },
-    effects_play_len: 4,
+    effect_templates_play_len: 4,
     ..BOUNCING_FLASK
 };

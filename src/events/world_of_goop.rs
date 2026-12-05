@@ -1,10 +1,9 @@
 use rand::Rng;
 
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -19,36 +18,33 @@ const GOLD_LOSS_MIN_A15: u16 = 35;
 const GOLD_LOSS_MAX_A15: u16 = 75;
 
 // Gather; the loss lands last, so a lethal Gather still pays and closes
-const OPTION_GATHER: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_GATHER: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(75),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
-    Effect {
-        kind: EffectKind::HealthDelta {
+    EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(11),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     },
 ];
 
 // Leave: forfeit the gold rolled on entry
-const fn leave(gold: u16) -> [Effect; 2] {
+const fn leave(gold: u16) -> [EffectTemplate; 2] {
     [
-        Effect {
-            kind: EffectKind::GoldDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(gold),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
     ]
@@ -64,8 +60,8 @@ const fn eots<const N: usize>() -> [EventOptionTemplate; N] {
     let mut eots = [make_event_option_template(OPTION_GATHER); N];
     let mut idx = IDX_LEAVE;
     while idx < N {
-        let option_leave = leave((idx - IDX_LEAVE) as u16);
-        eots[idx] = make_event_option_template(&option_leave);
+        let effect_templates = leave((idx - IDX_LEAVE) as u16);
+        eots[idx] = make_event_option_template(&effect_templates);
         idx += 1;
     }
     eots

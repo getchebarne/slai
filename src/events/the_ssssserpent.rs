@@ -1,7 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -12,38 +11,36 @@ use crate::types::CardPile;
 use crate::types::DeltaSign;
 
 // Agree: -25 gold gain at A15
-const fn agree(gold: u16) -> [Effect; 3] {
+const fn agree(gold: u16) -> [EffectTemplate; 3] {
     [
-        Effect {
-            kind: EffectKind::GoldDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Gain,
                 amount: Amount::Absolute(gold),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::CardAdd {
+        EffectTemplate {
+            effect_kind: EffectKind::CardAdd {
                 card_name: CardName::Doubt,
                 card_pile: CardPile::Deck,
                 count: 1,
                 upgraded: false,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
     ]
 }
 
 // Agree: 175 gold for a Curse of the Bell
-const OPTION_AGREE_BASE: [Effect; 3] = agree(175);
+const OPTION_AGREE_BASE: [EffectTemplate; 3] = agree(175);
 
 // Agree at A15+: only 150 gold
-const OPTION_AGREE_A15: [Effect; 3] = agree(150);
+const OPTION_AGREE_A15: [EffectTemplate; 3] = agree(150);
 
 // Disagree
-const OPTION_DISAGREE: &[Effect] = &[EFFECT_EVENT_CONSUME];
+const OPTION_DISAGREE: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME];
 
 static EOTS_BASE: &[EventOptionTemplate] = &[
     make_event_option_template(&OPTION_AGREE_BASE),

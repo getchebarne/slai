@@ -1,11 +1,11 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
@@ -15,34 +15,32 @@ use rand::Rng;
 pub const MALLEABLE_BASE: i16 = 3;
 
 // Enfeebling Spores: Frail and Weak together
-static MOVE_SPORES: Move = make_move(
+static MOVE_SPORES: MonsterMoveTemplate = make_monster_move_template(
     "Enfeebling Spores",
     &[
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Frail,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Frail,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::DebuffPowerful,
 );
 
-static MOVE_CHOMP_7: Move = move_attack("Chomp", 7, 3);
-static MOVE_CHOMP_8: Move = move_attack("Chomp", 8, 3);
+static MOVE_CHOMP_7: MonsterMoveTemplate = move_attack("Chomp", 7, 3);
+static MOVE_CHOMP_8: MonsterMoveTemplate = move_attack("Chomp", 8, 3);
 
-static MOVES_ASC0: [Move; 2] = [MOVE_CHOMP_7, MOVE_SPORES];
-static MOVES_ASC2: [Move; 2] = [MOVE_CHOMP_8, MOVE_SPORES];
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_CHOMP_7, MOVE_SPORES];
+static MOVES_ASC2: [MonsterMoveTemplate; 2] = [MOVE_CHOMP_8, MOVE_SPORES];
 
 const IDX_MOVE_CHOMP: usize = 0;
 const IDX_MOVE_SPORES: usize = 1;

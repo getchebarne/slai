@@ -1,12 +1,12 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
@@ -16,11 +16,11 @@ use rand::Rng;
 
 const PLATED_ARMOR_START: i16 = 14;
 
-const fn move_suck(damage: u16) -> Move {
-    make_move(
+const fn move_suck(damage: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Suck",
-        &[Effect {
-            kind: EffectKind::DamagePhysical {
+        &[EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: damage,
                 instances: 1,
                 lifesteal: true,
@@ -28,28 +28,28 @@ const fn move_suck(damage: u16) -> Move {
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         }],
         IntentKind::AttackBuff,
     )
 }
 
-static MOVE_FELL_18: Move = move_attack_debuff("Fell", 18, ModifierKind::Frail, 2);
-static MOVE_FELL_21: Move = move_attack_debuff("Fell", 21, ModifierKind::Frail, 2);
-static MOVE_DOUBLE_STRIKE_6: Move = move_attack("Double Strike", 6, 2);
-static MOVE_DOUBLE_STRIKE_7: Move = move_attack("Double Strike", 7, 2);
-static MOVE_SUCK_10: Move = move_suck(10);
-static MOVE_SUCK_12: Move = move_suck(12);
-static MOVE_STUNNED: Move = make_move("Stunned", &[], IntentKind::Stunned);
+static MOVE_FELL_18: MonsterMoveTemplate = move_attack_debuff("Fell", 18, ModifierKind::Frail, 2);
+static MOVE_FELL_21: MonsterMoveTemplate = move_attack_debuff("Fell", 21, ModifierKind::Frail, 2);
+static MOVE_DOUBLE_STRIKE_6: MonsterMoveTemplate = move_attack("Double Strike", 6, 2);
+static MOVE_DOUBLE_STRIKE_7: MonsterMoveTemplate = move_attack("Double Strike", 7, 2);
+static MOVE_SUCK_10: MonsterMoveTemplate = move_suck(10);
+static MOVE_SUCK_12: MonsterMoveTemplate = move_suck(12);
+static MOVE_STUNNED: MonsterMoveTemplate =
+    make_monster_move_template("Stunned", &[], IntentKind::Stunned);
 
-static MOVES_ASC0: [Move; 4] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 4] = [
     MOVE_FELL_18,
     MOVE_DOUBLE_STRIKE_6,
     MOVE_SUCK_10,
     MOVE_STUNNED,
 ];
-static MOVES_ASC2: [Move; 4] = [
+static MOVES_ASC2: [MonsterMoveTemplate; 4] = [
     MOVE_FELL_21,
     MOVE_DOUBLE_STRIKE_7,
     MOVE_SUCK_12,

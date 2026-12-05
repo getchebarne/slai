@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -22,13 +22,12 @@ pub static SADISTIC_NATURE: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::SadisticNature,
+    &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::SadisticNature,
             stacks: 5,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
     &[],
     &[],
@@ -37,13 +36,13 @@ pub static SADISTIC_NATURE: CardTemplate = make_card_template(
 // Upgraded
 pub static SADISTIC_NATURE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = SADISTIC_NATURE.effects_play;
-        effects[0].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::SadisticNature,
+    effect_templates_play: {
+        let mut effect_templates = SADISTIC_NATURE.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::SadisticNature,
             stacks: 7, // +2 stacks
         };
-        effects
+        effect_templates
     },
     ..SADISTIC_NATURE
 };

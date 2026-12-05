@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -22,15 +21,14 @@ pub static BLADE_DANCE: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::CardAdd {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,
             count: 3,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }],
     &[],
     &[],
@@ -39,15 +37,15 @@ pub static BLADE_DANCE: CardTemplate = make_card_template(
 // Upgraded
 pub static BLADE_DANCE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = BLADE_DANCE.effects_play;
-        effects[0].kind = EffectKind::CardAdd {
+    effect_templates_play: {
+        let mut effect_templates = BLADE_DANCE.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::CardAdd {
             card_name: CardName::Shiv,
             card_pile: CardPile::Hand,
             count: 4, // +1 shiv
             upgraded: false,
         };
-        effects
+        effect_templates
     },
     ..BLADE_DANCE
 };

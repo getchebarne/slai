@@ -10,13 +10,15 @@ use crate::utils::has_relic;
 pub fn process_effect_philosopher_stone_proc(id_target: Option<usize>, state: &mut GameState) {
     let id_monster = id_target.expect("PhilosopherStoneProc requires id_target");
     if has_relic(&state.id_relics, RelicName::PhilosopherStone) {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
-                stacks: 1,
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
+                    stacks: 1,
+                },
+                target: Some(Target::Direct(id_monster)),
             },
-            id_source: None,
-            target: Target::Direct(Some(id_monster)),
-        });
+        ));
     }
 }

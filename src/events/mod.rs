@@ -50,19 +50,20 @@ mod winding_halls;
 mod wing_statue;
 mod world_of_goop;
 
-use crate::consts::MAX_EFFECTS_PER_EVENT_OPTION;
+use crate::consts::MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION;
 use crate::consts::RELIC_GRANT_TH_COMMON;
 use crate::consts::RELIC_GRANT_TH_UNCOMMON;
 use crate::effect::Amount;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::EFFECT_ZERO;
-use crate::effect::Effect;
+use crate::effect::EFFECT_TEMPLATE_ZERO;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RelicRoll;
 use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
+use crate::effect::TargetRule;
+use crate::effect::effects_from_templates;
 use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
@@ -83,89 +84,83 @@ pub use the_joust::JOUST_PAYOUT_MURDERER;
 pub use the_joust::JOUST_PAYOUT_OWNER;
 pub use the_joust::JOUST_STAKE;
 
-pub const EFFECT_DECK_PURGE_SELECT_1: Effect = Effect {
-    kind: EffectKind::CardPurge,
-    id_source: None,
-    target: Target::Resolve {
+pub const EFFECT_DECK_PURGE_SELECT_1: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::CardPurge,
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
         selection_kind: SelectionKind::Input { count: 1 },
-    },
+    }),
 };
 
-pub const EFFECT_DECK_UPGRADE_SELECT_1: Effect = Effect {
-    kind: EffectKind::CardUpgrade,
-    id_source: None,
-    target: Target::Resolve {
+pub const EFFECT_DECK_UPGRADE_SELECT_1: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::CardUpgrade,
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::Upgradeable],
         selection_kind: SelectionKind::Input { count: 1 },
-    },
+    }),
 };
 
-pub const EFFECT_DECK_TRANSFORM_SELECT_1: Effect = Effect {
-    kind: EffectKind::CardTransform { upgraded: false },
-    id_source: None,
-    target: Target::Resolve {
+pub const EFFECT_DECK_TRANSFORM_SELECT_1: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::CardTransform { upgraded: false },
+    target_rule: Some(TargetRule {
         candidate_pool: CandidatePool::CardPileDeck,
         filters: &[CandidateFilter::NotBottled, CandidateFilter::NotBoundCurse],
         selection_kind: SelectionKind::Input { count: 1 },
-    },
+    }),
 };
 
-pub const EFFECT_EVENT_ADVANCE_STAGE: Effect = Effect {
-    kind: EffectKind::EventAdvanceStage { delta: 1 },
-    id_source: None,
-    target: Target::Direct(None),
+pub const EFFECT_EVENT_ADVANCE_STAGE: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::EventAdvanceStage { delta: 1 },
+    target_rule: None,
 };
 
-pub const EFFECT_EVENT_CONSUME: Effect = Effect {
-    kind: EffectKind::EventConsume,
-    id_source: None,
-    target: Target::Direct(None),
+pub const EFFECT_EVENT_CONSUME: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::EventConsume,
+    target_rule: None,
 };
 
 // The offer's Cards leave the event's roll once the selection is made or skipped
-pub const EFFECT_CARD_PILE_EVENT_ROLL_CLEAR: Effect = Effect {
-    kind: EffectKind::CardPileEventRollClear,
-    id_source: None,
-    target: Target::Direct(None),
+pub const EFFECT_CARD_PILE_EVENT_ROLL_CLEAR: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::CardPileEventRollClear,
+    target_rule: None,
 };
 
-pub const EFFECT_EVENT_CLOSE: Effect = Effect {
-    kind: EffectKind::EventClose,
-    id_source: None,
-    target: Target::Direct(None),
+pub const EFFECT_EVENT_CLOSE: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::EventClose,
+    target_rule: None,
 };
 
 // Character HP loss, the standard Event Option cost
-pub const fn health_delta(amount: u16) -> Effect {
-    Effect {
-        kind: EffectKind::HealthDelta {
+pub const fn health_delta(amount: u16) -> EffectTemplate {
+    EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(amount),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EventOptionTemplate {
-    pub effects: [Effect; MAX_EFFECTS_PER_EVENT_OPTION],
-    pub effects_len: u8,
+    pub effect_templates: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION],
+    pub effect_templates_len: u8,
 }
 
-pub const fn make_event_option_template(effects: &[Effect]) -> EventOptionTemplate {
-    let mut owned = [EFFECT_ZERO; MAX_EFFECTS_PER_EVENT_OPTION];
+pub const fn make_event_option_template(
+    effect_templates: &[EffectTemplate],
+) -> EventOptionTemplate {
+    let mut effect_templates_padded = [EFFECT_TEMPLATE_ZERO; MAX_EFFECT_TEMPLATES_PER_EVENT_OPTION];
     let mut idx = 0;
-    while idx < effects.len() {
-        owned[idx] = effects[idx];
+    while idx < effect_templates.len() {
+        effect_templates_padded[idx] = effect_templates[idx];
         idx += 1;
     }
     EventOptionTemplate {
-        effects: owned,
-        effects_len: effects.len() as u8,
+        effect_templates: effect_templates_padded,
+        effect_templates_len: effect_templates.len() as u8,
     }
 }
 
@@ -428,7 +423,7 @@ fn card_has_damage_at_least(entity: &Entity, min_base: u16) -> bool {
         return false;
     }
     for effect in entity.card_effects_play[..entity.card_effects_play_len as usize].iter() {
-        let amount = match effect.kind {
+        let amount = match effect.effect_kind {
             EffectKind::DamagePhysical { amount, .. } => amount,
             EffectKind::SkewerProc { damage } => damage,
             _ => 0,
@@ -571,8 +566,8 @@ pub fn pools_for_act(
 const fn instance_event_option(template: &EventOptionTemplate) -> Entity {
     Entity {
         kind: EntityKind::EventOption,
-        event_option_effects: template.effects,
-        event_option_effects_len: template.effects_len,
+        event_option_effects: effects_from_templates(&template.effect_templates),
+        event_option_effects_len: template.effect_templates_len,
         ..ENTITY_ZERO
     }
 }

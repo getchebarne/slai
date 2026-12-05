@@ -47,7 +47,7 @@ pub fn process_effect_move_update(
     entity.monster_move_current = Some(move_next);
 
     // The Monster keeps its own copy of the chosen move's effects
-    let move_chosen = entity.monster_moves[move_next];
+    let move_chosen = entity.monster_moves[..entity.monster_moves_len as usize][move_next];
     entity.monster_move_effects = move_chosen.effects;
     entity.monster_move_effects_len = move_chosen.effects_len;
 
@@ -79,7 +79,7 @@ pub fn process_effect_move_update(
 
     // The locked values go into the copy
     for effect in entity.monster_move_effects[..move_chosen.effects_len as usize].iter_mut() {
-        match &mut effect.kind {
+        match &mut effect.effect_kind {
             EffectKind::DamagePhysical {
                 amount, instances, ..
             } => {
@@ -87,7 +87,7 @@ pub fn process_effect_move_update(
                 *instances = instances_locked.map_or(*instances, u16::from);
             }
             EffectKind::ModifierDelta {
-                kind: ModifierKind::ModeShift,
+                modifier_kind: ModifierKind::ModeShift,
                 stacks,
             } => *stacks += mode_shift_bonus,
             _ => {}

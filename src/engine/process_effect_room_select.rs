@@ -1,13 +1,12 @@
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::map::has_edge;
 use crate::types::Location;
 use crate::types::RelicName;
 
 pub fn process_effect_room_select(id_target: Option<usize>, state: &mut GameState) {
-    let id_room = id_target.expect("RoomSelect Direct form must have target");
+    let id_room = id_target.expect("RoomSelect requires id_target");
 
     // Wing Boots: an off-path move burns a charge (checked before the location moves)
     if let Some(id_boots) = state.id_relics[RelicName::WingBoots as usize]
@@ -24,15 +23,17 @@ pub fn process_effect_room_select(id_target: Option<usize>, state: &mut GameStat
     }
 
     let room = &state.entities[id_room];
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::RoomEnter {
-            location: Location::Overworld {
-                y: room.room_y,
-                x: room.room_x,
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::RoomEnter {
+                location: Location::Overworld {
+                    y: room.room_y,
+                    x: room.room_x,
+                },
+                landing: false,
             },
-            landing: false,
+            target: None,
         },
-        id_source: None,
-        target: Target::Direct(None),
-    });
+    ));
 }

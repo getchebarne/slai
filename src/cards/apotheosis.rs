@@ -2,10 +2,10 @@ use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -13,15 +13,14 @@ use crate::types::CardKind;
 use crate::types::CardName;
 use crate::types::CardRarity;
 
-const fn upgrade_all(pool: CandidatePool) -> Effect {
-    Effect {
-        kind: EffectKind::CardUpgrade,
-        id_source: None,
-        target: Target::Resolve {
+const fn upgrade_all(pool: CandidatePool) -> EffectTemplate {
+    EffectTemplate {
+        effect_kind: EffectKind::CardUpgrade,
+        target_rule: Some(TargetRule {
             candidate_pool: pool,
             filters: &[CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::All,
-        },
+        }),
     }
 }
 

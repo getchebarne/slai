@@ -4,7 +4,6 @@ use crate::effect::Amount;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
 use crate::effect::RelicExclusion;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::monsters::encounters::spawn_encounter_monsters;
 use crate::types::DeltaSign;
@@ -42,14 +41,16 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
     if !state.event.found_gold {
         if idx == 0 {
             state.event.found_gold = true;
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::GoldDelta {
-                    sign: DeltaSign::Gain,
-                    amount: Amount::Absolute(30),
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::GoldDelta {
+                        sign: DeltaSign::Gain,
+                        amount: Amount::Absolute(30),
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            ));
         }
         idx -= 1;
     }
@@ -61,14 +62,16 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
     }
     if !state.event.found_relic && idx == 0 {
         state.event.found_relic = true;
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::RelicGrantRandom {
-                tier: None,
-                exclusion: RelicExclusion::Screenless,
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::RelicGrantRandom {
+                    tier: None,
+                    exclusion: RelicExclusion::Screenless,
+                },
+                target: None,
             },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        ));
     }
 
     // Advance the search count (drives the chance)
@@ -76,10 +79,12 @@ pub fn process_effect_adventurer_search(state: &mut GameState) {
 
     // All rewards found: the event is over
     if state.event.found_gold && state.event.found_nothing && state.event.found_relic {
-        state.effect_queue.push_back(Effect {
-            kind: EffectKind::EventConsume,
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::EventConsume,
+                target: None,
+            },
+        ));
     }
 }

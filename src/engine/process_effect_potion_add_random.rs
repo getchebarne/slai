@@ -25,9 +25,11 @@ pub fn process_effect_potion_add_random(state: &mut GameState, limited: bool, un
     // Push
     let sacred_bark = has_relic(&state.id_relics, RelicName::SacredBark);
     let id_potion = push_entity(&mut state.entities, get_potion(name, sacred_bark));
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::PotionAdopt,
-        id_source: None,
-        target: Target::Direct(Some(id_potion)),
-    });
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::PotionAdopt,
+            target: Some(Target::Direct(id_potion)),
+        },
+    ));
 }

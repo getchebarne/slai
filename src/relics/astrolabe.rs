@@ -1,9 +1,9 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
 use crate::types::RelicTier;
@@ -17,19 +17,18 @@ pub static ASTROLABE: RelicTemplate = RelicTemplate {
     tier: RelicTier::Boss,
     counter_init: 0,
     counter_reset: 0,
-    effects_combat_start: &[],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[Effect {
-        kind: EffectKind::CardTransform { upgraded: true },
-        id_source: None,
-        target: Target::Resolve {
+    effect_templates_combat_start: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[EffectTemplate {
+        effect_kind: EffectKind::CardTransform { upgraded: true },
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::NotBoundCurse],
             selection_kind: SelectionKind::Input { count: 3 },
-        },
+        }),
     }],
-    effects_rest: &[],
-    effects_counter: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[],
 };

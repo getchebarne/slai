@@ -11,7 +11,7 @@ pub fn process_effect_knowing_skull_cost_bump(id_source: Option<usize>, state: &
         "KnowingSkullCostBump outside the Event context"
     );
     let id_option = id_source.expect("KnowingSkullCostBump is baked with its option as source");
-    match &mut state.entities[id_option].event_option_effects[0].kind {
+    match &mut state.entities[id_option].event_option_effects[0].effect_kind {
         EffectKind::HealthDelta {
             amount: Amount::Absolute(cost),
             ..

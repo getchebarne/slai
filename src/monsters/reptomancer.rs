@@ -1,15 +1,14 @@
 use crate::consts::MAX_MONSTERS;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::Summon;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
@@ -26,21 +25,20 @@ static SUMMON_DAGGER: Summon = Summon {
 };
 
 // Summon's one effect per dagger
-const EFFECT_DAGGER_SUMMON: Effect = Effect {
-    kind: EffectKind::MonsterSummon {
+const EFFECT_DAGGER_SUMMON: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::MonsterSummon {
         summon: &SUMMON_DAGGER,
     },
-    id_source: None,
-    target: Target::Direct(None),
+    target_rule: None,
 };
 
 // Snake Strike: two hits, then Weak 1
-const fn move_snake_strike(damage: u16) -> Move {
-    make_move(
+const fn move_snake_strike(damage: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Snake Strike",
         &[
-            Effect {
-                kind: EffectKind::DamagePhysical {
+            EffectTemplate {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: damage,
                     instances: 2,
                     lifesteal: false,
@@ -48,37 +46,39 @@ const fn move_snake_strike(damage: u16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Weak,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Weak,
                     stacks: 1,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::AttackDebuff,
     )
 }
 
-static MOVE_SNAKE_STRIKE_13: Move = move_snake_strike(13);
-static MOVE_SNAKE_STRIKE_16: Move = move_snake_strike(16);
+static MOVE_SNAKE_STRIKE_13: MonsterMoveTemplate = move_snake_strike(13);
+static MOVE_SNAKE_STRIKE_16: MonsterMoveTemplate = move_snake_strike(16);
 // Summon: one dagger, two from A18
-static MOVE_SUMMON_1: Move = make_move("Summon", &[EFFECT_DAGGER_SUMMON], IntentKind::Unknown);
-static MOVE_SUMMON_2: Move = make_move(
+static MOVE_SUMMON_1: MonsterMoveTemplate =
+    make_monster_move_template("Summon", &[EFFECT_DAGGER_SUMMON], IntentKind::Unknown);
+static MOVE_SUMMON_2: MonsterMoveTemplate = make_monster_move_template(
     "Summon",
     &[EFFECT_DAGGER_SUMMON, EFFECT_DAGGER_SUMMON],
     IntentKind::Unknown,
 );
-static MOVE_BIG_BITE_30: Move = move_attack("Big Bite", 30, 1);
-static MOVE_BIG_BITE_34: Move = move_attack("Big Bite", 34, 1);
+static MOVE_BIG_BITE_30: MonsterMoveTemplate = move_attack("Big Bite", 30, 1);
+static MOVE_BIG_BITE_34: MonsterMoveTemplate = move_attack("Big Bite", 34, 1);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_SNAKE_STRIKE_13, MOVE_SUMMON_1, MOVE_BIG_BITE_30];
-static MOVES_ASC3: [Move; 3] = [MOVE_SNAKE_STRIKE_16, MOVE_SUMMON_1, MOVE_BIG_BITE_34];
-static MOVES_ASC18: [Move; 3] = [MOVE_SNAKE_STRIKE_16, MOVE_SUMMON_2, MOVE_BIG_BITE_34];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] =
+    [MOVE_SNAKE_STRIKE_13, MOVE_SUMMON_1, MOVE_BIG_BITE_30];
+static MOVES_ASC3: [MonsterMoveTemplate; 3] =
+    [MOVE_SNAKE_STRIKE_16, MOVE_SUMMON_1, MOVE_BIG_BITE_34];
+static MOVES_ASC18: [MonsterMoveTemplate; 3] =
+    [MOVE_SNAKE_STRIKE_16, MOVE_SUMMON_2, MOVE_BIG_BITE_34];
 
 const IDX_MOVE_SNAKE_STRIKE: usize = 0;
 const IDX_MOVE_SUMMON: usize = 1;

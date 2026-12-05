@@ -1,8 +1,8 @@
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -12,18 +12,17 @@ use crate::game::GameState;
 use crate::types::CardPile;
 
 // Pray; consume first, so the selection lands over the spent event
-const OPTION_PRAY: &[Effect] = &[
+const OPTION_PRAY: &[EffectTemplate] = &[
     EFFECT_EVENT_CONSUME,
-    Effect {
-        kind: EffectKind::CardDuplicate {
+    EffectTemplate {
+        effect_kind: EffectKind::CardDuplicate {
             card_pile: CardPile::Deck,
         },
-        id_source: None,
-        target: Target::Resolve {
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[],
             selection_kind: SelectionKind::Input { count: 1 },
-        },
+        }),
     },
 ];
 

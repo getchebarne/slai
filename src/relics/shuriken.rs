@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::modifier::ModifierKind;
 use crate::relics::RelicTemplate;
@@ -13,18 +13,17 @@ pub static SHURIKEN: RelicTemplate = RelicTemplate {
     tier: RelicTier::Uncommon,
     counter_init: 0,
     counter_reset: 3,
-    effects_combat_start: &[],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[],
-    effects_rest: &[],
-    effects_counter: &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+    effect_templates_combat_start: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: 1,
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };

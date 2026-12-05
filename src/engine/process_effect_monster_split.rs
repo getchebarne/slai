@@ -51,18 +51,22 @@ pub fn process_effect_monster_split(
     state.combat.id_monsters[slot] = Some(id_monster);
 
     // Philosopher's Stone: split children get the Strength too
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::PhilosopherStoneProc,
-        id_source: None,
-        target: Target::Direct(Some(id_monster)),
-    });
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::PhilosopherStoneProc,
+            target: Some(Target::Direct(id_monster)),
+        },
+    ));
 
     // Queue an effect to update its move
-    state.effect_queue.push_front(Effect {
-        kind: EffectKind::MoveUpdate {
-            move_override: None,
+    state.effect_queue.push_front((
+        None,
+        Effect {
+            effect_kind: EffectKind::MoveUpdate {
+                move_override: None,
+            },
+            target: Some(Target::Direct(id_monster)),
         },
-        id_source: None,
-        target: Target::Direct(Some(id_monster)),
-    });
+    ));
 }

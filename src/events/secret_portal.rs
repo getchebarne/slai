@@ -1,6 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_EVENT_CLOSE;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -10,15 +9,14 @@ use crate::game::GameState;
 use crate::types::Location;
 
 // Enter takes the portal at once: the event closes first, so the boss fight is the Boss Room's, not the event's
-const OPTION_ENTER: [Effect; 2] = [
+const OPTION_ENTER: [EffectTemplate; 2] = [
     EFFECT_EVENT_CLOSE,
-    Effect {
-        kind: EffectKind::RoomEnter {
+    EffectTemplate {
+        effect_kind: EffectKind::RoomEnter {
             location: Location::BossRoom,
             landing: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
 ];
 

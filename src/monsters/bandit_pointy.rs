@@ -1,11 +1,11 @@
-use crate::entity::Move;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVES_ASC0: [Move; 1] = [move_attack("Spit Web", 5, 2)];
-static MOVES_ASC2: [Move; 1] = [move_attack("Spit Web", 6, 2)];
+static MOVES_ASC0: [MonsterMoveTemplate; 1] = [move_attack("Spit Web", 5, 2)];
+static MOVES_ASC2: [MonsterMoveTemplate; 1] = [move_attack("Spit Web", 6, 2)];
 
 pub static BANDIT_POINTY: MonsterTemplate = MonsterTemplate {
     name: MonsterName::BanditPointy,

@@ -1,8 +1,8 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -25,21 +25,19 @@ pub static JAX: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::HealthDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::HealthDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(3),
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Strength,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Strength,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     &[],
@@ -49,13 +47,13 @@ pub static JAX: CardTemplate = make_card_template(
 // Upgraded
 pub static JAX_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = JAX.effects_play;
-        effects[1].kind = EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+    effect_templates_play: {
+        let mut effect_templates = JAX.effect_templates_play;
+        effect_templates[1].effect_kind = EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: 3,
         }; // +1 strength
-        effects
+        effect_templates
     },
     ..JAX
 };

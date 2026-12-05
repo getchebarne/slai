@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -23,18 +22,16 @@ pub static ADRENALINE: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::EnergyDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::EnergyDelta {
                 sign: DeltaSign::Gain,
                 amount: 1,
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
-        Effect {
-            kind: EffectKind::CardDraw { count: 2 },
-            id_source: None,
-            target: Target::Direct(None),
+        EffectTemplate {
+            effect_kind: EffectKind::CardDraw { count: 2 },
+            target_rule: None,
         },
     ],
     &[],
@@ -44,13 +41,13 @@ pub static ADRENALINE: CardTemplate = make_card_template(
 // Upgraded
 pub static ADRENALINE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = ADRENALINE.effects_play;
-        effects[0].kind = EffectKind::EnergyDelta {
+    effect_templates_play: {
+        let mut effect_templates = ADRENALINE.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::EnergyDelta {
             sign: DeltaSign::Gain,
             amount: 2,
         }; // +1 energy gain
-        effects
+        effect_templates
     },
     ..ADRENALINE
 };

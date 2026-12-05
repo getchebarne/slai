@@ -1,6 +1,6 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::potions::PotionTemplate;
 use crate::types::DeltaSign;
@@ -13,25 +13,23 @@ pub static FRUIT_JUICE: PotionTemplate = PotionTemplate {
     rarity: PotionRarity::Rare,
     combat_only: false,
     doubled: false,
-    effects: &[Effect {
-        kind: EffectKind::MaxHealthDelta {
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(5),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
 };
 // Doubled
 pub static FRUIT_JUICE_DOUBLED: PotionTemplate = PotionTemplate {
     doubled: true,
-    effects: &[Effect {
-        kind: EffectKind::MaxHealthDelta {
+    effect_templates: &[EffectTemplate {
+        effect_kind: EffectKind::MaxHealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Absolute(10),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     }],
     ..FRUIT_JUICE
 };

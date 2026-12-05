@@ -2,7 +2,6 @@ use crate::cards::get_random_card_names;
 use crate::effect::EFFECT_ACCURACY_RESYNC_HAND;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::modifier::has_modifier;
@@ -39,30 +38,34 @@ pub fn process_effect_card_exhaust(id_target: Option<usize>, state: &mut GameSta
     {
         let card_name =
             get_random_card_names(CardColor::Green, None, None, &[], true, 1, &mut state.rng)[0];
-        state.effect_queue.push_back(Effect {
-            kind: EffectKind::CardAdd {
-                card_name,
-                card_pile: CardPile::Hand,
-                count: 1,
-                upgraded: false,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardAdd {
+                    card_name,
+                    card_pile: CardPile::Hand,
+                    count: 1,
+                    upgraded: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        ));
     }
 
     // Necronomicurse: exhausting it returns a copy to hand, behind Dead Branch's Card
     if state.entities[id_card].card_name == CardName::Necronomicurse {
-        state.effect_queue.push_back(Effect {
-            kind: EffectKind::CardAdd {
-                card_name: CardName::Necronomicurse,
-                card_pile: CardPile::Hand,
-                count: 1,
-                upgraded: false,
+        state.effect_queue.push_back((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardAdd {
+                    card_name: CardName::Necronomicurse,
+                    card_pile: CardPile::Hand,
+                    count: 1,
+                    upgraded: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        ));
     }
 
     // Accuracy: an exhaust resets every Shiv in the hand
@@ -70,6 +73,8 @@ pub fn process_effect_card_exhaust(id_target: Option<usize>, state: &mut GameSta
         &state.entities[state.id_character].modifiers,
         ModifierKind::Accuracy,
     ) {
-        state.effect_queue.push_front(EFFECT_ACCURACY_RESYNC_HAND);
+        state
+            .effect_queue
+            .push_front((None, EFFECT_ACCURACY_RESYNC_HAND));
     }
 }

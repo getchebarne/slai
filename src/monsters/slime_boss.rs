@@ -1,11 +1,10 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_split;
@@ -14,39 +13,38 @@ use crate::types::CardPile;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_GOOP_SPRAY_3: Move = make_move(
+static MOVE_GOOP_SPRAY_3: MonsterMoveTemplate = make_monster_move_template(
     "Goop Spray",
-    &[Effect {
-        kind: EffectKind::CardAdd {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Slimed,
             card_pile: CardPile::Discard,
             count: 3,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }],
     IntentKind::DebuffPowerful,
 );
-static MOVE_GOOP_SPRAY_5: Move = make_move(
+static MOVE_GOOP_SPRAY_5: MonsterMoveTemplate = make_monster_move_template(
     "Goop Spray",
-    &[Effect {
-        kind: EffectKind::CardAdd {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardAdd {
             card_name: CardName::Slimed,
             card_pile: CardPile::Discard,
             count: 5,
             upgraded: false,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }],
     IntentKind::DebuffPowerful,
 );
-static MOVE_PREPARING: Move = make_move("Preparing", &[], IntentKind::Unknown);
-static MOVE_SLAM_35: Move = move_attack("Slam", 35, 1);
-static MOVE_SLAM_38: Move = move_attack("Slam", 38, 1);
+static MOVE_PREPARING: MonsterMoveTemplate =
+    make_monster_move_template("Preparing", &[], IntentKind::Unknown);
+static MOVE_SLAM_35: MonsterMoveTemplate = move_attack("Slam", 35, 1);
+static MOVE_SLAM_38: MonsterMoveTemplate = move_attack("Slam", 38, 1);
 // The Larges flank the boss's slot 2, leaving each a free slot to its left for its own split
-static MOVE_SPLIT: Move = move_split(
+static MOVE_SPLIT: MonsterMoveTemplate = move_split(
     "Split",
     MonsterName::SlimeSpikeLarge,
     -1,
@@ -54,9 +52,12 @@ static MOVE_SPLIT: Move = move_split(
     1,
 );
 
-static MOVES_ASC0: [Move; 4] = [MOVE_GOOP_SPRAY_3, MOVE_PREPARING, MOVE_SLAM_35, MOVE_SPLIT];
-static MOVES_ASC4: [Move; 4] = [MOVE_GOOP_SPRAY_3, MOVE_PREPARING, MOVE_SLAM_38, MOVE_SPLIT];
-static MOVES_ASC19: [Move; 4] = [MOVE_GOOP_SPRAY_5, MOVE_PREPARING, MOVE_SLAM_38, MOVE_SPLIT];
+static MOVES_ASC0: [MonsterMoveTemplate; 4] =
+    [MOVE_GOOP_SPRAY_3, MOVE_PREPARING, MOVE_SLAM_35, MOVE_SPLIT];
+static MOVES_ASC4: [MonsterMoveTemplate; 4] =
+    [MOVE_GOOP_SPRAY_3, MOVE_PREPARING, MOVE_SLAM_38, MOVE_SPLIT];
+static MOVES_ASC19: [MonsterMoveTemplate; 4] =
+    [MOVE_GOOP_SPRAY_5, MOVE_PREPARING, MOVE_SLAM_38, MOVE_SPLIT];
 
 const IDX_MOVE_GOOP_SPRAY: usize = 0;
 const IDX_MOVE_PREPARING: usize = 1;

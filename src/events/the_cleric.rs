@@ -1,10 +1,9 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_DECK_PURGE_SELECT_1;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
@@ -20,17 +19,16 @@ const COST_PURIFY_BASE: u16 = 50;
 const COST_PURIFY_A15: u16 = 75;
 
 // Heal
-const OPTION_HEAL: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_HEAL: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(COST_HEAL),
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
-    Effect {
-        kind: EffectKind::HealthDelta {
+    EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Relative {
                 numerator: 1,
@@ -39,22 +37,20 @@ const OPTION_HEAL: &[Effect] = &[
                 read_at: ReadAt::EventOpen,
             },
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Purify: +25 gold cost at A15; consume after the cost, so the selection lands over the spent event
-const fn purify(cost: u16) -> [Effect; 3] {
+const fn purify(cost: u16) -> [EffectTemplate; 3] {
     [
-        Effect {
-            kind: EffectKind::GoldDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(cost),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
         EFFECT_EVENT_CONSUME,
         EFFECT_DECK_PURGE_SELECT_1,
@@ -62,10 +58,10 @@ const fn purify(cost: u16) -> [Effect; 3] {
 }
 
 // Purify: 50 gold purges a Card
-const OPTION_PURIFY_BASE: [Effect; 3] = purify(COST_PURIFY_BASE);
+const OPTION_PURIFY_BASE: [EffectTemplate; 3] = purify(COST_PURIFY_BASE);
 
 // Purify at A15+: 75 gold
-const OPTION_PURIFY_A15: [Effect; 3] = purify(COST_PURIFY_A15);
+const OPTION_PURIFY_A15: [EffectTemplate; 3] = purify(COST_PURIFY_A15);
 
 // Leave
 static EOTS_BASE: &[EventOptionTemplate] = &[

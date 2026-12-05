@@ -1,18 +1,18 @@
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack;
 use crate::monsters::move_buff;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_DARK_STRIKE: Move = move_attack("Dark Strike", 6, 1);
-static MOVE_INCANTATION_3: Move = move_buff("Incantation", ModifierKind::Ritual, 3);
-static MOVE_INCANTATION_4: Move = move_buff("Incantation", ModifierKind::Ritual, 4);
-static MOVE_INCANTATION_5: Move = move_buff("Incantation", ModifierKind::Ritual, 5);
-static MOVES_ASC0: [Move; 2] = [MOVE_INCANTATION_3, MOVE_DARK_STRIKE];
-static MOVES_ASC2: [Move; 2] = [MOVE_INCANTATION_4, MOVE_DARK_STRIKE];
-static MOVES_ASC17: [Move; 2] = [MOVE_INCANTATION_5, MOVE_DARK_STRIKE];
+static MOVE_DARK_STRIKE: MonsterMoveTemplate = move_attack("Dark Strike", 6, 1);
+static MOVE_INCANTATION_3: MonsterMoveTemplate = move_buff("Incantation", ModifierKind::Ritual, 3);
+static MOVE_INCANTATION_4: MonsterMoveTemplate = move_buff("Incantation", ModifierKind::Ritual, 4);
+static MOVE_INCANTATION_5: MonsterMoveTemplate = move_buff("Incantation", ModifierKind::Ritual, 5);
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_INCANTATION_3, MOVE_DARK_STRIKE];
+static MOVES_ASC2: [MonsterMoveTemplate; 2] = [MOVE_INCANTATION_4, MOVE_DARK_STRIKE];
+static MOVES_ASC17: [MonsterMoveTemplate; 2] = [MOVE_INCANTATION_5, MOVE_DARK_STRIKE];
 
 const IDX_MOVE_INCANTATION: usize = 0;
 const IDX_MOVE_DARK_STRIKE: usize = 1;

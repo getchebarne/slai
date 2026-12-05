@@ -14,21 +14,25 @@ pub fn process_effect_card_purge(id_target: Option<usize>, state: &mut GameState
 
     // Parasite costs 3 max HP when removed from the master deck
     if state.entities[id_card].card_name == CardName::Parasite {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::MaxHealthDelta {
-                sign: DeltaSign::Loss,
-                amount: Amount::Absolute(3),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::MaxHealthDelta {
+                    sign: DeltaSign::Loss,
+                    amount: Amount::Absolute(3),
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Target::Direct(Some(state.id_character)),
-        });
+        ));
     }
     if let Some(pos) = state.id_card_pile_deck.iter().position(|&id| id == id_card) {
         state.id_card_pile_deck.remove(pos);
 
         // Du-Vu Doll: a Card purged from the deck recounts its Curses
         if has_relic(&state.id_relics, RelicName::DuVuDoll) {
-            state.effect_queue.push_front(EFFECT_DU_VU_DOLL_RECOUNT);
+            state
+                .effect_queue
+                .push_front((None, EFFECT_DU_VU_DOLL_RECOUNT));
         }
     }
 }

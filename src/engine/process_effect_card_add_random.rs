@@ -59,23 +59,27 @@ pub fn process_effect_card_add_random(
         } else {
             EffectKind::CardPlace { pile }
         };
-        state.effect_buf.push(Effect {
-            kind,
-            id_source: None,
-            target: Target::Direct(Some(id_card)),
-        });
+        state.effect_buf.push((
+            None,
+            Effect {
+                effect_kind: kind,
+                target: Some(Target::Direct(id_card)),
+            },
+        ));
 
         if let Some(scope) = cost_zero {
-            state.effect_buf.push(Effect {
-                kind: EffectKind::SetCostOverride {
-                    amount: 0,
-                    only_reduce: false,
-                    random: false,
-                    scope,
+            state.effect_buf.push((
+                None,
+                Effect {
+                    effect_kind: EffectKind::SetCostOverride {
+                        amount: 0,
+                        only_reduce: false,
+                        random: false,
+                        scope,
+                    },
+                    target: Some(Target::Direct(id_card)),
                 },
-                id_source: None,
-                target: Target::Direct(Some(id_card)),
-            });
+            ));
         }
     }
     flush_effects_from_buf_to_queue_front(state);

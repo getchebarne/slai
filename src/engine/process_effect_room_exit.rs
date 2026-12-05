@@ -1,7 +1,6 @@
 use crate::consts::ACT_LAST_BOSS_CHEST;
 use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
 use crate::game::GameState;
 use crate::map::map_row_last;
 use crate::types::Focus;
@@ -29,49 +28,57 @@ pub fn process_effect_room_exit(state: &mut GameState) {
     // An Act 1 or Act 2 Boss Room opens onto its treasure Room, whose exit starts the next act
     match state.map.location {
         Location::BossRoom if state.act <= ACT_LAST_BOSS_CHEST => {
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::RoomEnter {
-                    location: Location::BossTreasure,
-                    landing: false,
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::RoomEnter {
+                        location: Location::BossTreasure,
+                        landing: false,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            ));
             return;
         }
         Location::BossTreasure => {
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::ActTransition,
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::ActTransition,
+                    target: None,
+                },
+            ));
             return;
         }
 
         // A boss fight still to come opens in a fresh Boss Room, its boss moved into `encounter_boss`
         Location::BossRoom if !state.encounter_pool_boss.is_empty() => {
             state.encounter_boss = state.encounter_pool_boss.remove(0);
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::RoomEnter {
-                    location: Location::BossRoom,
-                    landing: false,
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::RoomEnter {
+                        location: Location::BossRoom,
+                        landing: false,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            ));
             return;
         }
 
         // Only the open door's stop leaves an Act 3 Boss Room with no boss to come: it leads into the victory room
         Location::BossRoom if state.act == 3 => {
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::RoomEnter {
-                    location: Location::Victory,
-                    landing: false,
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::RoomEnter {
+                        location: Location::Victory,
+                        landing: false,
+                    },
+                    target: None,
                 },
-                id_source: None,
-                target: Target::Direct(None),
-            });
+            ));
             return;
         }
         _ => {}
@@ -79,13 +86,15 @@ pub fn process_effect_room_exit(state: &mut GameState) {
 
     // Leaving a Room on the act's last map row (a row-14 rest site, Act 4's elite) enters the boss; Secret Portal enters it from its event
     if matches!(state.map.location, Location::Overworld { y, .. } if y == map_row_last(state.act)) {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::RoomEnter {
-                location: Location::BossRoom,
-                landing: false,
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::RoomEnter {
+                    location: Location::BossRoom,
+                    landing: false,
+                },
+                target: None,
             },
-            id_source: None,
-            target: Target::Direct(None),
-        });
+        ));
     }
 }

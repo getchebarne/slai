@@ -1,42 +1,42 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_MUG_10: Move = move_attack("Mug", 10, 1);
-static MOVE_MUG_11: Move = move_attack("Mug", 11, 1);
-static MOVE_LUNGE_12: Move = move_attack("Lunge", 12, 1);
-static MOVE_LUNGE_14: Move = move_attack("Lunge", 14, 1);
-static MOVE_SMOKE_BOMB: Move = make_move(
+static MOVE_MUG_10: MonsterMoveTemplate = move_attack("Mug", 10, 1);
+static MOVE_MUG_11: MonsterMoveTemplate = move_attack("Mug", 11, 1);
+static MOVE_LUNGE_12: MonsterMoveTemplate = move_attack("Lunge", 12, 1);
+static MOVE_LUNGE_14: MonsterMoveTemplate = move_attack("Lunge", 14, 1);
+static MOVE_SMOKE_BOMB: MonsterMoveTemplate = make_monster_move_template(
     "Smoke Bomb",
-    &[Effect {
-        kind: EffectKind::BlockGain { amount: 6 },
-        id_source: None,
-        target: TARGET_SOURCE,
+    &[EffectTemplate {
+        effect_kind: EffectKind::BlockGain { amount: 6 },
+        target_rule: Some(TARGET_SOURCE),
     }],
     IntentKind::Block,
 );
-static MOVE_ESCAPE: Move = make_move(
+static MOVE_ESCAPE: MonsterMoveTemplate = make_monster_move_template(
     "Escape",
-    &[Effect {
-        kind: EffectKind::MonsterEscape,
-        id_source: None,
-        target: TARGET_SOURCE,
+    &[EffectTemplate {
+        effect_kind: EffectKind::MonsterEscape,
+        target_rule: Some(TARGET_SOURCE),
     }],
     IntentKind::Escape,
 );
 
-static MOVES_ASC0: [Move; 4] = [MOVE_MUG_10, MOVE_LUNGE_12, MOVE_SMOKE_BOMB, MOVE_ESCAPE];
-static MOVES_ASC2: [Move; 4] = [MOVE_MUG_11, MOVE_LUNGE_14, MOVE_SMOKE_BOMB, MOVE_ESCAPE];
+static MOVES_ASC0: [MonsterMoveTemplate; 4] =
+    [MOVE_MUG_10, MOVE_LUNGE_12, MOVE_SMOKE_BOMB, MOVE_ESCAPE];
+static MOVES_ASC2: [MonsterMoveTemplate; 4] =
+    [MOVE_MUG_11, MOVE_LUNGE_14, MOVE_SMOKE_BOMB, MOVE_ESCAPE];
 
 const IDX_MOVE_MUG: usize = 0;
 const IDX_MOVE_LUNGE: usize = 1;

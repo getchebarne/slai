@@ -1,4 +1,4 @@
-use crate::effect::Effect;
+use crate::effect::EffectTemplate;
 use crate::events::EFFECT_DECK_TRANSFORM_SELECT_1;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
@@ -8,7 +8,7 @@ use crate::events::make_event_option_template;
 use crate::game::GameState;
 
 // Pray; consume first, so the selection lands over the spent event
-const OPTION_PRAY: &[Effect] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_TRANSFORM_SELECT_1];
+const OPTION_PRAY: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_TRANSFORM_SELECT_1];
 
 // Leave
 pub static EOTS_BASE: &[EventOptionTemplate] =

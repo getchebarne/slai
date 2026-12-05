@@ -1,8 +1,7 @@
 use crate::effect::Amount;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
-use crate::effect::Target;
 use crate::events::EFFECT_DECK_PURGE_SELECT_1;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
@@ -14,28 +13,26 @@ use crate::game::GameState;
 use crate::types::DeltaSign;
 
 // Pray; consume after the HP cost, so the selection lands over the spent event
-const OPTION_PRAY: &[Effect] = &[
-    Effect {
-        kind: EffectKind::HealthDelta {
+const OPTION_PRAY: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::HealthDelta {
             sign: DeltaSign::Loss,
             amount: Amount::Absolute(7),
         },
-        id_source: None,
-        target: TARGET_CHARACTER,
+        target_rule: Some(TARGET_CHARACTER),
     },
     EFFECT_EVENT_CONSUME,
     EFFECT_DECK_PURGE_SELECT_1,
 ];
 
 // Attack
-const OPTION_ATTACK: &[Effect] = &[
-    Effect {
-        kind: EffectKind::GoldDelta {
+const OPTION_ATTACK: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::GoldDelta {
             sign: DeltaSign::Gain,
             amount: Amount::Range { min: 50, max: 80 },
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     },
     EFFECT_EVENT_CONSUME,
 ];

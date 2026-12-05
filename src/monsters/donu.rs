@@ -1,34 +1,33 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
 // Circle of Power: 3 Strength to every living Monster, Donu included
-static MOVE_CIRCLE_OF_POWER: Move = make_move(
+static MOVE_CIRCLE_OF_POWER: MonsterMoveTemplate = make_monster_move_template(
     "Circle of Power",
-    &[Effect {
-        kind: EffectKind::ModifierDelta {
-            kind: ModifierKind::Strength,
+    &[EffectTemplate {
+        effect_kind: EffectKind::ModifierDelta {
+            modifier_kind: ModifierKind::Strength,
             stacks: 3,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
     IntentKind::Buff,
 );
-static MOVE_BEAM_10: Move = move_attack("Beam", 10, 2);
-static MOVE_BEAM_12: Move = move_attack("Beam", 12, 2);
+static MOVE_BEAM_10: MonsterMoveTemplate = move_attack("Beam", 10, 2);
+static MOVE_BEAM_12: MonsterMoveTemplate = move_attack("Beam", 12, 2);
 
-static MOVES_ASC0: [Move; 2] = [MOVE_CIRCLE_OF_POWER, MOVE_BEAM_10];
-static MOVES_ASC4: [Move; 2] = [MOVE_CIRCLE_OF_POWER, MOVE_BEAM_12];
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_CIRCLE_OF_POWER, MOVE_BEAM_10];
+static MOVES_ASC4: [MonsterMoveTemplate; 2] = [MOVE_CIRCLE_OF_POWER, MOVE_BEAM_12];
 
 const IDX_MOVE_CIRCLE_OF_POWER: usize = 0;
 const IDX_MOVE_BEAM: usize = 1;

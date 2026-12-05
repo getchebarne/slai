@@ -1,14 +1,14 @@
-use crate::entity::Move;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_TACKLE_5: Move = move_attack("Tackle", 5, 1);
-static MOVE_TACKLE_6: Move = move_attack("Tackle", 6, 1);
-static MOVES_ASC0: [Move; 1] = [MOVE_TACKLE_5];
-static MOVES_ASC2: [Move; 1] = [MOVE_TACKLE_6];
-static MOVES_ASC17: [Move; 1] = [MOVE_TACKLE_6];
+static MOVE_TACKLE_5: MonsterMoveTemplate = move_attack("Tackle", 5, 1);
+static MOVE_TACKLE_6: MonsterMoveTemplate = move_attack("Tackle", 6, 1);
+static MOVES_ASC0: [MonsterMoveTemplate; 1] = [MOVE_TACKLE_5];
+static MOVES_ASC2: [MonsterMoveTemplate; 1] = [MOVE_TACKLE_6];
+static MOVES_ASC17: [MonsterMoveTemplate; 1] = [MOVE_TACKLE_6];
 
 pub static SLIME_SPIKE_SMALL: MonsterTemplate = MonsterTemplate {
     name: MonsterName::SlimeSpikeSmall,

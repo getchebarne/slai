@@ -17,26 +17,30 @@ pub fn process_effect_modifier_tick(id_target: Option<usize>, state: &mut GameSt
         if has_modifier(modifiers, ModifierKind::Ritual)
             && !modifiers.is_new[ModifierKind::Ritual as usize]
         {
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
-                    stacks: modifier_stacks(modifiers, ModifierKind::Ritual),
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::Strength,
+                        stacks: modifier_stacks(modifiers, ModifierKind::Ritual),
+                    },
+                    target: Some(Target::Direct(id_target)),
                 },
-                id_source: None,
-                target: Target::Direct(Some(id_target)),
-            });
+            ));
         }
 
         // Strength Up: a Monster gains `stacks` Strength each round end, the round it gained Strength Up included
         if has_modifier(modifiers, ModifierKind::StrengthUp) {
-            state.effect_queue.push_front(Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
-                    stacks: modifier_stacks(modifiers, ModifierKind::StrengthUp),
+            state.effect_queue.push_front((
+                None,
+                Effect {
+                    effect_kind: EffectKind::ModifierDelta {
+                        modifier_kind: ModifierKind::Strength,
+                        stacks: modifier_stacks(modifiers, ModifierKind::StrengthUp),
+                    },
+                    target: Some(Target::Direct(id_target)),
                 },
-                id_source: None,
-                target: Target::Direct(Some(id_target)),
-            });
+            ));
         }
 
         // Slow: the play count starts over at 0 each round end, and Slow stays listed

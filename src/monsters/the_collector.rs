@@ -1,18 +1,17 @@
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::consts::MAX_MONSTERS;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::effect::TARGET_SOURCE;
-use crate::effect::Target;
 use crate::entity::Entity;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::count_monsters_named;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
@@ -21,21 +20,20 @@ use rand::Rng;
 // The two Torch Head posts' slots, in fill order, both left of the Collector's slot 2
 const TORCH_HEAD_POSTS: [usize; 2] = [1, 0];
 
-const fn torch_head_spawn(slot: usize) -> Effect {
-    Effect {
-        kind: EffectKind::MonsterSpawn {
+const fn torch_head_spawn(slot: usize) -> EffectTemplate {
+    EffectTemplate {
+        effect_kind: EffectKind::MonsterSpawn {
             name: MonsterName::TorchHead,
             minion: false,
             slot,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }
 }
 
 // Spawn and Revive refill both posts: a post still held by a living Torch Head fizzles its spawn
-const fn move_torch_head_spawn(name: &'static str) -> Move {
-    make_move(
+const fn move_torch_head_spawn(name: &'static str) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[
             torch_head_spawn(TORCH_HEAD_POSTS[0]),
@@ -45,26 +43,24 @@ const fn move_torch_head_spawn(name: &'static str) -> Move {
     )
 }
 
-static MOVE_SPAWN: Move = move_torch_head_spawn("Spawn");
-static MOVE_REVIVE: Move = move_torch_head_spawn("Revive");
+static MOVE_SPAWN: MonsterMoveTemplate = move_torch_head_spawn("Spawn");
+static MOVE_REVIVE: MonsterMoveTemplate = move_torch_head_spawn("Revive");
 
 // Buff: block for the Collector, Strength for the whole side
-const fn move_buff_side(block: u16, strength: i16) -> Move {
-    make_move(
+const fn move_buff_side(block: u16, strength: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Buff",
         &[
-            Effect {
-                kind: EffectKind::BlockGain { amount: block },
-                id_source: None,
-                target: TARGET_SOURCE,
+            EffectTemplate {
+                effect_kind: EffectKind::BlockGain { amount: block },
+                target_rule: Some(TARGET_SOURCE),
             },
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Strength,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Strength,
                     stacks: strength,
                 },
-                id_source: None,
-                target: TARGET_MONSTERS_ALL,
+                target_rule: Some(TARGET_MONSTERS_ALL),
             },
         ],
         IntentKind::BlockBuff,
@@ -72,64 +68,61 @@ const fn move_buff_side(block: u16, strength: i16) -> Move {
 }
 
 // Mega Debuff: Weak, Vulnerable and Frail all at once
-const fn move_mega_debuff(stacks: i16) -> Move {
-    make_move(
+const fn move_mega_debuff(stacks: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Mega Debuff",
         &[
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Weak,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Weak,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Vulnerable,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Vulnerable,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::Frail,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::Frail,
                     stacks,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
         ],
         IntentKind::DebuffPowerful,
     )
 }
 
-static MOVE_FIREBALL_18: Move = move_attack("Fireball", 18, 1);
-static MOVE_FIREBALL_21: Move = move_attack("Fireball", 21, 1);
+static MOVE_FIREBALL_18: MonsterMoveTemplate = move_attack("Fireball", 18, 1);
+static MOVE_FIREBALL_21: MonsterMoveTemplate = move_attack("Fireball", 21, 1);
 
-static MOVES_ASC0: [Move; 5] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 5] = [
     MOVE_SPAWN,
     MOVE_FIREBALL_18,
     move_buff_side(15, 3),
     move_mega_debuff(3),
     MOVE_REVIVE,
 ];
-static MOVES_ASC4: [Move; 5] = [
+static MOVES_ASC4: [MonsterMoveTemplate; 5] = [
     MOVE_SPAWN,
     MOVE_FIREBALL_21,
     move_buff_side(15, 4),
     move_mega_debuff(3),
     MOVE_REVIVE,
 ];
-static MOVES_ASC9: [Move; 5] = [
+static MOVES_ASC9: [MonsterMoveTemplate; 5] = [
     MOVE_SPAWN,
     MOVE_FIREBALL_21,
     move_buff_side(18, 4),
     move_mega_debuff(3),
     MOVE_REVIVE,
 ];
-static MOVES_ASC19: [Move; 5] = [
+static MOVES_ASC19: [MonsterMoveTemplate; 5] = [
     MOVE_SPAWN,
     MOVE_FIREBALL_21,
     move_buff_side(23, 5),

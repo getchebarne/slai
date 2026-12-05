@@ -1,10 +1,9 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTER_SELECTED;
-use crate::effect::Target;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -24,8 +23,8 @@ pub static SNEAKY_STRIKE: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::DamagePhysical {
+        EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 12,
                 instances: 1,
                 lifesteal: false,
@@ -33,13 +32,11 @@ pub static SNEAKY_STRIKE: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
-            kind: EffectKind::SneakyStrikeProc { energy: 2 },
-            id_source: None,
-            target: Target::Direct(None),
+        EffectTemplate {
+            effect_kind: EffectKind::SneakyStrikeProc { energy: 2 },
+            target_rule: None,
         },
     ],
     &[],
@@ -49,9 +46,9 @@ pub static SNEAKY_STRIKE: CardTemplate = make_card_template(
 // Upgraded
 pub static SNEAKY_STRIKE_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = SNEAKY_STRIKE.effects_play;
-        effects[0].kind = EffectKind::DamagePhysical {
+    effect_templates_play: {
+        let mut effect_templates = SNEAKY_STRIKE.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamagePhysical {
             amount: 16,
             instances: 1,
             lifesteal: false,
@@ -59,7 +56,7 @@ pub static SNEAKY_STRIKE_PLUS: CardTemplate = CardTemplate {
             block_from_hit: false,
             scaled_at: ScaledAt::Now,
         }; // +4 damage
-        effects
+        effect_templates
     },
     ..SNEAKY_STRIKE
 };

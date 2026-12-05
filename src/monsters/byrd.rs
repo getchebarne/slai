@@ -1,13 +1,13 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
 use crate::modifier::Modifiers;
 use crate::modifier::has_modifier;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_buff;
@@ -15,32 +15,32 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-const fn move_go_airborne(flight: i16) -> Move {
-    make_move(
+const fn move_go_airborne(flight: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Go Airborne",
-        &[Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Flight,
+        &[EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Flight,
                 stacks: flight,
             },
-            id_source: None,
-            target: TARGET_SOURCE,
+            target_rule: Some(TARGET_SOURCE),
         }],
         IntentKind::Unknown,
     )
 }
 
-static MOVE_PECK_5: Move = move_attack("Peck", 1, 5);
-static MOVE_PECK_6: Move = move_attack("Peck", 1, 6);
-static MOVE_SWOOP_12: Move = move_attack("Swoop", 12, 1);
-static MOVE_SWOOP_14: Move = move_attack("Swoop", 14, 1);
-static MOVE_CAW: Move = move_buff("Caw", ModifierKind::Strength, 1);
-static MOVE_STUNNED: Move = make_move("Stunned", &[], IntentKind::Stunned);
-static MOVE_HEADBUTT: Move = move_attack("Headbutt", 3, 1);
-static MOVE_GO_AIRBORNE_3: Move = move_go_airborne(3);
-static MOVE_GO_AIRBORNE_4: Move = move_go_airborne(4);
+static MOVE_PECK_5: MonsterMoveTemplate = move_attack("Peck", 1, 5);
+static MOVE_PECK_6: MonsterMoveTemplate = move_attack("Peck", 1, 6);
+static MOVE_SWOOP_12: MonsterMoveTemplate = move_attack("Swoop", 12, 1);
+static MOVE_SWOOP_14: MonsterMoveTemplate = move_attack("Swoop", 14, 1);
+static MOVE_CAW: MonsterMoveTemplate = move_buff("Caw", ModifierKind::Strength, 1);
+static MOVE_STUNNED: MonsterMoveTemplate =
+    make_monster_move_template("Stunned", &[], IntentKind::Stunned);
+static MOVE_HEADBUTT: MonsterMoveTemplate = move_attack("Headbutt", 3, 1);
+static MOVE_GO_AIRBORNE_3: MonsterMoveTemplate = move_go_airborne(3);
+static MOVE_GO_AIRBORNE_4: MonsterMoveTemplate = move_go_airborne(4);
 
-static MOVES_ASC0: [Move; 6] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 6] = [
     MOVE_PECK_5,
     MOVE_SWOOP_12,
     MOVE_CAW,
@@ -48,7 +48,7 @@ static MOVES_ASC0: [Move; 6] = [
     MOVE_HEADBUTT,
     MOVE_GO_AIRBORNE_3,
 ];
-static MOVES_ASC2: [Move; 6] = [
+static MOVES_ASC2: [MonsterMoveTemplate; 6] = [
     MOVE_PECK_6,
     MOVE_SWOOP_14,
     MOVE_CAW,
@@ -56,7 +56,7 @@ static MOVES_ASC2: [Move; 6] = [
     MOVE_HEADBUTT,
     MOVE_GO_AIRBORNE_3,
 ];
-static MOVES_ASC17: [Move; 6] = [
+static MOVES_ASC17: [MonsterMoveTemplate; 6] = [
     MOVE_PECK_6,
     MOVE_SWOOP_14,
     MOVE_CAW,

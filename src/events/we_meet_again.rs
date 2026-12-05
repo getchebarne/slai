@@ -4,11 +4,11 @@ use crate::consts::WE_MEET_AGAIN_GOLD_ASK_MAX;
 use crate::consts::WE_MEET_AGAIN_GOLD_ASK_MIN;
 use crate::effect::Amount;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RelicExclusion;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -17,42 +17,39 @@ use crate::game::GameState;
 use crate::types::DeltaSign;
 use crate::utils::card_is_non_basic_non_curse;
 
-const RELIC_REWARD: Effect = Effect {
-    kind: EffectKind::RelicGrantRandom {
+const RELIC_REWARD: EffectTemplate = EffectTemplate {
+    effect_kind: EffectKind::RelicGrantRandom {
         tier: None,
         exclusion: RelicExclusion::Screenless,
     },
-    id_source: None,
-    target: Target::Direct(None),
+    target_rule: None,
 };
 
 // Attack: refuse the offer
-const OPTION_ATTACK: &[Effect] = &[EFFECT_EVENT_CONSUME];
+const OPTION_ATTACK: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME];
 
 // The offer options consume the staked roll; only the gold ask varies per visit
-const OPTION_GIVE_POTION: [Effect; 3] = [
-    Effect {
-        kind: EffectKind::PotionDiscard,
-        id_source: None,
-        target: Target::Resolve {
+const OPTION_GIVE_POTION: [EffectTemplate; 3] = [
+    EffectTemplate {
+        effect_kind: EffectKind::PotionDiscard,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::PotionEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
-        },
+        }),
     },
     RELIC_REWARD,
     EFFECT_EVENT_CONSUME,
 ];
 
-const fn option_give_gold(amount: u16) -> [Effect; 3] {
+const fn option_give_gold(amount: u16) -> [EffectTemplate; 3] {
     [
-        Effect {
-            kind: EffectKind::GoldDelta {
+        EffectTemplate {
+            effect_kind: EffectKind::GoldDelta {
                 sign: DeltaSign::Loss,
                 amount: Amount::Absolute(amount),
             },
-            id_source: None,
-            target: Target::Direct(None),
+            target_rule: None,
         },
         RELIC_REWARD,
         EFFECT_EVENT_CONSUME,
@@ -60,15 +57,14 @@ const fn option_give_gold(amount: u16) -> [Effect; 3] {
 }
 
 // Give the staked Card
-const OPTION_GIVE_CARD: [Effect; 3] = [
-    Effect {
-        kind: EffectKind::CardPurge,
-        id_source: None,
-        target: Target::Resolve {
+const OPTION_GIVE_CARD: [EffectTemplate; 3] = [
+    EffectTemplate {
+        effect_kind: EffectKind::CardPurge,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileEventRoll,
             filters: &[],
             selection_kind: SelectionKind::Single,
-        },
+        }),
     },
     RELIC_REWARD,
     EFFECT_EVENT_CONSUME,
@@ -78,7 +74,7 @@ const OPTION_GIVE_CARD: [Effect; 3] = [
 // 0 (unrolled, gated off but visible) and every rollable 50..=150
 const GOLD_EOTS_LEN: usize = (WE_MEET_AGAIN_GOLD_ASK_MAX - WE_MEET_AGAIN_GOLD_ASK_MIN) as usize + 2;
 
-static GOLD_EOTS: [[Effect; 3]; GOLD_EOTS_LEN] = {
+static GOLD_EOTS: [[EffectTemplate; 3]; GOLD_EOTS_LEN] = {
     let mut eots = [option_give_gold(0); GOLD_EOTS_LEN];
     let mut idx = 1;
     while idx < GOLD_EOTS_LEN {
@@ -165,7 +161,7 @@ const SLOT_GIVE_GOLD: usize = 1;
 
 fn baked_gold_ask(state: &GameState) -> u16 {
     let id_option = state.event.id_event_options[SLOT_GIVE_GOLD];
-    match state.entities[id_option].event_option_effects[0].kind {
+    match state.entities[id_option].event_option_effects[0].effect_kind {
         EffectKind::GoldDelta {
             amount: Amount::Absolute(ask),
             ..

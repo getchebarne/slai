@@ -1,9 +1,9 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_DECK_PURGE_SELECT_1;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
@@ -12,21 +12,20 @@ use crate::events::make_event_option_template;
 use crate::game::GameState;
 
 // Simplicity: every un-upgraded Strike and Defend upgrades
-const OPTION_SIMPLICITY: &[Effect] = &[
-    Effect {
-        kind: EffectKind::CardUpgrade,
-        id_source: None,
-        target: Target::Resolve {
+const OPTION_SIMPLICITY: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::CardUpgrade,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: &[CandidateFilter::Starter, CandidateFilter::Upgradeable],
             selection_kind: SelectionKind::All,
-        },
+        }),
     },
     EFFECT_EVENT_CONSUME,
 ];
 
 // Elegance: purge a Card; consume first, so the selection lands over the spent event
-const OPTION_ELEGANCE: &[Effect] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_PURGE_SELECT_1];
+const OPTION_ELEGANCE: &[EffectTemplate] = &[EFFECT_EVENT_CONSUME, EFFECT_DECK_PURGE_SELECT_1];
 
 pub static EOTS_BASE: &[EventOptionTemplate] = &[
     make_event_option_template(OPTION_ELEGANCE),

@@ -45,23 +45,21 @@ pub fn process_effect_potion_use(
 
     // In combat a drink waits behind the work in progress, such as a selection's chain; out of combat, and Fruit Juice anywhere, it lands at once
     let at_once = !state.combat.active || potion.potion_name == PotionName::FruitJuice;
-    for effect in potion.potion_effects.iter() {
-        let mut effect = Effect {
-            id_source: Some(id_potion), // Stamp the Potion's ID
-            ..*effect
-        };
-
+    for mut effect in potion.potion_effects[..potion.potion_effects_len as usize]
+        .iter()
+        .copied()
+    {
         // Distilled Chaos rolls its targets in play order, all before any Card resolves, among the living Monsters; with none, the play goes ahead targetless
-        if matches!(effect.kind, EffectKind::CardPlayFromCardPileDrawTop) {
+        if matches!(effect.effect_kind, EffectKind::CardPlayFromCardPileDrawTop) {
             let id_alive: Vec<usize> =
                 monsters_alive(&state.entities, &state.combat.id_monsters).collect();
             let id_monster =
                 (!id_alive.is_empty()).then(|| id_alive[state.rng.random_range(0..id_alive.len())]);
-            effect.target = Target::Direct(id_monster);
+            effect.target = id_monster.map(Target::Direct);
         }
 
         // Gambler's Brew reads the hand as it is drunk; Cards selected at the open selection have left it
-        if matches!(effect.kind, EffectKind::Gamble { .. })
+        if matches!(effect.effect_kind, EffectKind::Gamble { .. })
             && state
                 .combat
                 .id_card_pile_hand
@@ -71,12 +69,12 @@ pub fn process_effect_potion_use(
             continue;
         }
         if at_once {
-            state.effect_buf.push(effect);
-        } else if matches!(effect.kind, EffectKind::CombatEnd { .. }) {
+            state.effect_buf.push((Some(id_potion), effect));
+        } else if matches!(effect.effect_kind, EffectKind::CombatEnd { .. }) {
             // Smoke Bomb's escape waits as a phase, so the work the drink sets off resolves first
-            state.phase_queue.push_back(effect);
+            state.phase_queue.push_back((Some(id_potion), effect));
         } else {
-            state.effect_queue.push_back(effect);
+            state.effect_queue.push_back((Some(id_potion), effect));
         }
     }
 
@@ -85,14 +83,16 @@ pub fn process_effect_potion_use(
     if has_relic(&state.id_relics, RelicName::ToyOrnithopter)
         && !(at_selection && potion.potion_name == PotionName::SmokeBomb)
     {
-        let heal = Effect {
-            kind: EffectKind::HealthDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(5),
+        let heal = (
+            None,
+            Effect {
+                effect_kind: EffectKind::HealthDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(5),
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Target::Direct(Some(state.id_character)),
-        };
+        );
         if state.combat.active {
             state.effect_queue.push_back(heal);
         } else {

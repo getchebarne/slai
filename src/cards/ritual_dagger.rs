@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::entity::CardCostKind;
@@ -24,8 +24,8 @@ pub static RITUAL_DAGGER: CardTemplate = make_card_template(
     false,
     false,
     &[
-        Effect {
-            kind: EffectKind::DamagePhysical {
+        EffectTemplate {
+            effect_kind: EffectKind::DamagePhysical {
                 amount: 15,
                 instances: 1,
                 lifesteal: false,
@@ -33,13 +33,11 @@ pub static RITUAL_DAGGER: CardTemplate = make_card_template(
                 block_from_hit: false,
                 scaled_at: ScaledAt::Now,
             },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
-        Effect {
-            kind: EffectKind::RitualDaggerProc { bump: 3 },
-            id_source: None,
-            target: TARGET_MONSTER_SELECTED,
+        EffectTemplate {
+            effect_kind: EffectKind::RitualDaggerProc { bump: 3 },
+            target_rule: Some(TARGET_MONSTER_SELECTED),
         },
     ],
     &[],
@@ -49,10 +47,10 @@ pub static RITUAL_DAGGER: CardTemplate = make_card_template(
 // Upgraded: only the on-kill bump grows (3 -> 5); base damage is unchanged
 pub static RITUAL_DAGGER_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = RITUAL_DAGGER.effects_play;
-        effects[1].kind = EffectKind::RitualDaggerProc { bump: 5 };
-        effects
+    effect_templates_play: {
+        let mut effect_templates = RITUAL_DAGGER.effect_templates_play;
+        effect_templates[1].effect_kind = EffectKind::RitualDaggerProc { bump: 5 };
+        effect_templates
     },
     ..RITUAL_DAGGER
 };

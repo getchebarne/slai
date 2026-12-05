@@ -1,9 +1,9 @@
 use crate::effect::CandidateFilter;
 use crate::effect::CandidatePool;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
-use crate::effect::Target;
+use crate::effect::TargetRule;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EOT_LEAVE;
 use crate::events::EventOptionTemplate;
@@ -19,15 +19,14 @@ pub const FOUNTAIN_CURSE_FILTERS: &[CandidateFilter] = &[
 ];
 
 // Drink: purge every removable curse at once
-const OPTION_DRINK: &[Effect] = &[
-    Effect {
-        kind: EffectKind::CardPurge,
-        id_source: None,
-        target: Target::Resolve {
+const OPTION_DRINK: &[EffectTemplate] = &[
+    EffectTemplate {
+        effect_kind: EffectKind::CardPurge,
+        target_rule: Some(TargetRule {
             candidate_pool: CandidatePool::CardPileDeck,
             filters: FOUNTAIN_CURSE_FILTERS,
             selection_kind: SelectionKind::All,
-        },
+        }),
     },
     EFFECT_EVENT_CONSUME,
 ];

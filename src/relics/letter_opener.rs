@@ -1,5 +1,5 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::relics::RelicTemplate;
 use crate::types::RelicName;
@@ -13,18 +13,17 @@ pub static LETTER_OPENER: RelicTemplate = RelicTemplate {
     tier: RelicTier::Uncommon,
     counter_init: 0,
     counter_reset: 3,
-    effects_combat_start: &[],
-    effects_turn_start: &[],
-    effects_turn_end: &[],
-    effects_combat_end: &[],
-    effects_pickup: &[],
-    effects_rest: &[],
-    effects_counter: &[Effect {
-        kind: EffectKind::DamageDeal {
+    effect_templates_combat_start: &[],
+    effect_templates_turn_start: &[],
+    effect_templates_turn_end: &[],
+    effect_templates_combat_end: &[],
+    effect_templates_pickup: &[],
+    effect_templates_rest: &[],
+    effect_templates_counter: &[EffectTemplate {
+        effect_kind: EffectKind::DamageDeal {
             amount: 5,
             lifesteal: false,
         },
-        id_source: None,
-        target: TARGET_MONSTERS_ALL,
+        target_rule: Some(TARGET_MONSTERS_ALL),
     }],
 };

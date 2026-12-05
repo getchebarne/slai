@@ -39,14 +39,16 @@ pub fn process_effect_gold_delta(state: &mut GameState, sign: DeltaSign, amount:
 
     // Bloody Idol: any actual gold gain heals 5; Ectoplasm-blocked gains don't reach here
     if sign == DeltaSign::Gain && amount > 0 && has_relic(&state.id_relics, RelicName::BloodyIdol) {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::HealthDelta {
-                sign: DeltaSign::Gain,
-                amount: Amount::Absolute(5),
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::HealthDelta {
+                    sign: DeltaSign::Gain,
+                    amount: Amount::Absolute(5),
+                },
+                target: Some(Target::Direct(state.id_character)),
             },
-            id_source: None,
-            target: Target::Direct(Some(state.id_character)),
-        });
+        ));
     }
 
     // Maw Bank deactivates the first time gold is spent at a shop (event costs don't count)

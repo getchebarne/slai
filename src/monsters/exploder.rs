@@ -1,21 +1,22 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_ATTACK_9: Move = move_attack("Attack", 9, 1);
-static MOVE_ATTACK_11: Move = move_attack("Attack", 11, 1);
+static MOVE_ATTACK_9: MonsterMoveTemplate = move_attack("Attack", 9, 1);
+static MOVE_ATTACK_11: MonsterMoveTemplate = move_attack("Attack", 11, 1);
 
 // The third move does nothing; the blast behind it is Explosive's, not the move's
-static MOVE_UNKNOWN: Move = make_move("Unknown", &[], IntentKind::Unknown);
+static MOVE_UNKNOWN: MonsterMoveTemplate =
+    make_monster_move_template("Unknown", &[], IntentKind::Unknown);
 
-static MOVES_ASC0: [Move; 2] = [MOVE_ATTACK_9, MOVE_UNKNOWN];
-static MOVES_ASC2: [Move; 2] = [MOVE_ATTACK_11, MOVE_UNKNOWN];
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_ATTACK_9, MOVE_UNKNOWN];
+static MOVES_ASC2: [MonsterMoveTemplate; 2] = [MOVE_ATTACK_11, MOVE_UNKNOWN];
 
 const IDX_MOVE_ATTACK: usize = 0;
 const IDX_MOVE_UNKNOWN: usize = 1;

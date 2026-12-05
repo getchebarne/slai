@@ -1,7 +1,6 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::RewardRollTrigger;
-use crate::effect::Target;
 use crate::events::EFFECT_EVENT_CONSUME;
 use crate::events::EventOptionTemplate;
 use crate::events::bake_options;
@@ -10,25 +9,26 @@ use crate::events::make_event_option_template;
 use crate::game::GameState;
 
 // Colorless Card rewards, rolled when the option is chosen
-const fn colorless_rewards(bundles: u8) -> Effect {
-    Effect {
-        kind: EffectKind::RewardRollCards {
+const fn colorless_rewards(bundles: u8) -> EffectTemplate {
+    EffectTemplate {
+        effect_kind: EffectKind::RewardRollCards {
             bundles,
             trigger: RewardRollTrigger::SensoryStone,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }
 }
 
 // Recall: one colorless Card reward
-const OPTION_RECALL_1: [Effect; 2] = [EFFECT_EVENT_CONSUME, colorless_rewards(1)];
+const OPTION_RECALL_1: [EffectTemplate; 2] = [EFFECT_EVENT_CONSUME, colorless_rewards(1)];
 
 // Recall: two colorless Card rewards, then lose 5 HP
-const OPTION_RECALL_2: [Effect; 3] = [EFFECT_EVENT_CONSUME, colorless_rewards(2), health_delta(5)];
+const OPTION_RECALL_2: [EffectTemplate; 3] =
+    [EFFECT_EVENT_CONSUME, colorless_rewards(2), health_delta(5)];
 
 // Recall: three colorless Card rewards, then lose 10 HP
-const OPTION_RECALL_3: [Effect; 3] = [EFFECT_EVENT_CONSUME, colorless_rewards(3), health_delta(10)];
+const OPTION_RECALL_3: [EffectTemplate; 3] =
+    [EFFECT_EVENT_CONSUME, colorless_rewards(3), health_delta(10)];
 
 static EOTS_BASE: &[EventOptionTemplate] = &[
     make_event_option_template(&OPTION_RECALL_1),

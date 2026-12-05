@@ -1,15 +1,15 @@
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
 use crate::modifier::Modifiers;
 use crate::modifier::has_modifier;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_buff;
@@ -22,20 +22,19 @@ const MODE_SHIFT_STACKS_40: i16 = 40;
 pub const DEFENSIVE_MODE_BLOCK: u16 = 20;
 
 // Twin Slam: Mode Shift arms ahead of the two hits, so their Thorns count; Sharp Hide drops; a count short of a break starts over from the full threshold; the stacks are the base, 10 more per Defensive Mode locked in when the move is chosen
-const fn move_twin_slam(mode_shift_stacks: i16) -> Move {
-    make_move(
+const fn move_twin_slam(mode_shift_stacks: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Twin Slam",
         &[
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::ModeShift,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::ModeShift,
                     stacks: mode_shift_stacks,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target_rule: Some(TARGET_SOURCE),
             },
-            Effect {
-                kind: EffectKind::DamagePhysical {
+            EffectTemplate {
+                effect_kind: EffectKind::DamagePhysical {
                     amount: 8,
                     instances: 2,
                     lifesteal: false,
@@ -43,78 +42,73 @@ const fn move_twin_slam(mode_shift_stacks: i16) -> Move {
                     block_from_hit: false,
                     scaled_at: ScaledAt::Now,
                 },
-                id_source: None,
-                target: TARGET_CHARACTER,
+                target_rule: Some(TARGET_CHARACTER),
             },
-            Effect {
-                kind: EffectKind::ModifierRemove {
-                    kind: ModifierKind::SharpHide,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::SharpHide,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target_rule: Some(TARGET_SOURCE),
             },
-            Effect {
-                kind: EffectKind::ModifierRemove {
-                    kind: ModifierKind::ModeShift,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierRemove {
+                    modifier_kind: ModifierKind::ModeShift,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target_rule: Some(TARGET_SOURCE),
             },
-            Effect {
-                kind: EffectKind::ModifierDelta {
-                    kind: ModifierKind::ModeShift,
+            EffectTemplate {
+                effect_kind: EffectKind::ModifierDelta {
+                    modifier_kind: ModifierKind::ModeShift,
                     stacks: mode_shift_stacks,
                 },
-                id_source: None,
-                target: TARGET_SOURCE,
+                target_rule: Some(TARGET_SOURCE),
             },
         ],
         IntentKind::AttackBuff,
     )
 }
 
-static MOVE_CHARGING_UP: Move = make_move(
+static MOVE_CHARGING_UP: MonsterMoveTemplate = make_monster_move_template(
     "Charging Up",
-    &[Effect {
-        kind: EffectKind::BlockGain { amount: 9 },
-        id_source: None,
-        target: TARGET_SOURCE,
+    &[EffectTemplate {
+        effect_kind: EffectKind::BlockGain { amount: 9 },
+        target_rule: Some(TARGET_SOURCE),
     }],
     IntentKind::Block,
 );
-static MOVE_FIERCE_BASH_32: Move = move_attack("Fierce Bash", 32, 1);
-static MOVE_FIERCE_BASH_36: Move = move_attack("Fierce Bash", 36, 1);
-static MOVE_VENT_STEAM: Move = make_move(
+static MOVE_FIERCE_BASH_32: MonsterMoveTemplate = move_attack("Fierce Bash", 32, 1);
+static MOVE_FIERCE_BASH_36: MonsterMoveTemplate = move_attack("Fierce Bash", 36, 1);
+static MOVE_VENT_STEAM: MonsterMoveTemplate = make_monster_move_template(
     "Vent Steam",
     &[
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Weak,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Weak,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
-        Effect {
-            kind: EffectKind::ModifierDelta {
-                kind: ModifierKind::Vulnerable,
+        EffectTemplate {
+            effect_kind: EffectKind::ModifierDelta {
+                modifier_kind: ModifierKind::Vulnerable,
                 stacks: 2,
             },
-            id_source: None,
-            target: TARGET_CHARACTER,
+            target_rule: Some(TARGET_CHARACTER),
         },
     ],
     IntentKind::DebuffPowerful,
 );
-static MOVE_WHIRLWIND: Move = move_attack("Whirlwind", 5, 4);
-static MOVE_DEFENSIVE_MODE_3: Move = move_buff("Defensive Frame", ModifierKind::SharpHide, 3);
-static MOVE_DEFENSIVE_MODE_4: Move = move_buff("Defensive Frame", ModifierKind::SharpHide, 4);
-static MOVE_ROLL_ATTACK_9: Move = move_attack("Roll Attack", 9, 1);
-static MOVE_ROLL_ATTACK_10: Move = move_attack("Roll Attack", 10, 1);
-static MOVE_TWIN_SLAM_30: Move = move_twin_slam(MODE_SHIFT_STACKS_30);
-static MOVE_TWIN_SLAM_35: Move = move_twin_slam(MODE_SHIFT_STACKS_35);
-static MOVE_TWIN_SLAM_40: Move = move_twin_slam(MODE_SHIFT_STACKS_40);
-static MOVES_ASC0: [Move; 7] = [
+static MOVE_WHIRLWIND: MonsterMoveTemplate = move_attack("Whirlwind", 5, 4);
+static MOVE_DEFENSIVE_MODE_3: MonsterMoveTemplate =
+    move_buff("Defensive Frame", ModifierKind::SharpHide, 3);
+static MOVE_DEFENSIVE_MODE_4: MonsterMoveTemplate =
+    move_buff("Defensive Frame", ModifierKind::SharpHide, 4);
+static MOVE_ROLL_ATTACK_9: MonsterMoveTemplate = move_attack("Roll Attack", 9, 1);
+static MOVE_ROLL_ATTACK_10: MonsterMoveTemplate = move_attack("Roll Attack", 10, 1);
+static MOVE_TWIN_SLAM_30: MonsterMoveTemplate = move_twin_slam(MODE_SHIFT_STACKS_30);
+static MOVE_TWIN_SLAM_35: MonsterMoveTemplate = move_twin_slam(MODE_SHIFT_STACKS_35);
+static MOVE_TWIN_SLAM_40: MonsterMoveTemplate = move_twin_slam(MODE_SHIFT_STACKS_40);
+static MOVES_ASC0: [MonsterMoveTemplate; 7] = [
     MOVE_CHARGING_UP,
     MOVE_FIERCE_BASH_32,
     MOVE_VENT_STEAM,
@@ -123,7 +117,7 @@ static MOVES_ASC0: [Move; 7] = [
     MOVE_ROLL_ATTACK_9,
     MOVE_TWIN_SLAM_30,
 ];
-static MOVES_ASC4: [Move; 7] = [
+static MOVES_ASC4: [MonsterMoveTemplate; 7] = [
     MOVE_CHARGING_UP,
     MOVE_FIERCE_BASH_36,
     MOVE_VENT_STEAM,
@@ -132,7 +126,7 @@ static MOVES_ASC4: [Move; 7] = [
     MOVE_ROLL_ATTACK_10,
     MOVE_TWIN_SLAM_30,
 ];
-static MOVES_ASC9: [Move; 7] = [
+static MOVES_ASC9: [MonsterMoveTemplate; 7] = [
     MOVE_CHARGING_UP,
     MOVE_FIERCE_BASH_36,
     MOVE_VENT_STEAM,
@@ -141,7 +135,7 @@ static MOVES_ASC9: [Move; 7] = [
     MOVE_ROLL_ATTACK_10,
     MOVE_TWIN_SLAM_35,
 ];
-static MOVES_ASC19: [Move; 7] = [
+static MOVES_ASC19: [MonsterMoveTemplate; 7] = [
     MOVE_CHARGING_UP,
     MOVE_FIERCE_BASH_36,
     MOVE_VENT_STEAM,

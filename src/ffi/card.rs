@@ -367,8 +367,16 @@ fn build_py_card(
             .iter()
             .any(|action| matches!(action, Action::CardPlay { id_card: id, .. } if *id == id_card)),
         effects_play,
-        effects_discard: snapshot_effects(state, card.card_effects_discard, None),
-        effects_draw: snapshot_effects(state, card.card_effects_draw, None),
+        effects_discard: snapshot_effects(
+            state,
+            &card.card_effects_discard[..card.card_effects_discard_len as usize],
+            None,
+        ),
+        effects_draw: snapshot_effects(
+            state,
+            &card.card_effects_draw[..card.card_effects_draw_len as usize],
+            None,
+        ),
         price: card.price,
         draw_depth,
         identity_hash: 0,

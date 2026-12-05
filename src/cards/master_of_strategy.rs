@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -21,10 +20,9 @@ pub static MASTER_OF_STRATEGY: CardTemplate = make_card_template(
     true,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::CardDraw { count: 3 },
-        id_source: None,
-        target: Target::Direct(None),
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardDraw { count: 3 },
+        target_rule: None,
     }],
     &[],
     &[],
@@ -33,10 +31,10 @@ pub static MASTER_OF_STRATEGY: CardTemplate = make_card_template(
 // Upgraded
 pub static MASTER_OF_STRATEGY_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = MASTER_OF_STRATEGY.effects_play;
-        effects[0].kind = EffectKind::CardDraw { count: 4 }; // +1 draw
-        effects
+    effect_templates_play: {
+        let mut effect_templates = MASTER_OF_STRATEGY.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::CardDraw { count: 4 }; // +1 draw
+        effect_templates
     },
     ..MASTER_OF_STRATEGY
 };

@@ -1,8 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
-use crate::effect::Target;
+use crate::effect::EffectTemplate;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
 use crate::types::CardColor;
@@ -23,18 +22,17 @@ pub static METAMORPHOSIS: CardTemplate = make_card_template(
     true,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::CardAddRandom {
+    &[EffectTemplate {
+        effect_kind: EffectKind::CardAddRandom {
             color: CardColor::Green,
-            kind: Some(CardKind::Attack),
+            card_kind: Some(CardKind::Attack),
             card_pile: CardPile::Draw,
             count: 3,
             cost_zero: Some(CostScope::Combat),
             upgraded: false,
             rarity: None,
         },
-        id_source: None,
-        target: Target::Direct(None),
+        target_rule: None,
     }],
     &[],
     &[],
@@ -43,18 +41,18 @@ pub static METAMORPHOSIS: CardTemplate = make_card_template(
 // Upgraded
 pub static METAMORPHOSIS_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = METAMORPHOSIS.effects_play;
-        effects[0].kind = EffectKind::CardAddRandom {
+    effect_templates_play: {
+        let mut effect_templates = METAMORPHOSIS.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::CardAddRandom {
             color: CardColor::Green,
-            kind: Some(CardKind::Attack),
+            card_kind: Some(CardKind::Attack),
             card_pile: CardPile::Draw,
             count: 5, // +2 Cards
             cost_zero: Some(CostScope::Combat),
             upgraded: false,
             rarity: None,
         };
-        effects
+        effect_templates
     },
     ..METAMORPHOSIS
 };

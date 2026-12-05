@@ -1,7 +1,7 @@
 use crate::cards::CardTemplate;
 use crate::cards::make_card_template;
-use crate::effect::Effect;
 use crate::effect::EffectKind;
+use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTER_SELECTED;
 use crate::entity::CardCostKind;
 use crate::entity::PlayRestriction;
@@ -21,10 +21,9 @@ pub static FLECHETTES: CardTemplate = make_card_template(
     false,
     false,
     false,
-    &[Effect {
-        kind: EffectKind::DamageFlechettes { damage: 4 },
-        id_source: None,
-        target: TARGET_MONSTER_SELECTED,
+    &[EffectTemplate {
+        effect_kind: EffectKind::DamageFlechettes { damage: 4 },
+        target_rule: Some(TARGET_MONSTER_SELECTED),
     }],
     &[],
     &[],
@@ -33,10 +32,10 @@ pub static FLECHETTES: CardTemplate = make_card_template(
 // Upgraded
 pub static FLECHETTES_PLUS: CardTemplate = CardTemplate {
     upgraded: true,
-    effects_play: {
-        let mut effects = FLECHETTES.effects_play;
-        effects[0].kind = EffectKind::DamageFlechettes { damage: 6 }; // +2 damage
-        effects
+    effect_templates_play: {
+        let mut effect_templates = FLECHETTES.effect_templates_play;
+        effect_templates[0].effect_kind = EffectKind::DamageFlechettes { damage: 6 }; // +2 damage
+        effect_templates
     },
     ..FLECHETTES
 };

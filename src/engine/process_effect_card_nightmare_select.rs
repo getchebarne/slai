@@ -53,10 +53,12 @@ pub fn process_effect_card_nightmare_select(id_target: Option<usize>, state: &mu
 
     // Copying an Eviscerate restarts its cost this turn at its combat cost less this turn's discards
     if state.entities[id_target].card_cost_kind == CardCostKind::MinusDiscardsThisTurn {
-        state.effect_queue.push_front(Effect {
-            kind: EffectKind::CardCostMinusDiscards,
-            id_source: None,
-            target: Target::Direct(Some(id_target)),
-        });
+        state.effect_queue.push_front((
+            None,
+            Effect {
+                effect_kind: EffectKind::CardCostMinusDiscards,
+                target: Some(Target::Direct(id_target)),
+            },
+        ));
     }
 }
