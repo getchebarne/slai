@@ -3,20 +3,20 @@ use crate::effect::EffectTemplate;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
 use crate::modifier::Modifiers;
 use crate::modifier::has_modifier;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
 // Siphon Soul: equal Strength and Dexterity drain
-const fn move_siphon_soul(stacks: i16) -> Move {
-    make_move(
+const fn move_siphon_soul(stacks: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Siphon Soul",
         &[
             EffectTemplate {
@@ -41,8 +41,9 @@ const fn move_siphon_soul(stacks: i16) -> Move {
 // The Metallicize its sleep kit opens with, and sheds on waking
 pub const METALLICIZE_SLEEP: i16 = 8;
 
-static MOVE_SLEEP: Move = make_move("Sleep", &[], IntentKind::Sleep);
-static MOVE_WAKE_UP: Move = make_move(
+static MOVE_SLEEP: MonsterMoveTemplate =
+    make_monster_move_template("Sleep", &[], IntentKind::Sleep);
+static MOVE_WAKE_UP: MonsterMoveTemplate = make_monster_move_template(
     "Wake up",
     &[
         EffectTemplate {
@@ -61,27 +62,28 @@ static MOVE_WAKE_UP: Move = make_move(
     ],
     IntentKind::Sleep,
 );
-static MOVE_STUNNED: Move = make_move("Stunned", &[], IntentKind::Stunned);
-static MOVE_ATTACK_18: Move = move_attack("Attack", 18, 1);
-static MOVE_ATTACK_20: Move = move_attack("Attack", 20, 1);
-static MOVE_SIPHON_SOUL_1: Move = move_siphon_soul(-1);
-static MOVE_SIPHON_SOUL_2: Move = move_siphon_soul(-2);
+static MOVE_STUNNED: MonsterMoveTemplate =
+    make_monster_move_template("Stunned", &[], IntentKind::Stunned);
+static MOVE_ATTACK_18: MonsterMoveTemplate = move_attack("Attack", 18, 1);
+static MOVE_ATTACK_20: MonsterMoveTemplate = move_attack("Attack", 20, 1);
+static MOVE_SIPHON_SOUL_1: MonsterMoveTemplate = move_siphon_soul(-1);
+static MOVE_SIPHON_SOUL_2: MonsterMoveTemplate = move_siphon_soul(-2);
 
-static MOVES_ASC0: [Move; 5] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 5] = [
     MOVE_SLEEP,
     MOVE_WAKE_UP,
     MOVE_STUNNED,
     MOVE_ATTACK_18,
     MOVE_SIPHON_SOUL_1,
 ];
-static MOVES_ASC3: [Move; 5] = [
+static MOVES_ASC3: [MonsterMoveTemplate; 5] = [
     MOVE_SLEEP,
     MOVE_WAKE_UP,
     MOVE_STUNNED,
     MOVE_ATTACK_20,
     MOVE_SIPHON_SOUL_1,
 ];
-static MOVES_ASC18: [Move; 5] = [
+static MOVES_ASC18: [MonsterMoveTemplate; 5] = [
     MOVE_SLEEP,
     MOVE_WAKE_UP,
     MOVE_STUNNED,

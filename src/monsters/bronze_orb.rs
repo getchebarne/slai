@@ -6,17 +6,17 @@ use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
 use crate::effect::TargetRule;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_STASIS: Move = make_move(
+static MOVE_STASIS: MonsterMoveTemplate = make_monster_move_template(
     "Stasis",
     &[EffectTemplate {
         effect_kind: EffectKind::CardStasisSteal,
@@ -26,7 +26,7 @@ static MOVE_STASIS: Move = make_move(
 );
 
 // Support Beam: block onto the Automaton (the one non-Minion on the field)
-static MOVE_SUPPORT_BEAM: Move = make_move(
+static MOVE_SUPPORT_BEAM: MonsterMoveTemplate = make_monster_move_template(
     "Support Beam",
     &[EffectTemplate {
         effect_kind: EffectKind::BlockGain { amount: 12 },
@@ -38,9 +38,9 @@ static MOVE_SUPPORT_BEAM: Move = make_move(
     }],
     IntentKind::Block,
 );
-static MOVE_BEAM: Move = move_attack("Beam", 8, 1);
+static MOVE_BEAM: MonsterMoveTemplate = move_attack("Beam", 8, 1);
 
-static MOVES: [Move; 3] = [MOVE_STASIS, MOVE_BEAM, MOVE_SUPPORT_BEAM];
+static MOVES: [MonsterMoveTemplate; 3] = [MOVE_STASIS, MOVE_BEAM, MOVE_SUPPORT_BEAM];
 
 pub const IDX_MOVE_STASIS: usize = 0;
 const IDX_MOVE_BEAM: usize = 1;

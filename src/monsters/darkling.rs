@@ -5,10 +5,10 @@ use crate::effect::ReadAt;
 use crate::effect::Rounding;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_block;
@@ -17,10 +17,10 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-const MOVE_HARDEN: Move = move_block("Harden", 12);
+const MOVE_HARDEN: MonsterMoveTemplate = move_block("Harden", 12);
 
 // Harden from A17: the block, then 2 Strength
-const MOVE_HARDEN_STRENGTH: Move = make_move(
+const MOVE_HARDEN_STRENGTH: MonsterMoveTemplate = make_monster_move_template(
     "Harden",
     &[
         EffectTemplate {
@@ -39,10 +39,11 @@ const MOVE_HARDEN_STRENGTH: Move = make_move(
 );
 
 // Count: the half-dead Darkling's turn before its rebirth, which does nothing
-const MOVE_COUNT: Move = make_move("Count", &[], IntentKind::Unknown);
+const MOVE_COUNT: MonsterMoveTemplate =
+    make_monster_move_template("Count", &[], IntentKind::Unknown);
 
 // Reincarnate: the Darkling leaves half-dead, heals half its max HP and regrows; Philosopher's Stone adds 1 Strength
-const MOVE_REINCARNATE: Move = make_move(
+const MOVE_REINCARNATE: MonsterMoveTemplate = make_monster_move_template(
     "Reincarnate",
     &[
         EffectTemplate {
@@ -77,7 +78,7 @@ const MOVE_REINCARNATE: Move = make_move(
 );
 
 // One table per spawn-rolled Nip damage, each holding the five moves at the same indices
-const fn moves(chomp: u16, harden: Move, nip: u16) -> [Move; 5] {
+const fn moves(chomp: u16, harden: MonsterMoveTemplate, nip: u16) -> [MonsterMoveTemplate; 5] {
     [
         move_attack("Chomp", chomp, 2),
         harden,
@@ -87,21 +88,21 @@ const fn moves(chomp: u16, harden: Move, nip: u16) -> [Move; 5] {
     ]
 }
 
-static MOVES_ASC0: [&[Move]; 5] = [
+static MOVES_ASC0: [&[MonsterMoveTemplate]; 5] = [
     &moves(8, MOVE_HARDEN, 7),
     &moves(8, MOVE_HARDEN, 8),
     &moves(8, MOVE_HARDEN, 9),
     &moves(8, MOVE_HARDEN, 10),
     &moves(8, MOVE_HARDEN, 11),
 ];
-static MOVES_ASC2: [&[Move]; 5] = [
+static MOVES_ASC2: [&[MonsterMoveTemplate]; 5] = [
     &moves(9, MOVE_HARDEN, 9),
     &moves(9, MOVE_HARDEN, 10),
     &moves(9, MOVE_HARDEN, 11),
     &moves(9, MOVE_HARDEN, 12),
     &moves(9, MOVE_HARDEN, 13),
 ];
-static MOVES_ASC17: [&[Move]; 5] = [
+static MOVES_ASC17: [&[MonsterMoveTemplate]; 5] = [
     &moves(9, MOVE_HARDEN_STRENGTH, 9),
     &moves(9, MOVE_HARDEN_STRENGTH, 10),
     &moves(9, MOVE_HARDEN_STRENGTH, 11),

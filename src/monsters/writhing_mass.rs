@@ -5,10 +5,10 @@ use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::snake_plant::MALLEABLE_BASE;
@@ -19,8 +19,8 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Attack Block: the hit, then block equal to its unscaled damage
-const fn move_attack_block(damage: u16) -> Move {
-    make_move(
+const fn move_attack_block(damage: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Attack Block",
         &[
             EffectTemplate {
@@ -44,8 +44,8 @@ const fn move_attack_block(damage: u16) -> Move {
 }
 
 // Attack Debuff: the hit, then Weak ahead of Vulnerable, so a lone Artifact stack negates the Weak
-const fn move_attack_weak_vulnerable(damage: u16) -> Move {
-    make_move(
+const fn move_attack_weak_vulnerable(damage: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Attack Debuff",
         &[
             EffectTemplate {
@@ -78,17 +78,17 @@ const fn move_attack_weak_vulnerable(damage: u16) -> Move {
     )
 }
 
-static MOVE_BIG_HIT_32: Move = move_attack("Big Hit", 32, 1);
-static MOVE_BIG_HIT_38: Move = move_attack("Big Hit", 38, 1);
-static MOVE_MULTI_HIT_7: Move = move_attack("Multi Hit", 7, 3);
-static MOVE_MULTI_HIT_9: Move = move_attack("Multi Hit", 9, 3);
-static MOVE_ATTACK_BLOCK_15: Move = move_attack_block(15);
-static MOVE_ATTACK_BLOCK_16: Move = move_attack_block(16);
-static MOVE_ATTACK_DEBUFF_10: Move = move_attack_weak_vulnerable(10);
-static MOVE_ATTACK_DEBUFF_12: Move = move_attack_weak_vulnerable(12);
+static MOVE_BIG_HIT_32: MonsterMoveTemplate = move_attack("Big Hit", 32, 1);
+static MOVE_BIG_HIT_38: MonsterMoveTemplate = move_attack("Big Hit", 38, 1);
+static MOVE_MULTI_HIT_7: MonsterMoveTemplate = move_attack("Multi Hit", 7, 3);
+static MOVE_MULTI_HIT_9: MonsterMoveTemplate = move_attack("Multi Hit", 9, 3);
+static MOVE_ATTACK_BLOCK_15: MonsterMoveTemplate = move_attack_block(15);
+static MOVE_ATTACK_BLOCK_16: MonsterMoveTemplate = move_attack_block(16);
+static MOVE_ATTACK_DEBUFF_10: MonsterMoveTemplate = move_attack_weak_vulnerable(10);
+static MOVE_ATTACK_DEBUFF_12: MonsterMoveTemplate = move_attack_weak_vulnerable(12);
 
 // Implant: one Parasite into the deck
-static MOVE_IMPLANT: Move = make_move(
+static MOVE_IMPLANT: MonsterMoveTemplate = make_monster_move_template(
     "Implant",
     &[EffectTemplate {
         effect_kind: EffectKind::CardAdd {
@@ -102,14 +102,14 @@ static MOVE_IMPLANT: Move = make_move(
     IntentKind::DebuffPowerful,
 );
 
-static MOVES_ASC0: [Move; 5] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 5] = [
     MOVE_BIG_HIT_32,
     MOVE_MULTI_HIT_7,
     MOVE_ATTACK_BLOCK_15,
     MOVE_ATTACK_DEBUFF_10,
     MOVE_IMPLANT,
 ];
-static MOVES_ASC2: [Move; 5] = [
+static MOVES_ASC2: [MonsterMoveTemplate; 5] = [
     MOVE_BIG_HIT_38,
     MOVE_MULTI_HIT_9,
     MOVE_ATTACK_BLOCK_16,

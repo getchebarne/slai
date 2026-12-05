@@ -5,10 +5,10 @@ use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::monsters::move_buff;
 use crate::types::MonsterKind;
@@ -16,8 +16,8 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Defensive Stance: block plus Metallicize
-const fn move_defensive_stance(block: u16, metallicize: i16) -> Move {
-    make_move(
+const fn move_defensive_stance(block: u16, metallicize: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Defensive Stance",
         &[
             EffectTemplate {
@@ -37,8 +37,8 @@ const fn move_defensive_stance(block: u16, metallicize: i16) -> Move {
 }
 
 // Face Slap: damage plus Frail and Vulnerable
-const fn move_face_slap(damage: u16) -> Move {
-    make_move(
+const fn move_face_slap(damage: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Face Slap",
         &[
             EffectTemplate {
@@ -72,7 +72,7 @@ const fn move_face_slap(damage: u16) -> Move {
 }
 
 // Taunt: Weak and Vulnerable
-static MOVE_TAUNT: Move = make_move(
+static MOVE_TAUNT: MonsterMoveTemplate = make_monster_move_template(
     "Taunt",
     &[
         EffectTemplate {
@@ -94,8 +94,8 @@ static MOVE_TAUNT: Move = make_move(
 );
 
 // Anger: shed every debuff and surge Strength
-const fn move_anger(strength: i16) -> Move {
-    make_move(
+const fn move_anger(strength: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Anger",
         &[
             EffectTemplate {
@@ -114,11 +114,11 @@ const fn move_anger(strength: i16) -> Move {
     )
 }
 
-static MOVE_HEAVY_SLASH_16: Move = move_attack("Heavy Slash", 16, 1);
-static MOVE_HEAVY_SLASH_18: Move = move_attack("Heavy Slash", 18, 1);
-static MOVE_EXECUTE: Move = move_attack("Execute", 10, 2);
+static MOVE_HEAVY_SLASH_16: MonsterMoveTemplate = move_attack("Heavy Slash", 16, 1);
+static MOVE_HEAVY_SLASH_18: MonsterMoveTemplate = move_attack("Heavy Slash", 18, 1);
+static MOVE_EXECUTE: MonsterMoveTemplate = move_attack("Execute", 10, 2);
 
-static MOVES_ASC0: [Move; 7] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 7] = [
     MOVE_HEAVY_SLASH_16,
     move_defensive_stance(15, 5),
     MOVE_EXECUTE,
@@ -127,7 +127,7 @@ static MOVES_ASC0: [Move; 7] = [
     MOVE_TAUNT,
     move_anger(6),
 ];
-static MOVES_ASC4: [Move; 7] = [
+static MOVES_ASC4: [MonsterMoveTemplate; 7] = [
     MOVE_HEAVY_SLASH_18,
     move_defensive_stance(15, 5),
     MOVE_EXECUTE,
@@ -136,7 +136,7 @@ static MOVES_ASC4: [Move; 7] = [
     MOVE_TAUNT,
     move_anger(9),
 ];
-static MOVES_ASC9: [Move; 7] = [
+static MOVES_ASC9: [MonsterMoveTemplate; 7] = [
     MOVE_HEAVY_SLASH_18,
     move_defensive_stance(18, 6),
     MOVE_EXECUTE,
@@ -145,7 +145,7 @@ static MOVES_ASC9: [Move; 7] = [
     MOVE_TAUNT,
     move_anger(9),
 ];
-static MOVES_ASC19: [Move; 7] = [
+static MOVES_ASC19: [MonsterMoveTemplate; 7] = [
     MOVE_HEAVY_SLASH_18,
     move_defensive_stance(20, 7),
     MOVE_EXECUTE,

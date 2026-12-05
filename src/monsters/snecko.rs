@@ -3,10 +3,10 @@ use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
 use crate::monsters::move_debuff;
@@ -15,7 +15,7 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // A17+ Tail Whip also applies Weak
-static MOVE_TAIL_WHIP_10_A17: Move = make_move(
+static MOVE_TAIL_WHIP_10_A17: MonsterMoveTemplate = make_monster_move_template(
     "Tail Whip",
     &[
         EffectTemplate {
@@ -47,20 +47,22 @@ static MOVE_TAIL_WHIP_10_A17: Move = make_move(
     IntentKind::AttackDebuff,
 );
 
-static MOVE_GLARE: Move = move_debuff(
+static MOVE_GLARE: MonsterMoveTemplate = move_debuff(
     "Perplexing Glare",
     ModifierKind::Confusion,
     1,
     IntentKind::DebuffPowerful,
 );
-static MOVE_BITE_15: Move = move_attack("Bite", 15, 1);
-static MOVE_BITE_18: Move = move_attack("Bite", 18, 1);
-static MOVE_TAIL_WHIP_8: Move = move_attack_debuff("Tail Whip", 8, ModifierKind::Vulnerable, 2);
-static MOVE_TAIL_WHIP_10: Move = move_attack_debuff("Tail Whip", 10, ModifierKind::Vulnerable, 2);
+static MOVE_BITE_15: MonsterMoveTemplate = move_attack("Bite", 15, 1);
+static MOVE_BITE_18: MonsterMoveTemplate = move_attack("Bite", 18, 1);
+static MOVE_TAIL_WHIP_8: MonsterMoveTemplate =
+    move_attack_debuff("Tail Whip", 8, ModifierKind::Vulnerable, 2);
+static MOVE_TAIL_WHIP_10: MonsterMoveTemplate =
+    move_attack_debuff("Tail Whip", 10, ModifierKind::Vulnerable, 2);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_GLARE, MOVE_BITE_15, MOVE_TAIL_WHIP_8];
-static MOVES_ASC2: [Move; 3] = [MOVE_GLARE, MOVE_BITE_18, MOVE_TAIL_WHIP_10];
-static MOVES_ASC17: [Move; 3] = [MOVE_GLARE, MOVE_BITE_18, MOVE_TAIL_WHIP_10_A17];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_GLARE, MOVE_BITE_15, MOVE_TAIL_WHIP_8];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] = [MOVE_GLARE, MOVE_BITE_18, MOVE_TAIL_WHIP_10];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] = [MOVE_GLARE, MOVE_BITE_18, MOVE_TAIL_WHIP_10_A17];
 
 const IDX_MOVE_GLARE: usize = 0;
 const IDX_MOVE_BITE: usize = 1;

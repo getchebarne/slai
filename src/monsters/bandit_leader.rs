@@ -1,26 +1,30 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_MOCK: Move = make_move("Mock", &[], IntentKind::Unknown);
-static MOVE_AGONIZING_10_W2: Move =
+static MOVE_MOCK: MonsterMoveTemplate =
+    make_monster_move_template("Mock", &[], IntentKind::Unknown);
+static MOVE_AGONIZING_10_W2: MonsterMoveTemplate =
     move_attack_debuff("Agonizing Slash", 10, ModifierKind::Weak, 2);
-static MOVE_AGONIZING_12_W2: Move =
+static MOVE_AGONIZING_12_W2: MonsterMoveTemplate =
     move_attack_debuff("Agonizing Slash", 12, ModifierKind::Weak, 2);
-static MOVE_AGONIZING_12_W3: Move =
+static MOVE_AGONIZING_12_W3: MonsterMoveTemplate =
     move_attack_debuff("Agonizing Slash", 12, ModifierKind::Weak, 3);
-static MOVE_CROSS_SLASH_15: Move = move_attack("Cross Slash", 15, 1);
-static MOVE_CROSS_SLASH_17: Move = move_attack("Cross Slash", 17, 1);
+static MOVE_CROSS_SLASH_15: MonsterMoveTemplate = move_attack("Cross Slash", 15, 1);
+static MOVE_CROSS_SLASH_17: MonsterMoveTemplate = move_attack("Cross Slash", 17, 1);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_MOCK, MOVE_AGONIZING_10_W2, MOVE_CROSS_SLASH_15];
-static MOVES_ASC2: [Move; 3] = [MOVE_MOCK, MOVE_AGONIZING_12_W2, MOVE_CROSS_SLASH_17];
-static MOVES_ASC17: [Move; 3] = [MOVE_MOCK, MOVE_AGONIZING_12_W3, MOVE_CROSS_SLASH_17];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] =
+    [MOVE_MOCK, MOVE_AGONIZING_10_W2, MOVE_CROSS_SLASH_15];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] =
+    [MOVE_MOCK, MOVE_AGONIZING_12_W2, MOVE_CROSS_SLASH_17];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] =
+    [MOVE_MOCK, MOVE_AGONIZING_12_W3, MOVE_CROSS_SLASH_17];
 
 const IDX_MOVE_MOCK: usize = 0;
 const IDX_MOVE_AGONIZING: usize = 1;

@@ -7,12 +7,12 @@ use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
 use crate::modifier::Modifiers;
 use crate::modifier::has_modifier;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::CardName;
@@ -22,11 +22,11 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_SLASH: Move = move_attack("Slash", 20, 1);
-static MOVE_SOUL_STRIKE: Move = move_attack("Soul Strike", 6, 4);
+static MOVE_SLASH: MonsterMoveTemplate = move_attack("Slash", 20, 1);
+static MOVE_SOUL_STRIKE: MonsterMoveTemplate = move_attack("Soul Strike", 6, 4);
 
 // Rebirth: the Awakened One leaves half-dead as its second form, then heals by its max HP
-static MOVE_REBIRTH: Move = make_move(
+static MOVE_REBIRTH: MonsterMoveTemplate = make_monster_move_template(
     "Rebirth",
     &[
         EffectTemplate {
@@ -48,10 +48,10 @@ static MOVE_REBIRTH: Move = make_move(
     ],
     IntentKind::Unknown,
 );
-static MOVE_DARK_ECHO: Move = move_attack("Dark Echo", 40, 1);
+static MOVE_DARK_ECHO: MonsterMoveTemplate = move_attack("Dark Echo", 40, 1);
 
 // Sludge: the hit, then a Void into the draw pile, never on top
-static MOVE_SLUDGE: Move = make_move(
+static MOVE_SLUDGE: MonsterMoveTemplate = make_monster_move_template(
     "Sludge",
     &[
         EffectTemplate {
@@ -77,8 +77,8 @@ static MOVE_SLUDGE: Move = make_move(
     ],
     IntentKind::AttackDebuff,
 );
-static MOVE_TACKLE: Move = move_attack("Tackle", 10, 3);
-static MOVES: [Move; 6] = [
+static MOVE_TACKLE: MonsterMoveTemplate = move_attack("Tackle", 10, 3);
+static MOVES: [MonsterMoveTemplate; 6] = [
     MOVE_SLASH,
     MOVE_SOUL_STRIKE,
     MOVE_REBIRTH,

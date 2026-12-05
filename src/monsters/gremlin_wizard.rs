@@ -1,17 +1,18 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_CHARGE: Move = make_move("Charge", &[], IntentKind::Unknown);
-static MOVE_ULTIMATE_BLAST_25: Move = move_attack("Ultimate Blast", 25, 1);
-static MOVE_ULTIMATE_BLAST_30: Move = move_attack("Ultimate Blast", 30, 1);
-static MOVES_ASC0: [Move; 2] = [MOVE_CHARGE, MOVE_ULTIMATE_BLAST_25];
-static MOVES_ASC2: [Move; 2] = [MOVE_CHARGE, MOVE_ULTIMATE_BLAST_30];
-static MOVES_ASC17: [Move; 2] = [MOVE_CHARGE, MOVE_ULTIMATE_BLAST_30];
+static MOVE_CHARGE: MonsterMoveTemplate =
+    make_monster_move_template("Charge", &[], IntentKind::Unknown);
+static MOVE_ULTIMATE_BLAST_25: MonsterMoveTemplate = move_attack("Ultimate Blast", 25, 1);
+static MOVE_ULTIMATE_BLAST_30: MonsterMoveTemplate = move_attack("Ultimate Blast", 30, 1);
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_CHARGE, MOVE_ULTIMATE_BLAST_25];
+static MOVES_ASC2: [MonsterMoveTemplate; 2] = [MOVE_CHARGE, MOVE_ULTIMATE_BLAST_30];
+static MOVES_ASC17: [MonsterMoveTemplate; 2] = [MOVE_CHARGE, MOVE_ULTIMATE_BLAST_30];
 
 const IDX_MOVE_CHARGE: usize = 0;
 const IDX_MOVE_ULTIMATE_BLAST: usize = 1;

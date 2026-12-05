@@ -1,6 +1,6 @@
 use crate::consts::MAX_MONSTER_MOVES;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
@@ -9,16 +9,19 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_BELLOW_2: Move = move_buff("Bellow", ModifierKind::Enrage, 2);
-static MOVE_BELLOW_3: Move = move_buff("Bellow", ModifierKind::Enrage, 3);
-static MOVE_BULL_RUSH_14: Move = move_attack("Bull Rush", 14, 1);
-static MOVE_BULL_RUSH_16: Move = move_attack("Bull Rush", 16, 1);
-static MOVE_SKULL_BASH_6: Move = move_attack_debuff("Skull Bash", 6, ModifierKind::Vulnerable, 2);
-static MOVE_SKULL_BASH_8: Move = move_attack_debuff("Skull Bash", 8, ModifierKind::Vulnerable, 2);
+static MOVE_BELLOW_2: MonsterMoveTemplate = move_buff("Bellow", ModifierKind::Enrage, 2);
+static MOVE_BELLOW_3: MonsterMoveTemplate = move_buff("Bellow", ModifierKind::Enrage, 3);
+static MOVE_BULL_RUSH_14: MonsterMoveTemplate = move_attack("Bull Rush", 14, 1);
+static MOVE_BULL_RUSH_16: MonsterMoveTemplate = move_attack("Bull Rush", 16, 1);
+static MOVE_SKULL_BASH_6: MonsterMoveTemplate =
+    move_attack_debuff("Skull Bash", 6, ModifierKind::Vulnerable, 2);
+static MOVE_SKULL_BASH_8: MonsterMoveTemplate =
+    move_attack_debuff("Skull Bash", 8, ModifierKind::Vulnerable, 2);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_BELLOW_2, MOVE_BULL_RUSH_14, MOVE_SKULL_BASH_6];
-static MOVES_ASC3: [Move; 3] = [MOVE_BELLOW_2, MOVE_BULL_RUSH_16, MOVE_SKULL_BASH_8];
-static MOVES_ASC18: [Move; 3] = [MOVE_BELLOW_3, MOVE_BULL_RUSH_16, MOVE_SKULL_BASH_8];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_BELLOW_2, MOVE_BULL_RUSH_14, MOVE_SKULL_BASH_6];
+static MOVES_ASC3: [MonsterMoveTemplate; 3] = [MOVE_BELLOW_2, MOVE_BULL_RUSH_16, MOVE_SKULL_BASH_8];
+static MOVES_ASC18: [MonsterMoveTemplate; 3] =
+    [MOVE_BELLOW_3, MOVE_BULL_RUSH_16, MOVE_SKULL_BASH_8];
 
 const IDX_MOVE_BELLOW: usize = 0;
 const IDX_MOVE_BULL_RUSH: usize = 1;

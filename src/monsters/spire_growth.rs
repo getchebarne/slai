@@ -1,6 +1,6 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack;
 use crate::monsters::move_debuff;
@@ -8,25 +8,28 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_QUICK_TACKLE_16: Move = move_attack("Quick Tackle", 16, 1);
-static MOVE_QUICK_TACKLE_18: Move = move_attack("Quick Tackle", 18, 1);
-static MOVE_CONSTRICT_10: Move = move_debuff(
+static MOVE_QUICK_TACKLE_16: MonsterMoveTemplate = move_attack("Quick Tackle", 16, 1);
+static MOVE_QUICK_TACKLE_18: MonsterMoveTemplate = move_attack("Quick Tackle", 18, 1);
+static MOVE_CONSTRICT_10: MonsterMoveTemplate = move_debuff(
     "Constrict",
     ModifierKind::Constricted,
     10,
     IntentKind::DebuffPowerful,
 );
-static MOVE_CONSTRICT_12: Move = move_debuff(
+static MOVE_CONSTRICT_12: MonsterMoveTemplate = move_debuff(
     "Constrict",
     ModifierKind::Constricted,
     12,
     IntentKind::DebuffPowerful,
 );
-static MOVE_SMASH_22: Move = move_attack("Smash", 22, 1);
-static MOVE_SMASH_25: Move = move_attack("Smash", 25, 1);
-static MOVES_ASC0: [Move; 3] = [MOVE_QUICK_TACKLE_16, MOVE_CONSTRICT_10, MOVE_SMASH_22];
-static MOVES_ASC2: [Move; 3] = [MOVE_QUICK_TACKLE_18, MOVE_CONSTRICT_10, MOVE_SMASH_25];
-static MOVES_ASC17: [Move; 3] = [MOVE_QUICK_TACKLE_18, MOVE_CONSTRICT_12, MOVE_SMASH_25];
+static MOVE_SMASH_22: MonsterMoveTemplate = move_attack("Smash", 22, 1);
+static MOVE_SMASH_25: MonsterMoveTemplate = move_attack("Smash", 25, 1);
+static MOVES_ASC0: [MonsterMoveTemplate; 3] =
+    [MOVE_QUICK_TACKLE_16, MOVE_CONSTRICT_10, MOVE_SMASH_22];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] =
+    [MOVE_QUICK_TACKLE_18, MOVE_CONSTRICT_10, MOVE_SMASH_25];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] =
+    [MOVE_QUICK_TACKLE_18, MOVE_CONSTRICT_12, MOVE_SMASH_25];
 
 const IDX_MOVE_QUICK_TACKLE: usize = 0;
 const IDX_MOVE_CONSTRICT: usize = 1;

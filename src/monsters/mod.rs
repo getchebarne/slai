@@ -79,7 +79,6 @@ use crate::entity::ENTITY_ZERO;
 use crate::entity::Entity;
 use crate::entity::EntityKind;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::MODIFIERS_ZERO;
 use crate::modifier::ModifierKind;
 use crate::modifier::Modifiers;
@@ -124,12 +123,20 @@ pub const fn modifier_rolled(
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MonsterMoveTemplate {
+    pub name: &'static str,
+    pub effect_templates: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_MOVE],
+    pub effect_templates_len: u8,
+    pub intent: IntentKind,
+}
+
 pub struct MonsterTemplate {
     pub name: MonsterName,
     pub kind: MonsterKind,
     pub health_tiers: &'static [(u8, (u16, u16))],
     pub block_tiers: &'static [(u8, u16)],
-    pub move_tiers: &'static [(u8, &'static [&'static [Move]])],
+    pub move_tiers: &'static [(u8, &'static [&'static [MonsterMoveTemplate]])],
     pub modifier_tiers: &'static [(u8, &'static [ModifierSpawn])],
 }
 
@@ -224,15 +231,15 @@ const _: () = {
 };
 
 // An attack's intent shows its one hit: an attack kind holds one DamagePhysical, any other none
-const fn assert_attacks_hit(moves: &[Move]) {
+const fn assert_attacks_hit(monster_move_templates: &[MonsterMoveTemplate]) {
     let mut idx_move = 0;
-    while idx_move < moves.len() {
-        let mv = &moves[idx_move];
+    while idx_move < monster_move_templates.len() {
+        let monster_move_template = &monster_move_templates[idx_move];
         let mut num_damage_physical = 0;
         let mut idx_effect = 0;
-        while idx_effect < mv.effect_templates_len as usize {
+        while idx_effect < monster_move_template.effect_templates_len as usize {
             if matches!(
-                mv.effect_templates[idx_effect].effect_kind,
+                monster_move_template.effect_templates[idx_effect].effect_kind,
                 EffectKind::DamagePhysical { .. }
             ) {
                 num_damage_physical += 1;
@@ -240,7 +247,7 @@ const fn assert_attacks_hit(moves: &[Move]) {
             idx_effect += 1;
         }
         let is_attack = matches!(
-            mv.intent,
+            monster_move_template.intent,
             IntentKind::Attack
                 | IntentKind::AttackBlock
                 | IntentKind::AttackBuff
@@ -303,7 +310,7 @@ fn instance_monster_from_template(
     // Moves before Modifiers: the rolled monsters draw their move set first
     let movesets =
         tier_at(template.move_tiers, ascension_level).expect("move_tiers is never empty");
-    let moves = if movesets.len() == 1 {
+    let monster_move_templates = if movesets.len() == 1 {
         movesets[0]
     } else {
         movesets[rng.random_range(0..movesets.len())]
@@ -330,7 +337,7 @@ fn instance_monster_from_template(
             block: tier_at(template.block_tiers, ascension_level).unwrap_or(0),
         },
         modifiers,
-        moves,
+        monster_move_templates,
     )
 }
 
@@ -746,8 +753,8 @@ pub fn monster_half_dies(
 }
 
 // The repeated Monster move shapes; each spells out one EffectTemplate array longhand
-pub const fn move_attack(name: &'static str, damage: u16, instances: u8) -> Move {
-    make_move(
+pub const fn move_attack(name: &'static str, damage: u16, instances: u8) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[EffectTemplate {
             effect_kind: EffectKind::DamagePhysical {
@@ -764,8 +771,8 @@ pub const fn move_attack(name: &'static str, damage: u16, instances: u8) -> Move
     )
 }
 
-pub const fn move_buff(name: &'static str, kind: ModifierKind, stacks: i16) -> Move {
-    make_move(
+pub const fn move_buff(name: &'static str, kind: ModifierKind, stacks: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[EffectTemplate {
             effect_kind: EffectKind::ModifierDelta {
@@ -783,8 +790,8 @@ pub const fn move_debuff(
     kind: ModifierKind,
     stacks: i16,
     intent: IntentKind,
-) -> Move {
-    make_move(
+) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[EffectTemplate {
             effect_kind: EffectKind::ModifierDelta {
@@ -802,8 +809,8 @@ pub const fn move_attack_debuff(
     damage: u16,
     kind: ModifierKind,
     stacks: i16,
-) -> Move {
-    make_move(
+) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[
             EffectTemplate {
@@ -835,8 +842,8 @@ pub const fn move_attack_card_add(
     card_name: CardName,
     count: u16,
     upgraded: bool,
-) -> Move {
-    make_move(
+) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[
             EffectTemplate {
@@ -864,8 +871,8 @@ pub const fn move_attack_card_add(
     )
 }
 
-pub const fn move_block(name: &'static str, block: u16) -> Move {
-    make_move(
+pub const fn move_block(name: &'static str, block: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[EffectTemplate {
             effect_kind: EffectKind::BlockGain { amount: block },
@@ -876,8 +883,8 @@ pub const fn move_block(name: &'static str, block: u16) -> Move {
 }
 
 // Self-buff then block; the order matches the jaw_worm sites this serves
-pub const fn move_block_buff(name: &'static str, block: u16, strength: i16) -> Move {
-    make_move(
+pub const fn move_block_buff(name: &'static str, block: u16, strength: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[
             EffectTemplate {
@@ -903,8 +910,8 @@ pub const fn move_split(
     first_slot_offset: isize,
     second: MonsterName,
     second_slot_offset: isize,
-) -> Move {
-    make_move(
+) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[
             EffectTemplate {
@@ -930,18 +937,18 @@ pub const fn move_split(
     )
 }
 
-pub const fn make_move(
+pub const fn make_monster_move_template(
     name: &'static str,
     effect_templates: &[EffectTemplate],
     intent: IntentKind,
-) -> Move {
+) -> MonsterMoveTemplate {
     let mut effect_templates_padded = [EFFECT_TEMPLATE_ZERO; MAX_EFFECT_TEMPLATES_PER_MOVE];
     let mut idx = 0;
     while idx < effect_templates.len() {
         effect_templates_padded[idx] = effect_templates[idx];
         idx += 1;
     }
-    Move {
+    MonsterMoveTemplate {
         name,
         effect_templates: effect_templates_padded,
         effect_templates_len: effect_templates.len() as u8,
@@ -954,7 +961,7 @@ pub const fn make_entity_monster(
     monster_kind: MonsterKind,
     vitals: Vitals,
     modifiers: Modifiers,
-    moves: &'static [Move],
+    moves: &'static [MonsterMoveTemplate],
 ) -> Entity {
     Entity {
         kind: EntityKind::Monster,

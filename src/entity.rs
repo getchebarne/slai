@@ -1,4 +1,3 @@
-use crate::consts::MAX_EFFECT_TEMPLATES_PER_MOVE;
 use crate::consts::MAX_EFFECTS_PER_CARD;
 use crate::consts::MAX_EFFECTS_PER_CARD_DISCARD;
 use crate::consts::MAX_EFFECTS_PER_CARD_DRAW;
@@ -16,9 +15,9 @@ use crate::consts::MAX_MONSTER_MOVES;
 use crate::consts::MAX_MOVE_HISTORY;
 use crate::effect::EFFECT_ZERO;
 use crate::effect::Effect;
-use crate::effect::EffectTemplate;
 use crate::modifier::MODIFIERS_ZERO;
 use crate::modifier::Modifiers;
+use crate::monsters::MonsterMoveTemplate;
 use crate::types::CardColor;
 use crate::types::CardKind;
 use crate::types::CardName;
@@ -87,14 +86,6 @@ pub enum IntentKind {
     Unknown,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Move {
-    pub name: &'static str,
-    pub effect_templates: [EffectTemplate; MAX_EFFECT_TEMPLATES_PER_MOVE],
-    pub effect_templates_len: u8,
-    pub intent: IntentKind,
-}
-
 // Fat Entity
 #[derive(Debug, Clone, Copy)]
 pub struct Entity {
@@ -116,7 +107,7 @@ pub struct Entity {
     // Monster-only
     pub monster_name: MonsterName,
     pub monster_kind: MonsterKind,
-    pub monster_moves: &'static [Move],
+    pub monster_moves: &'static [MonsterMoveTemplate],
     pub monster_move_current: Option<usize>,
     pub monster_move_effects: [Effect; MAX_EFFECTS_PER_MOVE], // The current move's effects, with the values it locked when chosen (Divider's damage, Multi-Stab's and Nom's hits, Twin Slam's Mode Shift)
     pub monster_move_effects_len: u8,

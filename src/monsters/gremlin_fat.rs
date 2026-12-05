@@ -3,17 +3,17 @@ use crate::effect::EffectTemplate;
 use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack_debuff;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_SMASH_4_W1: Move = move_attack_debuff("Smash", 4, ModifierKind::Weak, 1);
-static MOVE_SMASH_5_W1: Move = move_attack_debuff("Smash", 5, ModifierKind::Weak, 1);
-static MOVE_SMASH_5_W1_F1: Move = make_move(
+static MOVE_SMASH_4_W1: MonsterMoveTemplate = move_attack_debuff("Smash", 4, ModifierKind::Weak, 1);
+static MOVE_SMASH_5_W1: MonsterMoveTemplate = move_attack_debuff("Smash", 5, ModifierKind::Weak, 1);
+static MOVE_SMASH_5_W1_F1: MonsterMoveTemplate = make_monster_move_template(
     "Smash",
     &[
         EffectTemplate {
@@ -44,9 +44,9 @@ static MOVE_SMASH_5_W1_F1: Move = make_move(
     ],
     IntentKind::AttackDebuff,
 );
-static MOVES_ASC0: [Move; 1] = [MOVE_SMASH_4_W1];
-static MOVES_ASC2: [Move; 1] = [MOVE_SMASH_5_W1];
-static MOVES_ASC17: [Move; 1] = [MOVE_SMASH_5_W1_F1];
+static MOVES_ASC0: [MonsterMoveTemplate; 1] = [MOVE_SMASH_4_W1];
+static MOVES_ASC2: [MonsterMoveTemplate; 1] = [MOVE_SMASH_5_W1];
+static MOVES_ASC17: [MonsterMoveTemplate; 1] = [MOVE_SMASH_5_W1_F1];
 
 pub static GREMLIN_FAT: MonsterTemplate = MonsterTemplate {
     name: MonsterName::GremlinFat,

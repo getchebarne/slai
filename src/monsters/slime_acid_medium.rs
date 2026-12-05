@@ -1,6 +1,6 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_card_add;
@@ -10,16 +10,19 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_WOUND_TACKLE_7: Move =
+static MOVE_WOUND_TACKLE_7: MonsterMoveTemplate =
     move_attack_card_add("Corrosive Spit", 7, CardName::Slimed, 1, false);
-static MOVE_WOUND_TACKLE_8: Move =
+static MOVE_WOUND_TACKLE_8: MonsterMoveTemplate =
     move_attack_card_add("Corrosive Spit", 8, CardName::Slimed, 1, false);
-static MOVE_HEAVY_TACKLE_10: Move = move_attack("Tackle", 10, 1);
-static MOVE_HEAVY_TACKLE_12: Move = move_attack("Tackle", 12, 1);
-static MOVE_LICK: Move = move_debuff("Lick", ModifierKind::Weak, 1, IntentKind::Debuff);
+static MOVE_HEAVY_TACKLE_10: MonsterMoveTemplate = move_attack("Tackle", 10, 1);
+static MOVE_HEAVY_TACKLE_12: MonsterMoveTemplate = move_attack("Tackle", 12, 1);
+static MOVE_LICK: MonsterMoveTemplate =
+    move_debuff("Lick", ModifierKind::Weak, 1, IntentKind::Debuff);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_WOUND_TACKLE_7, MOVE_HEAVY_TACKLE_10, MOVE_LICK];
-static MOVES_ASC2: [Move; 3] = [MOVE_WOUND_TACKLE_8, MOVE_HEAVY_TACKLE_12, MOVE_LICK];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] =
+    [MOVE_WOUND_TACKLE_7, MOVE_HEAVY_TACKLE_10, MOVE_LICK];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] =
+    [MOVE_WOUND_TACKLE_8, MOVE_HEAVY_TACKLE_12, MOVE_LICK];
 
 const IDX_MOVE_WOUND_TACKLE: usize = 0;
 const IDX_MOVE_HEAVY_TACKLE: usize = 1;

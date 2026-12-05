@@ -2,23 +2,23 @@ use crate::effect::EffectKind;
 use crate::effect::EffectTemplate;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_block;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
-static MOVE_MUG_10: Move = move_attack("Mug", 10, 1);
-static MOVE_MUG_11: Move = move_attack("Mug", 11, 1);
-static MOVE_BIG_SWIPE_16: Move = move_attack("Big Swipe", 16, 1);
-static MOVE_BIG_SWIPE_18: Move = move_attack("Big Swipe", 18, 1);
-static MOVE_SMOKE_BOMB_11: Move = move_block("Smoke Bomb", 11);
-static MOVE_SMOKE_BOMB_17: Move = move_block("Smoke Bomb", 17);
-static MOVE_ESCAPE: Move = make_move(
+static MOVE_MUG_10: MonsterMoveTemplate = move_attack("Mug", 10, 1);
+static MOVE_MUG_11: MonsterMoveTemplate = move_attack("Mug", 11, 1);
+static MOVE_BIG_SWIPE_16: MonsterMoveTemplate = move_attack("Big Swipe", 16, 1);
+static MOVE_BIG_SWIPE_18: MonsterMoveTemplate = move_attack("Big Swipe", 18, 1);
+static MOVE_SMOKE_BOMB_11: MonsterMoveTemplate = move_block("Smoke Bomb", 11);
+static MOVE_SMOKE_BOMB_17: MonsterMoveTemplate = move_block("Smoke Bomb", 17);
+static MOVE_ESCAPE: MonsterMoveTemplate = make_monster_move_template(
     "Escape",
     &[EffectTemplate {
         effect_kind: EffectKind::MonsterEscape,
@@ -27,19 +27,19 @@ static MOVE_ESCAPE: Move = make_move(
     IntentKind::Escape,
 );
 
-static MOVES_ASC0: [Move; 4] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 4] = [
     MOVE_MUG_10,
     MOVE_BIG_SWIPE_16,
     MOVE_SMOKE_BOMB_11,
     MOVE_ESCAPE,
 ];
-static MOVES_ASC2: [Move; 4] = [
+static MOVES_ASC2: [MonsterMoveTemplate; 4] = [
     MOVE_MUG_11,
     MOVE_BIG_SWIPE_18,
     MOVE_SMOKE_BOMB_11,
     MOVE_ESCAPE,
 ];
-static MOVES_ASC17: [Move; 4] = [
+static MOVES_ASC17: [MonsterMoveTemplate; 4] = [
     MOVE_MUG_11,
     MOVE_BIG_SWIPE_18,
     MOVE_SMOKE_BOMB_17,

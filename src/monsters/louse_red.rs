@@ -1,5 +1,5 @@
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::modifier_rolled;
 use crate::monsters::move_attack;
@@ -8,26 +8,29 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_BITE_5: Move = move_attack("Bite", 5, 1);
-static MOVE_BITE_6: Move = move_attack("Bite", 6, 1);
-static MOVE_BITE_7: Move = move_attack("Bite", 7, 1);
-static MOVE_BITE_8: Move = move_attack("Bite", 8, 1);
-static MOVE_STRENGTHEN_3: Move = move_buff("Grow", ModifierKind::Strength, 3);
-static MOVE_STRENGTHEN_4: Move = move_buff("Grow", ModifierKind::Strength, 4);
+static MOVE_BITE_5: MonsterMoveTemplate = move_attack("Bite", 5, 1);
+static MOVE_BITE_6: MonsterMoveTemplate = move_attack("Bite", 6, 1);
+static MOVE_BITE_7: MonsterMoveTemplate = move_attack("Bite", 7, 1);
+static MOVE_BITE_8: MonsterMoveTemplate = move_attack("Bite", 8, 1);
+static MOVE_STRENGTHEN_3: MonsterMoveTemplate = move_buff("Grow", ModifierKind::Strength, 3);
+static MOVE_STRENGTHEN_4: MonsterMoveTemplate = move_buff("Grow", ModifierKind::Strength, 4);
 
 // 9 move tables: 3 asc brackets x 3 bite values (5/6/7 at Asc 0-1, 6/7/8 at Asc 2+)
-static MOVES_BITE5_STR3: [Move; 2] = [MOVE_BITE_5, MOVE_STRENGTHEN_3];
-static MOVES_BITE6_STR3: [Move; 2] = [MOVE_BITE_6, MOVE_STRENGTHEN_3];
-static MOVES_BITE7_STR3: [Move; 2] = [MOVE_BITE_7, MOVE_STRENGTHEN_3];
-static MOVES_BITE8_STR3: [Move; 2] = [MOVE_BITE_8, MOVE_STRENGTHEN_3];
-static MOVES_BITE6_STR4: [Move; 2] = [MOVE_BITE_6, MOVE_STRENGTHEN_4];
-static MOVES_BITE7_STR4: [Move; 2] = [MOVE_BITE_7, MOVE_STRENGTHEN_4];
-static MOVES_BITE8_STR4: [Move; 2] = [MOVE_BITE_8, MOVE_STRENGTHEN_4];
+static MOVES_BITE5_STR3: [MonsterMoveTemplate; 2] = [MOVE_BITE_5, MOVE_STRENGTHEN_3];
+static MOVES_BITE6_STR3: [MonsterMoveTemplate; 2] = [MOVE_BITE_6, MOVE_STRENGTHEN_3];
+static MOVES_BITE7_STR3: [MonsterMoveTemplate; 2] = [MOVE_BITE_7, MOVE_STRENGTHEN_3];
+static MOVES_BITE8_STR3: [MonsterMoveTemplate; 2] = [MOVE_BITE_8, MOVE_STRENGTHEN_3];
+static MOVES_BITE6_STR4: [MonsterMoveTemplate; 2] = [MOVE_BITE_6, MOVE_STRENGTHEN_4];
+static MOVES_BITE7_STR4: [MonsterMoveTemplate; 2] = [MOVE_BITE_7, MOVE_STRENGTHEN_4];
+static MOVES_BITE8_STR4: [MonsterMoveTemplate; 2] = [MOVE_BITE_8, MOVE_STRENGTHEN_4];
 
 // Bite damage is spawn-rolled; ascension shifts the range and, at 17+, Strengthen
-static MOVES_ASC0: [&[Move]; 3] = [&MOVES_BITE5_STR3, &MOVES_BITE6_STR3, &MOVES_BITE7_STR3];
-static MOVES_ASC2: [&[Move]; 3] = [&MOVES_BITE6_STR3, &MOVES_BITE7_STR3, &MOVES_BITE8_STR3];
-static MOVES_ASC17: [&[Move]; 3] = [&MOVES_BITE6_STR4, &MOVES_BITE7_STR4, &MOVES_BITE8_STR4];
+static MOVES_ASC0: [&[MonsterMoveTemplate]; 3] =
+    [&MOVES_BITE5_STR3, &MOVES_BITE6_STR3, &MOVES_BITE7_STR3];
+static MOVES_ASC2: [&[MonsterMoveTemplate]; 3] =
+    [&MOVES_BITE6_STR3, &MOVES_BITE7_STR3, &MOVES_BITE8_STR3];
+static MOVES_ASC17: [&[MonsterMoveTemplate]; 3] =
+    [&MOVES_BITE6_STR4, &MOVES_BITE7_STR4, &MOVES_BITE8_STR4];
 
 const IDX_MOVE_BITE: usize = 0;
 const IDX_MOVE_STRENGTHEN: usize = 1;

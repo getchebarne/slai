@@ -8,10 +8,10 @@ use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
@@ -22,7 +22,7 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Ripple: block, then Vulnerable and Weak on the Character
-static MOVE_RIPPLE: Move = make_move(
+static MOVE_RIPPLE: MonsterMoveTemplate = make_monster_move_template(
     "Ripple",
     &[
         EffectTemplate {
@@ -48,7 +48,7 @@ static MOVE_RIPPLE: Move = make_move(
 );
 
 // A19+ Ripple also applies Frail
-static MOVE_RIPPLE_A19: Move = make_move(
+static MOVE_RIPPLE_A19: MonsterMoveTemplate = make_monster_move_template(
     "Ripple",
     &[
         EffectTemplate {
@@ -81,7 +81,7 @@ static MOVE_RIPPLE_A19: Move = make_move(
 );
 
 // Haste: shed every debuff, then heal to half max HP
-static MOVE_HASTE: Move = make_move(
+static MOVE_HASTE: MonsterMoveTemplate = make_monster_move_template(
     "Haste",
     &[
         EffectTemplate {
@@ -104,7 +104,7 @@ static MOVE_HASTE: Move = make_move(
 );
 
 // A19+ Haste also gains 32 block
-static MOVE_HASTE_A19: Move = make_move(
+static MOVE_HASTE_A19: MonsterMoveTemplate = make_monster_move_template(
     "Haste",
     &[
         EffectTemplate {
@@ -130,15 +130,15 @@ static MOVE_HASTE_A19: Move = make_move(
     IntentKind::Buff,
 );
 
-static MOVE_REVERBERATE_7: Move = move_attack("Reverberate", 7, 3);
-static MOVE_REVERBERATE_8: Move = move_attack("Reverberate", 8, 3);
-static MOVE_HEAD_SLAM_26: Move =
+static MOVE_REVERBERATE_7: MonsterMoveTemplate = move_attack("Reverberate", 7, 3);
+static MOVE_REVERBERATE_8: MonsterMoveTemplate = move_attack("Reverberate", 8, 3);
+static MOVE_HEAD_SLAM_26: MonsterMoveTemplate =
     move_attack_debuff("Head Slam", 26, ModifierKind::DrawReduction, 1);
-static MOVE_HEAD_SLAM_32: Move =
+static MOVE_HEAD_SLAM_32: MonsterMoveTemplate =
     move_attack_debuff("Head Slam", 32, ModifierKind::DrawReduction, 1);
 
 // A19+ Head Slam also adds two Slimed to the discard pile
-static MOVE_HEAD_SLAM_32_A19: Move = make_move(
+static MOVE_HEAD_SLAM_32_A19: MonsterMoveTemplate = make_monster_move_template(
     "Head Slam",
     &[
         EffectTemplate {
@@ -172,19 +172,19 @@ static MOVE_HEAD_SLAM_32_A19: Move = make_move(
     IntentKind::AttackDebuff,
 );
 
-static MOVES_ASC0: [Move; 4] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 4] = [
     MOVE_REVERBERATE_7,
     MOVE_RIPPLE,
     MOVE_HEAD_SLAM_26,
     MOVE_HASTE,
 ];
-static MOVES_ASC4: [Move; 4] = [
+static MOVES_ASC4: [MonsterMoveTemplate; 4] = [
     MOVE_REVERBERATE_8,
     MOVE_RIPPLE,
     MOVE_HEAD_SLAM_32,
     MOVE_HASTE,
 ];
-static MOVES_ASC19: [Move; 4] = [
+static MOVES_ASC19: [MonsterMoveTemplate; 4] = [
     MOVE_REVERBERATE_8,
     MOVE_RIPPLE_A19,
     MOVE_HEAD_SLAM_32_A19,

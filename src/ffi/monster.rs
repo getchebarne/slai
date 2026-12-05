@@ -8,11 +8,11 @@ use crate::effect::EffectKind;
 use crate::effect::PlaySource;
 use crate::entity::Entity;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::game::GameState;
 use crate::modifier::ModifierKind;
 use crate::modifier::has_modifier;
 use crate::modifier::modifier_stacks;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::monster_template;
 use crate::monsters::move_stages;
 use crate::monsters::move_ultimate;
@@ -153,7 +153,7 @@ fn intent_shown(
 }
 
 // A spawn-rolled move: an entry the tier's move tables don't all hold alike
-fn move_spawn_rolled(movesets: &[&[Move]], idx_move: usize) -> bool {
+fn move_spawn_rolled(movesets: &[&[MonsterMoveTemplate]], idx_move: usize) -> bool {
     movesets
         .iter()
         .any(|moveset| moveset[idx_move] != movesets[0][idx_move])

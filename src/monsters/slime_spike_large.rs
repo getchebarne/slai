@@ -1,6 +1,6 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack_card_add;
@@ -12,13 +12,15 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_FLAME_TACKLE_16: Move =
+static MOVE_FLAME_TACKLE_16: MonsterMoveTemplate =
     move_attack_card_add("Flame Tackle", 16, CardName::Slimed, 2, false);
-static MOVE_FLAME_TACKLE_18: Move =
+static MOVE_FLAME_TACKLE_18: MonsterMoveTemplate =
     move_attack_card_add("Flame Tackle", 18, CardName::Slimed, 2, false);
-static MOVE_LICK_FRAIL_2: Move = move_debuff("Lick", ModifierKind::Frail, 2, IntentKind::Debuff);
-static MOVE_LICK_FRAIL_3: Move = move_debuff("Lick", ModifierKind::Frail, 3, IntentKind::Debuff);
-static MOVE_SPLIT: Move = move_split(
+static MOVE_LICK_FRAIL_2: MonsterMoveTemplate =
+    move_debuff("Lick", ModifierKind::Frail, 2, IntentKind::Debuff);
+static MOVE_LICK_FRAIL_3: MonsterMoveTemplate =
+    move_debuff("Lick", ModifierKind::Frail, 3, IntentKind::Debuff);
+static MOVE_SPLIT: MonsterMoveTemplate = move_split(
     "Split",
     MonsterName::SlimeSpikeMedium,
     -1,
@@ -26,9 +28,10 @@ static MOVE_SPLIT: Move = move_split(
     0,
 );
 
-static MOVES_ASC0: [Move; 3] = [MOVE_FLAME_TACKLE_16, MOVE_LICK_FRAIL_2, MOVE_SPLIT];
-static MOVES_ASC2: [Move; 3] = [MOVE_FLAME_TACKLE_18, MOVE_LICK_FRAIL_2, MOVE_SPLIT];
-static MOVES_ASC17: [Move; 3] = [MOVE_FLAME_TACKLE_18, MOVE_LICK_FRAIL_3, MOVE_SPLIT];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_FLAME_TACKLE_16, MOVE_LICK_FRAIL_2, MOVE_SPLIT];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] = [MOVE_FLAME_TACKLE_18, MOVE_LICK_FRAIL_2, MOVE_SPLIT];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] =
+    [MOVE_FLAME_TACKLE_18, MOVE_LICK_FRAIL_3, MOVE_SPLIT];
 
 pub const IDX_MOVE_SPLIT: usize = 2;
 

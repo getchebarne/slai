@@ -5,8 +5,8 @@ use strum::IntoEnumIterator;
 use crate::cards::CardTemplate;
 use crate::cards::get_card_template;
 use crate::cards::instance_card_from_template;
-use crate::entity::Move;
 use crate::events::options_catalog;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::monster_template;
 use crate::monsters::tier_at;
 use crate::potions::PotionTemplate;
@@ -308,8 +308,9 @@ fn template_potion(template: &PotionTemplate) -> PyPotionTemplate {
     }
 }
 
-fn template_monster_move(mv: &Move) -> PyMonsterMoveTemplate {
-    let effect_templates = &mv.effect_templates[..mv.effect_templates_len as usize];
+fn template_monster_move(monster_move_template: &MonsterMoveTemplate) -> PyMonsterMoveTemplate {
+    let effect_templates = &monster_move_template.effect_templates
+        [..monster_move_template.effect_templates_len as usize];
     let (damage, instances) = attack_hit(
         effect_templates
             .iter()
@@ -318,8 +319,8 @@ fn template_monster_move(mv: &Move) -> PyMonsterMoveTemplate {
     .unzip();
 
     PyMonsterMoveTemplate {
-        name: mv.name.to_string(),
-        intent: mv.intent.into(),
+        name: monster_move_template.name.to_string(),
+        intent: monster_move_template.intent.into(),
         damage,
         instances,
         effect_templates: effect_templates

@@ -1,5 +1,5 @@
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
@@ -7,7 +7,7 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
 // 10 more per attack; Fading ends it after its fifth (sixth from A17), just after it picks the last entry
-static MOVES_ASC0: [Move; 6] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 6] = [
     move_attack("Attack", 30, 1),
     move_attack("Attack", 40, 1),
     move_attack("Attack", 50, 1),
@@ -15,7 +15,7 @@ static MOVES_ASC0: [Move; 6] = [
     move_attack("Attack", 70, 1),
     move_attack("Attack", 80, 1),
 ];
-static MOVES_ASC2: [Move; 6] = [
+static MOVES_ASC2: [MonsterMoveTemplate; 6] = [
     move_attack("Attack", 40, 1),
     move_attack("Attack", 50, 1),
     move_attack("Attack", 60, 1),
@@ -23,7 +23,7 @@ static MOVES_ASC2: [Move; 6] = [
     move_attack("Attack", 80, 1),
     move_attack("Attack", 90, 1),
 ];
-static MOVES_ASC17: [Move; 7] = [
+static MOVES_ASC17: [MonsterMoveTemplate; 7] = [
     move_attack("Attack", 40, 1),
     move_attack("Attack", 50, 1),
     move_attack("Attack", 60, 1),

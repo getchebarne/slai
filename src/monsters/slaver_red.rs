@@ -1,7 +1,7 @@
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
@@ -10,21 +10,24 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_STAB_13: Move = move_attack("Stab", 13, 1);
-static MOVE_STAB_14: Move = move_attack("Stab", 14, 1);
-static MOVE_ENTANGLE: Move = move_debuff(
+static MOVE_STAB_13: MonsterMoveTemplate = move_attack("Stab", 13, 1);
+static MOVE_STAB_14: MonsterMoveTemplate = move_attack("Stab", 14, 1);
+static MOVE_ENTANGLE: MonsterMoveTemplate = move_debuff(
     "Entangle",
     ModifierKind::Entangled,
     1,
     IntentKind::DebuffPowerful,
 );
-static MOVE_SCRAPE_8_VULN_1: Move = move_attack_debuff("Scrape", 8, ModifierKind::Vulnerable, 1);
-static MOVE_SCRAPE_9_VULN_1: Move = move_attack_debuff("Scrape", 9, ModifierKind::Vulnerable, 1);
-static MOVE_SCRAPE_9_VULN_2: Move = move_attack_debuff("Scrape", 9, ModifierKind::Vulnerable, 2);
+static MOVE_SCRAPE_8_VULN_1: MonsterMoveTemplate =
+    move_attack_debuff("Scrape", 8, ModifierKind::Vulnerable, 1);
+static MOVE_SCRAPE_9_VULN_1: MonsterMoveTemplate =
+    move_attack_debuff("Scrape", 9, ModifierKind::Vulnerable, 1);
+static MOVE_SCRAPE_9_VULN_2: MonsterMoveTemplate =
+    move_attack_debuff("Scrape", 9, ModifierKind::Vulnerable, 2);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_STAB_13, MOVE_ENTANGLE, MOVE_SCRAPE_8_VULN_1];
-static MOVES_ASC2: [Move; 3] = [MOVE_STAB_14, MOVE_ENTANGLE, MOVE_SCRAPE_9_VULN_1];
-static MOVES_ASC17: [Move; 3] = [MOVE_STAB_14, MOVE_ENTANGLE, MOVE_SCRAPE_9_VULN_2];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_STAB_13, MOVE_ENTANGLE, MOVE_SCRAPE_8_VULN_1];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] = [MOVE_STAB_14, MOVE_ENTANGLE, MOVE_SCRAPE_9_VULN_1];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] = [MOVE_STAB_14, MOVE_ENTANGLE, MOVE_SCRAPE_9_VULN_2];
 
 const IDX_MOVE_STAB: usize = 0;
 pub const IDX_MOVE_ENTANGLE: usize = 1;

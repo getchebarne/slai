@@ -1,7 +1,7 @@
 use crate::consts::MAX_MONSTER_MOVES;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::Move;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
@@ -9,11 +9,11 @@ use crate::types::MonsterName;
 use rand::Rng;
 
 // Multi-Stab's hit count is a placeholder, locked in when the move is chosen
-static MOVES_ASC0: [Move; 2] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [
     move_attack("Multi-Stab", 6, 0),
     move_attack("Single Stab", 21, 1),
 ];
-static MOVES_ASC3: [Move; 2] = [
+static MOVES_ASC3: [MonsterMoveTemplate; 2] = [
     move_attack("Multi-Stab", 7, 0),
     move_attack("Single Stab", 24, 1),
 ];

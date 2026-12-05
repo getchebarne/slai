@@ -7,10 +7,10 @@ use crate::effect::SelectionKind;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TargetRule;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::types::CardName;
 use crate::types::CardPile;
 use crate::types::MonsterKind;
@@ -30,8 +30,12 @@ const EFFECT_INTANGIBLE_GAIN: EffectTemplate = EffectTemplate {
     }),
 };
 
-const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) -> Move {
-    make_move(
+const fn move_attack_intangible(
+    name: &'static str,
+    damage: u16,
+    instances: u8,
+) -> MonsterMoveTemplate {
+    make_monster_move_template(
         name,
         &[
             EffectTemplate {
@@ -51,8 +55,8 @@ const fn move_attack_intangible(name: &'static str, damage: u16, instances: u8) 
     )
 }
 
-const fn move_tri_burn(count: u16) -> Move {
-    make_move(
+const fn move_tri_burn(count: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Tri Burn",
         &[
             EffectTemplate {
@@ -70,15 +74,15 @@ const fn move_tri_burn(count: u16) -> Move {
     )
 }
 
-static MOVE_TRI_ATTACK_6: Move = move_attack_intangible("Tri Attack", 6, 3);
-static MOVE_TRI_ATTACK_7: Move = move_attack_intangible("Tri Attack", 7, 3);
-static MOVE_SCYTHE: Move = move_attack_intangible("Scythe", 45, 1);
-static MOVE_TRI_BURN_3: Move = move_tri_burn(3);
-static MOVE_TRI_BURN_5: Move = move_tri_burn(5);
+static MOVE_TRI_ATTACK_6: MonsterMoveTemplate = move_attack_intangible("Tri Attack", 6, 3);
+static MOVE_TRI_ATTACK_7: MonsterMoveTemplate = move_attack_intangible("Tri Attack", 7, 3);
+static MOVE_SCYTHE: MonsterMoveTemplate = move_attack_intangible("Scythe", 45, 1);
+static MOVE_TRI_BURN_3: MonsterMoveTemplate = move_tri_burn(3);
+static MOVE_TRI_BURN_5: MonsterMoveTemplate = move_tri_burn(5);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_TRI_ATTACK_6, MOVE_SCYTHE, MOVE_TRI_BURN_3];
-static MOVES_ASC3: [Move; 3] = [MOVE_TRI_ATTACK_7, MOVE_SCYTHE, MOVE_TRI_BURN_3];
-static MOVES_ASC18: [Move; 3] = [MOVE_TRI_ATTACK_7, MOVE_SCYTHE, MOVE_TRI_BURN_5];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_TRI_ATTACK_6, MOVE_SCYTHE, MOVE_TRI_BURN_3];
+static MOVES_ASC3: [MonsterMoveTemplate; 3] = [MOVE_TRI_ATTACK_7, MOVE_SCYTHE, MOVE_TRI_BURN_3];
+static MOVES_ASC18: [MonsterMoveTemplate; 3] = [MOVE_TRI_ATTACK_7, MOVE_SCYTHE, MOVE_TRI_BURN_5];
 
 const IDX_MOVE_TRI_ATTACK: usize = 0;
 const IDX_MOVE_SCYTHE: usize = 1;

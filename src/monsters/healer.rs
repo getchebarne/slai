@@ -5,18 +5,18 @@ use crate::effect::EffectTemplate;
 use crate::effect::TARGET_MONSTERS_ALL;
 use crate::entity::Entity;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack_debuff;
 use crate::types::DeltaSign;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-const fn move_heal(amount: u16) -> Move {
-    make_move(
+const fn move_heal(amount: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Heal",
         &[EffectTemplate {
             effect_kind: EffectKind::HealthDelta {
@@ -29,8 +29,8 @@ const fn move_heal(amount: u16) -> Move {
     )
 }
 
-const fn move_buff_all(strength: i16) -> Move {
-    make_move(
+const fn move_buff_all(strength: i16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Buff",
         &[EffectTemplate {
             effect_kind: EffectKind::ModifierDelta {
@@ -43,17 +43,19 @@ const fn move_buff_all(strength: i16) -> Move {
     )
 }
 
-static MOVE_STAFF_BASH_8: Move = move_attack_debuff("Staff Bash", 8, ModifierKind::Frail, 2);
-static MOVE_STAFF_BASH_9: Move = move_attack_debuff("Staff Bash", 9, ModifierKind::Frail, 2);
-static MOVE_HEAL_16: Move = move_heal(16);
-static MOVE_HEAL_20: Move = move_heal(20);
-static MOVE_BUFF_2: Move = move_buff_all(2);
-static MOVE_BUFF_3: Move = move_buff_all(3);
-static MOVE_BUFF_4: Move = move_buff_all(4);
+static MOVE_STAFF_BASH_8: MonsterMoveTemplate =
+    move_attack_debuff("Staff Bash", 8, ModifierKind::Frail, 2);
+static MOVE_STAFF_BASH_9: MonsterMoveTemplate =
+    move_attack_debuff("Staff Bash", 9, ModifierKind::Frail, 2);
+static MOVE_HEAL_16: MonsterMoveTemplate = move_heal(16);
+static MOVE_HEAL_20: MonsterMoveTemplate = move_heal(20);
+static MOVE_BUFF_2: MonsterMoveTemplate = move_buff_all(2);
+static MOVE_BUFF_3: MonsterMoveTemplate = move_buff_all(3);
+static MOVE_BUFF_4: MonsterMoveTemplate = move_buff_all(4);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_STAFF_BASH_8, MOVE_HEAL_16, MOVE_BUFF_2];
-static MOVES_ASC2: [Move; 3] = [MOVE_STAFF_BASH_9, MOVE_HEAL_16, MOVE_BUFF_3];
-static MOVES_ASC17: [Move; 3] = [MOVE_STAFF_BASH_9, MOVE_HEAL_20, MOVE_BUFF_4];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_STAFF_BASH_8, MOVE_HEAL_16, MOVE_BUFF_2];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] = [MOVE_STAFF_BASH_9, MOVE_HEAL_16, MOVE_BUFF_3];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] = [MOVE_STAFF_BASH_9, MOVE_HEAL_20, MOVE_BUFF_4];
 
 const IDX_MOVE_STAFF_BASH: usize = 0;
 const IDX_MOVE_HEAL: usize = 1;

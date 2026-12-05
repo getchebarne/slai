@@ -4,18 +4,18 @@ use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::monsters::move_debuff;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 
 // Lunge: the hit plus 9 self block
-const fn move_lunge(damage: u16) -> Move {
-    make_move(
+const fn move_lunge(damage: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Lunge",
         &[
             EffectTemplate {
@@ -38,26 +38,26 @@ const fn move_lunge(damage: u16) -> Move {
     )
 }
 
-static MOVE_BEAR_HUG_2: Move = move_debuff(
+static MOVE_BEAR_HUG_2: MonsterMoveTemplate = move_debuff(
     "Bear Hug",
     ModifierKind::Dexterity,
     -2,
     IntentKind::DebuffPowerful,
 );
-static MOVE_BEAR_HUG_4: Move = move_debuff(
+static MOVE_BEAR_HUG_4: MonsterMoveTemplate = move_debuff(
     "Bear Hug",
     ModifierKind::Dexterity,
     -4,
     IntentKind::DebuffPowerful,
 );
-static MOVE_LUNGE_9: Move = move_lunge(9);
-static MOVE_LUNGE_10: Move = move_lunge(10);
-static MOVE_MAUL_18: Move = move_attack("Maul", 18, 1);
-static MOVE_MAUL_20: Move = move_attack("Maul", 20, 1);
+static MOVE_LUNGE_9: MonsterMoveTemplate = move_lunge(9);
+static MOVE_LUNGE_10: MonsterMoveTemplate = move_lunge(10);
+static MOVE_MAUL_18: MonsterMoveTemplate = move_attack("Maul", 18, 1);
+static MOVE_MAUL_20: MonsterMoveTemplate = move_attack("Maul", 20, 1);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_BEAR_HUG_2, MOVE_LUNGE_9, MOVE_MAUL_18];
-static MOVES_ASC2: [Move; 3] = [MOVE_BEAR_HUG_2, MOVE_LUNGE_10, MOVE_MAUL_20];
-static MOVES_ASC17: [Move; 3] = [MOVE_BEAR_HUG_4, MOVE_LUNGE_10, MOVE_MAUL_20];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_BEAR_HUG_2, MOVE_LUNGE_9, MOVE_MAUL_18];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] = [MOVE_BEAR_HUG_2, MOVE_LUNGE_10, MOVE_MAUL_20];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] = [MOVE_BEAR_HUG_4, MOVE_LUNGE_10, MOVE_MAUL_20];
 
 const IDX_MOVE_BEAR_HUG: usize = 0;
 const IDX_MOVE_LUNGE: usize = 1;

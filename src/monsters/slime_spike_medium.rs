@@ -1,6 +1,6 @@
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
 use crate::monsters::move_attack_card_add;
 use crate::monsters::move_debuff;
@@ -9,14 +9,15 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_FLAME_TACKLE_8: Move =
+static MOVE_FLAME_TACKLE_8: MonsterMoveTemplate =
     move_attack_card_add("Flame Tackle", 8, CardName::Slimed, 1, false);
-static MOVE_FLAME_TACKLE_10: Move =
+static MOVE_FLAME_TACKLE_10: MonsterMoveTemplate =
     move_attack_card_add("Flame Tackle", 10, CardName::Slimed, 1, false);
-static MOVE_LICK: Move = move_debuff("Lick", ModifierKind::Frail, 1, IntentKind::Debuff);
+static MOVE_LICK: MonsterMoveTemplate =
+    move_debuff("Lick", ModifierKind::Frail, 1, IntentKind::Debuff);
 
-static MOVES_ASC0: [Move; 2] = [MOVE_FLAME_TACKLE_8, MOVE_LICK];
-static MOVES_ASC2: [Move; 2] = [MOVE_FLAME_TACKLE_10, MOVE_LICK];
+static MOVES_ASC0: [MonsterMoveTemplate; 2] = [MOVE_FLAME_TACKLE_8, MOVE_LICK];
+static MOVES_ASC2: [MonsterMoveTemplate; 2] = [MOVE_FLAME_TACKLE_10, MOVE_LICK];
 
 const IDX_MOVE_FLAME_TACKLE: usize = 0;
 const IDX_MOVE_LICK: usize = 1;

@@ -4,10 +4,10 @@ use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_attack_debuff;
@@ -18,8 +18,8 @@ use crate::types::MonsterName;
 const START_BLOCK: u16 = 40;
 
 // Harden: block first, then the hit
-const fn move_harden(damage: u16) -> Move {
-    make_move(
+const fn move_harden(damage: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Harden",
         &[
             EffectTemplate {
@@ -42,28 +42,30 @@ const fn move_harden(damage: u16) -> Move {
     )
 }
 
-static MOVE_SLAM_10: Move = move_attack("Slam", 10, 2);
-static MOVE_SLAM_11: Move = move_attack("Slam", 11, 2);
-static MOVE_ACTIVATE_25: Move = move_block("Activate", 25);
-static MOVE_ACTIVATE_35: Move = move_block("Activate", 35);
-static MOVE_HARDEN_10: Move = move_harden(10);
-static MOVE_HARDEN_11: Move = move_harden(11);
-static MOVE_FRAIL_ATTACK_10: Move = move_attack_debuff("Attack/Debuff", 10, ModifierKind::Frail, 5);
-static MOVE_FRAIL_ATTACK_11: Move = move_attack_debuff("Attack/Debuff", 11, ModifierKind::Frail, 5);
+static MOVE_SLAM_10: MonsterMoveTemplate = move_attack("Slam", 10, 2);
+static MOVE_SLAM_11: MonsterMoveTemplate = move_attack("Slam", 11, 2);
+static MOVE_ACTIVATE_25: MonsterMoveTemplate = move_block("Activate", 25);
+static MOVE_ACTIVATE_35: MonsterMoveTemplate = move_block("Activate", 35);
+static MOVE_HARDEN_10: MonsterMoveTemplate = move_harden(10);
+static MOVE_HARDEN_11: MonsterMoveTemplate = move_harden(11);
+static MOVE_FRAIL_ATTACK_10: MonsterMoveTemplate =
+    move_attack_debuff("Attack/Debuff", 10, ModifierKind::Frail, 5);
+static MOVE_FRAIL_ATTACK_11: MonsterMoveTemplate =
+    move_attack_debuff("Attack/Debuff", 11, ModifierKind::Frail, 5);
 
-static MOVES_ASC0: [Move; 4] = [
+static MOVES_ASC0: [MonsterMoveTemplate; 4] = [
     MOVE_SLAM_10,
     MOVE_ACTIVATE_25,
     MOVE_HARDEN_10,
     MOVE_FRAIL_ATTACK_10,
 ];
-static MOVES_ASC2: [Move; 4] = [
+static MOVES_ASC2: [MonsterMoveTemplate; 4] = [
     MOVE_SLAM_11,
     MOVE_ACTIVATE_25,
     MOVE_HARDEN_11,
     MOVE_FRAIL_ATTACK_11,
 ];
-static MOVES_ASC17: [Move; 4] = [
+static MOVES_ASC17: [MonsterMoveTemplate; 4] = [
     MOVE_SLAM_11,
     MOVE_ACTIVATE_35,
     MOVE_HARDEN_11,

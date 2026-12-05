@@ -6,17 +6,17 @@ use crate::effect::EffectTemplate;
 use crate::effect::SelectionKind;
 use crate::effect::TargetRule;
 use crate::entity::IntentKind;
-use crate::entity::Move;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::move_attack;
 use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
 // Defend: block onto a random other Monster
-const fn move_defend(block: u16) -> Move {
-    make_move(
+const fn move_defend(block: u16) -> MonsterMoveTemplate {
+    make_monster_move_template(
         "Defend",
         &[EffectTemplate {
             effect_kind: EffectKind::BlockGain { amount: block },
@@ -30,16 +30,16 @@ const fn move_defend(block: u16) -> Move {
     )
 }
 
-static MOVE_SLASH_12: Move = move_attack("Slash", 12, 1);
-static MOVE_SLASH_14: Move = move_attack("Slash", 14, 1);
-static MOVE_FURY_6: Move = move_attack("Fury", 6, 3);
-static MOVE_FURY_7: Move = move_attack("Fury", 7, 3);
-static MOVE_DEFEND_15: Move = move_defend(15);
-static MOVE_DEFEND_20: Move = move_defend(20);
+static MOVE_SLASH_12: MonsterMoveTemplate = move_attack("Slash", 12, 1);
+static MOVE_SLASH_14: MonsterMoveTemplate = move_attack("Slash", 14, 1);
+static MOVE_FURY_6: MonsterMoveTemplate = move_attack("Fury", 6, 3);
+static MOVE_FURY_7: MonsterMoveTemplate = move_attack("Fury", 7, 3);
+static MOVE_DEFEND_15: MonsterMoveTemplate = move_defend(15);
+static MOVE_DEFEND_20: MonsterMoveTemplate = move_defend(20);
 
-static MOVES_ASC0: [Move; 3] = [MOVE_SLASH_12, MOVE_FURY_6, MOVE_DEFEND_15];
-static MOVES_ASC2: [Move; 3] = [MOVE_SLASH_14, MOVE_FURY_7, MOVE_DEFEND_15];
-static MOVES_ASC17: [Move; 3] = [MOVE_SLASH_14, MOVE_FURY_7, MOVE_DEFEND_20];
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_SLASH_12, MOVE_FURY_6, MOVE_DEFEND_15];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] = [MOVE_SLASH_14, MOVE_FURY_7, MOVE_DEFEND_15];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] = [MOVE_SLASH_14, MOVE_FURY_7, MOVE_DEFEND_20];
 
 const IDX_MOVE_SLASH: usize = 0;
 const IDX_MOVE_FURY: usize = 1;

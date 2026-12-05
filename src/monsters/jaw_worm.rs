@@ -4,10 +4,10 @@ use crate::effect::ScaledAt;
 use crate::effect::TARGET_CHARACTER;
 use crate::effect::TARGET_SOURCE;
 use crate::entity::IntentKind;
-use crate::entity::Move;
 use crate::modifier::ModifierKind;
+use crate::monsters::MonsterMoveTemplate;
 use crate::monsters::MonsterTemplate;
-use crate::monsters::make_move;
+use crate::monsters::make_monster_move_template;
 use crate::monsters::modifier_fixed;
 use crate::monsters::move_attack;
 use crate::monsters::move_block_buff;
@@ -15,9 +15,9 @@ use crate::types::MonsterKind;
 use crate::types::MonsterName;
 use rand::Rng;
 
-static MOVE_CHOMP_11: Move = move_attack("Chomp", 11, 1);
-static MOVE_CHOMP_12: Move = move_attack("Chomp", 12, 1);
-static MOVE_THRASH: Move = make_move(
+static MOVE_CHOMP_11: MonsterMoveTemplate = move_attack("Chomp", 11, 1);
+static MOVE_CHOMP_12: MonsterMoveTemplate = move_attack("Chomp", 12, 1);
+static MOVE_THRASH: MonsterMoveTemplate = make_monster_move_template(
     "Thrash",
     &[
         EffectTemplate {
@@ -38,12 +38,12 @@ static MOVE_THRASH: Move = make_move(
     ],
     IntentKind::AttackBlock,
 );
-static MOVE_BELLOW_3_6: Move = move_block_buff("Bellow", 6, 3);
-static MOVE_BELLOW_4_6: Move = move_block_buff("Bellow", 6, 4);
-static MOVE_BELLOW_5_9: Move = move_block_buff("Bellow", 9, 5);
-static MOVES_ASC0: [Move; 3] = [MOVE_CHOMP_11, MOVE_BELLOW_3_6, MOVE_THRASH];
-static MOVES_ASC2: [Move; 3] = [MOVE_CHOMP_12, MOVE_BELLOW_4_6, MOVE_THRASH];
-static MOVES_ASC17: [Move; 3] = [MOVE_CHOMP_12, MOVE_BELLOW_5_9, MOVE_THRASH];
+static MOVE_BELLOW_3_6: MonsterMoveTemplate = move_block_buff("Bellow", 6, 3);
+static MOVE_BELLOW_4_6: MonsterMoveTemplate = move_block_buff("Bellow", 6, 4);
+static MOVE_BELLOW_5_9: MonsterMoveTemplate = move_block_buff("Bellow", 9, 5);
+static MOVES_ASC0: [MonsterMoveTemplate; 3] = [MOVE_CHOMP_11, MOVE_BELLOW_3_6, MOVE_THRASH];
+static MOVES_ASC2: [MonsterMoveTemplate; 3] = [MOVE_CHOMP_12, MOVE_BELLOW_4_6, MOVE_THRASH];
+static MOVES_ASC17: [MonsterMoveTemplate; 3] = [MOVE_CHOMP_12, MOVE_BELLOW_5_9, MOVE_THRASH];
 
 const IDX_MOVE_CHOMP: usize = 0;
 const IDX_MOVE_BELLOW: usize = 1;
